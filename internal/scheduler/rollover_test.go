@@ -80,7 +80,7 @@ func TestMonthRollover(t *testing.T) {
 	dec1 := func(hour, minute int) time.Time { return time.Date(2026, 12, 1, hour, minute, 0, 0, loc) }
 	tick := func(now time.Time) {
 		t.Helper()
-		run(ctx, q, d, loc, m, nil, now)
+		run(ctx, q, d, loc, m, nil, nil, now)
 		if !jobs.Wait(10 * time.Second) {
 			t.Fatal("background jobs still running")
 		}
@@ -261,7 +261,7 @@ func TestPanickingStepDoesntStopRun(t *testing.T) {
 		exec(t, d,
 			`INSERT INTO notifications (user_id, type, title, message) VALUES (1, 'order_filled', 'Filled', 'Bought 1 ACME')`,
 			`INSERT INTO sessions (id, user_id, expires_at) VALUES ('s`+strconv.Itoa(i)+`', 1, '2000-01-01 00:00:00')`)
-		run(context.Background(), q, d, time.UTC, nil, nil, now.Add(time.Duration(i)*time.Minute))
+		run(context.Background(), q, d, time.UTC, nil, nil, nil, now.Add(time.Duration(i)*time.Minute))
 		if n := count(t, d, `SELECT COUNT(*) FROM sessions`); n != 0 {
 			t.Fatalf("tick %d: the step after the panic didn't run (%d expired sessions left)", i+1, n)
 		}

@@ -1,0 +1,85 @@
+name: Phone apps
+
+# Builds the iOS and Android apps (app/, a Capacitor shell over the live
+# site) whenever app/ changes, as a check that both still compile. The
+# Android debug APK is kept as an artifact to install on a test phone.
+# Signed release builds (Play internal testing, TestFlight) come later, once
+# Consortium's developer accounts exist: see app/README.md. Nothing here
+# touches the site's deploy.
+
+on:
+  push:
+    branches: [master]
+    paths: ['app/**', '.github/workflows/app.yml']
+  pull_request:
+    branches: [master]
+    paths: ['app/**', '.github/workflows/app.yml']
+  workflow_dispatch:
+
+jobs:
+  android:
+    name: Android
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      # Capacitor 8 builds with Java 21. The runner has the Android SDK.
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install
+        run: npm ci
+
+      - name: Sync
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: app/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+
+      - name: Keep the APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: investor-project-debug-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
+  ios:
+    name: iOS
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Install
+        run: npm ci
+
+      - name: Sync
+        run: npx cap sync ios
+
+      # A simulator build needs no signing, so it checks the project compiles
+      # before there's an Apple developer account.
+      - name: Build for the simulator
+        run: >
+          xcodebuild -project ios/App/App.xcodeproj -scheme App
+          -configuration Debug -sdk iphonesimulator
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build

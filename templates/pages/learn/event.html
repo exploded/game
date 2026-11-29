@@ -33,7 +33,7 @@
             {{end}}
             {{if eq $e.Status "upcoming"}}
                 {{template "remind" .}}
-                {{if $e.ScheduledAt.Valid}}<a href="/learn/live/{{$e.ID}}/calendar.ics" class="btn btn-secondary">Add to calendar</a>{{end}}
+                {{if $e.ScheduledAt.Valid}}<a href="/learn/live/{{$e.ID}}/calendar.ics" class="btn btn-secondary" data-app-file="rob-live.ics">Add to calendar</a>{{end}}
             {{end}}
         </div>
 

@@ -11,3 +11,7 @@ game
 .claude/settings.local.json
 static/logos/
 .local/
+
+# Phone apps (app/): Capacitor writes its own ignores inside ios/ and android/.
+app/node_modules/
+app/android/app/google-services.json

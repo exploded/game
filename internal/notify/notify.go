@@ -1,11 +1,12 @@
-// Package notify sends the emails for things that happen in games: the
-// in-app notifications (orders, splits, referral bonuses) and the
-// game lifecycle (started, ending soon, final results). The scheduler runs
-// it every minute. docs/emails.md lists the emails.
+// Package notify sends the emails and phone app pushes for things that
+// happen in games: the in-app notifications (orders, splits, referral
+// bonuses) and the game lifecycle (started, ending soon, final results). The
+// scheduler runs it every minute. docs/emails.md lists the emails and pushes.
 package notify
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"log/slog"
 	"strconv"
@@ -13,6 +14,7 @@ import (
 
 	"github.com/exploded/game/internal/db"
 	"github.com/exploded/game/internal/mail"
+	"github.com/exploded/game/internal/push"
 )
 
 // sendFromHour is the earliest local hour for game emails, so a game that
@@ -30,14 +32,110 @@ var notificationCategory = map[string]mail.Category{
 	"referral_bonus":  mail.Games,
 }
 
-// Run sends whatever is due. now is the current time and loc the game time
+// pushCategory says which notifications are pushed to the phone apps, and
+// under which push setting: the emailed ones, plus achievements and Rob
+// going live. New listings (admins only) aren't pushed.
+var pushCategory = map[string]mail.Category{
+	"order_filled":    mail.Trades,
+	"order_cancelled": mail.Trades,
+	"order_expired":   mail.Trades,
+	"stock_split":     mail.Trades,
+	"dividend":        mail.Trades,
+	"referral_bonus":  mail.Games,
+	"achievement":     mail.Games,
+	"live":            mail.Live,
+}
+
+// Run sends whatever is due. p pushes to the phone apps; nil (or one with
+// no keys) sends no pushes. now is the current time and loc the game time
 // zone.
-func Run(ctx context.Context, q *db.Queries, m *mail.Mailer, now time.Time, loc *time.Location) {
+func Run(ctx context.Context, q *db.Queries, m *mail.Mailer, p *push.Service, now time.Time, loc *time.Location) {
+	pushNotifications(ctx, q, p)
 	emailNotifications(ctx, q, m)
 	local := now.In(loc)
 	if local.Hour() >= sendFromHour {
-		gameEmails(ctx, q, m, local)
+		gameEmails(ctx, q, m, p, local)
 	}
+}
+
+// pushCursor is the media_state row holding the last notification id the
+// push pass has handled.
+const pushCursor = "push_notification_id"
+
+// pushNotifications pushes new notifications to the players' phones: one
+// push per player and setting per pass, so five orders filling at the open
+// make one push. Only notifications after the cursor and from the last half
+// hour go, so turning push on doesn't send a backlog.
+func pushNotifications(ctx context.Context, q *db.Queries, p *push.Service) {
+	if !p.Enabled() {
+		return
+	}
+	last, err := q.GetMediaState(ctx, pushCursor)
+	if err != nil {
+		max, err := q.MaxNotificationID(ctx)
+		if err == nil {
+			err = q.SetMediaState(ctx, db.SetMediaStateParams{Key: pushCursor, Value: strconv.FormatInt(max, 10)})
+		}
+		if err != nil {
+			slog.Error("start push cursor", "error", err)
+		}
+		return
+	}
+	after, _ := strconv.ParseInt(last, 10, 64)
+	rows, err := q.ListNotificationsToPush(ctx, after)
+	if err != nil {
+		slog.Error("list notifications to push", "error", err)
+		return
+	}
+	if len(rows) == 0 {
+		return
+	}
+	// Moved first, as with email: a failing push shouldn't repeat forever.
+	if err := q.SetMediaState(ctx, db.SetMediaStateParams{Key: pushCursor, Value: strconv.FormatInt(rows[len(rows)-1].ID, 10)}); err != nil {
+		slog.Error("move push cursor", "error", err)
+		return
+	}
+	type key struct {
+		user int64
+		cat  mail.Category
+	}
+	groups := map[key][]db.ListNotificationsToPushRow{}
+	var order []key
+	for _, n := range rows {
+		cat, ok := pushCategory[n.Type]
+		if !ok {
+			continue
+		}
+		k := key{n.UserID, cat}
+		if _, seen := groups[k]; !seen {
+			order = append(order, k)
+		}
+		groups[k] = append(groups[k], n)
+	}
+	for _, k := range order {
+		ns := groups[k]
+		first := ns[0]
+		msg := push.Message{Title: first.Title, Body: first.Message, URL: notificationURL(first.Type, first.GameID)}
+		if len(ns) > 1 {
+			msg.Title = fmt.Sprintf("%d updates", len(ns))
+			msg.Body = fmt.Sprintf("%s: %s And %d more.", first.Title, first.Message, len(ns)-1)
+			msg.URL = "/notifications"
+		}
+		p.ToUser(ctx, k.user, k.cat, msg)
+	}
+}
+
+// notificationURL is the page a tapped push opens.
+func notificationURL(typ string, gameID sql.NullInt64) string {
+	switch {
+	case gameID.Valid:
+		return "/games/" + strconv.FormatInt(gameID.Int64, 10)
+	case typ == "live":
+		return "/learn/live"
+	case typ == "achievement":
+		return "/achievements"
+	}
+	return "/notifications"
 }
 
 // update is one notification in the updates email.
@@ -119,7 +217,7 @@ type gameEmail struct {
 // gameEmails sends started, ending-soon and results emails, once each per
 // game. Each look-back window is short, so games that were already running
 // when this shipped don't send a burst of stale email.
-func gameEmails(ctx context.Context, q *db.Queries, m *mail.Mailer, local time.Time) {
+func gameEmails(ctx context.Context, q *db.Queries, m *mail.Mailer, ps *push.Service, local time.Time) {
 	day := func(offset int) string { return local.AddDate(0, 0, offset).Format(time.DateOnly) }
 
 	started, err := q.ListActiveGamesStartedSince(ctx, day(-1))
@@ -127,7 +225,7 @@ func gameEmails(ctx context.Context, q *db.Queries, m *mail.Mailer, local time.T
 		slog.Error("list started games", "error", err)
 	}
 	for _, g := range started {
-		sendStartedEmail(ctx, q, m, g)
+		sendStartedEmail(ctx, q, m, ps, g)
 	}
 	for _, kind := range []struct {
 		days int
@@ -138,7 +236,7 @@ func gameEmails(ctx context.Context, q *db.Queries, m *mail.Mailer, local time.T
 			slog.Error("list ending games", "error", err)
 		}
 		for _, g := range games {
-			sendGameEmail(ctx, q, m, g, kind.name, "game_ending")
+			sendGameEmail(ctx, q, m, ps, g, kind.name, "game_ending")
 		}
 	}
 	finished, err := q.ListFinishedGamesEndedSince(ctx, day(-3))
@@ -146,7 +244,7 @@ func gameEmails(ctx context.Context, q *db.Queries, m *mail.Mailer, local time.T
 		slog.Error("list finished games", "error", err)
 	}
 	for _, g := range finished {
-		sendGameEmail(ctx, q, m, g, "results", "game_results")
+		sendGameEmail(ctx, q, m, ps, g, "results", "game_results")
 	}
 }
 
@@ -162,7 +260,7 @@ type startedEmail struct {
 // user who still has an account: players are joined to the month's game
 // on their first visit, so at the start almost nobody is in it yet.
 // ToUser skips blocked users and those with Games email off.
-func sendStartedEmail(ctx context.Context, q *db.Queries, m *mail.Mailer, g db.Game) {
+func sendStartedEmail(ctx context.Context, q *db.Queries, m *mail.Mailer, ps *push.Service, g db.Game) {
 	claimed, err := q.ClaimGameEmail(ctx, db.ClaimGameEmailParams{GameID: g.ID, Kind: "started"})
 	if err != nil || claimed == 0 {
 		if err != nil {
@@ -186,11 +284,28 @@ func sendStartedEmail(ctx context.Context, q *db.Queries, m *mail.Mailer, g db.G
 			slog.Error("queue game email", "game", g.ID, "user", id, "error", err)
 		}
 	}
+	if !ps.Enabled() {
+		return
+	}
+	// Pushed only to those with a phone registered, not every user.
+	pushUsers, err := q.ListPushUsers(ctx)
+	if err != nil {
+		slog.Error("list push users", "error", err)
+		return
+	}
+	msg := push.Message{
+		Title: g.Name + " has started",
+		Body:  "You have " + data.Starting + " in play money to invest. It ends " + data.EndDate + ".",
+		URL:   data.URL,
+	}
+	for _, id := range pushUsers {
+		ps.ToUser(ctx, id, mail.Games, msg)
+	}
 }
 
 // sendGameEmail claims kind for the game, then emails every player. Only
 // players who have traded are ranked, so the results go only to them.
-func sendGameEmail(ctx context.Context, q *db.Queries, m *mail.Mailer, g db.Game, kind, template string) {
+func sendGameEmail(ctx context.Context, q *db.Queries, m *mail.Mailer, ps *push.Service, g db.Game, kind, template string) {
 	claimed, err := q.ClaimGameEmail(ctx, db.ClaimGameEmailParams{GameID: g.ID, Kind: kind})
 	if err != nil || claimed == 0 {
 		if err != nil {
@@ -252,7 +367,31 @@ func sendGameEmail(ctx context.Context, q *db.Queries, m *mail.Mailer, g db.Game
 		if _, err := m.ToUser(ctx, p.UserID, mail.Games, template, data); err != nil {
 			slog.Error("queue game email", "game", g.ID, "user", p.UserID, "error", err)
 		}
+		if msg, ok := gamePush(kind, g, data); ok {
+			ps.ToUser(ctx, p.UserID, mail.Games, msg)
+		}
 	}
+}
+
+// gamePush is the push for a game email: the day before the end and the
+// results only (three days out is email only).
+func gamePush(kind string, g db.Game, data gameEmail) (push.Message, bool) {
+	you := data.You
+	switch kind {
+	case "ending_1":
+		body := "There's still time to make your first trade."
+		if you.Ranked {
+			body = fmt.Sprintf("You're %s of %d, %s.", you.Place, you.Players, you.Return)
+		}
+		return push.Message{Title: g.Name + " ends tomorrow", Body: body, URL: fmt.Sprintf("/games/%d", g.ID)}, true
+	case "results":
+		return push.Message{
+			Title: g.Name + " results",
+			Body:  fmt.Sprintf("You finished %s of %d, %s.", you.Place, you.Players, you.Return),
+			URL:   data.URL,
+		}, true
+	}
+	return push.Message{}, false
 }
 
 // money formats cents as whole dollars with thousands separators.

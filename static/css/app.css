@@ -64,7 +64,10 @@ main.container { flex: 1; padding-top: 24px; padding-bottom: 32px; }
    window's height doesn't shift the centred layout sideways. */
 html { scrollbar-gutter: stable; }
 .topbar {
-    position: sticky; top: 0; z-index: 1000; height: 56px;
+    position: sticky; top: 0; z-index: 1000;
+    /* The phone apps draw the page under the status bar (the inset is 0 in
+       a browser tab), so the bar grows by it and keeps its 56px of links. */
+    height: calc(56px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top);
     background: var(--color-nav-bg); border-bottom: 1px solid var(--color-border);
 }
 .topbar-inner { display: flex; align-items: center; gap: 32px; height: 100%; }
@@ -2392,3 +2395,15 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
 .stats-top { margin: 0; padding-left: 20px; }
 .stats-top li { padding: 3px 0; overflow-wrap: anywhere; }
 .stats-top .num { float: right; margin-left: 12px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   Phone apps (native.js): the Face ID / fingerprint lock screen.
+   ============================================================ */
+html.app-locked body > :not(.app-lock) { visibility: hidden; }
+.app-lock {
+    position: fixed; inset: 0; z-index: 10000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+    background: var(--color-bg); color: var(--color-text); text-align: center;
+}
+.app-lock p { color: var(--color-text-muted); }

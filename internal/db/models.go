@@ -330,6 +330,23 @@ type PriceFetchLog struct {
 	SymbolsSkipped int64
 }
 
+type PushDevice struct {
+	ID         int64
+	UserID     int64
+	SessionID  string
+	Platform   string
+	Token      string
+	CreatedAt  string
+	LastUsedAt string
+}
+
+type PushPref struct {
+	UserID    int64
+	Category  string
+	Enabled   int64
+	UpdatedAt string
+}
+
 type Question struct {
 	ID            int64
 	UserID        int64

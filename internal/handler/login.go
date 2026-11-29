@@ -234,7 +234,7 @@ func (h *Handler) LoginCode(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, "login attempt", err)
 		return
 	}
-	if subtle.ConstantTimeCompare([]byte(codeHash(req.ID, code)), []byte(req.CodeHash)) != 1 {
+	if subtle.ConstantTimeCompare([]byte(codeHash(req.ID, code)), []byte(req.CodeHash)) != 1 && !h.reviewCode(r, req.Email, code) {
 		if attempts >= maxCodeAttempts {
 			_, _ = h.q.UseLoginRequest(r.Context(), req.ID)
 			setFlashCookie(w, "Too many wrong codes. Enter your email to get a new one.", "error")

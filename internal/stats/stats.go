@@ -30,6 +30,7 @@ const (
 	IntroPlay      = "intro_play"      // the site tour on the home and sign-in pages
 	CourseView     = "course_view"     // a course's page opened; item is the course's id
 	CalculatorView = "calculator_view" // a calculator opened; item is its slug
+	AppOpen        = "app_open"        // a phone app started; item is "ios" or "android"
 )
 
 type key struct{ period, metric, item string }

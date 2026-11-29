@@ -50,6 +50,11 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 	r.Get("/sitemap.xml", h.Sitemap)
 	r.Get("/"+IndexNowKey+".txt", h.IndexNowKeyFile)
 
+	// For the phone apps: iOS and Android check these before letting the app
+	// open our links (app.go).
+	r.Get("/.well-known/apple-app-site-association", h.AppleAppSiteAssociation)
+	r.Get("/.well-known/assetlinks.json", h.AssetLinks)
+
 	// Public routes.
 	// Sign-in. These POSTs come before there's a session, so the CSRF
 	// middleware can't cover them; CrossOriginProtection stops another site
@@ -239,6 +244,11 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 		r.Get("/settings", h.SettingsPage)
 		r.Post("/settings/profile", h.SettingsProfile)
 		r.Post("/settings/email", h.SettingsEmail)
+		r.Post("/settings/push", h.SettingsPush)
+
+		// The phone apps registering for push (native.js).
+		r.Post("/app/device", h.AppDevice)
+		r.Post("/app/device/delete", h.AppDeviceDelete)
 		r.Post("/settings/delete", h.AccountDelete)
 		r.Get("/settings/export", h.ExportPersonalData)
 

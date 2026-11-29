@@ -164,6 +164,31 @@ worked out but aren't written yet.
 - Won't send until `NEWS_SENDER` is set: the footer of every News email shows
   it.
 
+## Phone app pushes
+
+The iPhone and Android apps (`app/`) also get pushes, sent by
+`internal/notify` through `internal/push`: straight to Apple (APNs) for
+iPhones, and through Firebase Cloud Messaging for Android. A push goes only
+to a phone whose session is still signed in, and only for categories the
+player has on under **This phone** in the app's Settings (`push_prefs`; on
+unless turned off). News from Rob is never pushed: Apple and Google allow
+marketing pushes only with a separate opt-in. The app asks for permission
+after the player's first trade, or from that switch, never at launch.
+Tapping a push opens its page (`url` in the payload, `native.js`).
+
+| Push | Category | Trigger |
+|---|---|---|
+| Each in-app notification (orders filled, expired or cancelled, dividends, splits) | Trades | The notification row, within the minute. Several for the same player and category in one pass make one "N updates" push. |
+| Invite bonus, achievement | Games | The notification row |
+| Rob is live | Live | The `live` notification (players who asked for a reminder) |
+| A month's game has started | Games | With G1, but only to players with a phone registered |
+| Game ends tomorrow | Games | With the last ending-soon email (not the 3-day one) |
+| Results | Games | With the results email, to ranked players |
+
+New-listing notifications (admins) aren't pushed. Notifications from before
+push was set up, or older than 30 minutes, are never pushed
+(`push_notification_id` in `media_state` is the cursor).
+
 ## Legal: the Spam Act 2003
 
 Marketing email (anything promoting Rob's courses, services or events) is a

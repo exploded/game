@@ -33,6 +33,9 @@ card, as the trading apps lead with. */}}
         {{with .Extra.Total}}<span><span class="pill {{.Class}}">{{.Text}} ({{.Pct}})</span> <span class="text-muted">since the start</span></span>{{end}}
     </div>
     {{with .Extra.Standing}}{{if .Unranked}}{{if not $.Extra.Over}}<p class="hero-gap text-muted">You&rsquo;ll join the leaderboard after your first trade.</p>{{end}}{{else if gt .Of 1}}<p class="hero-gap text-muted">{{if .Ahead}}{{cents .Gap}} behind {{.Ahead}}{{else}}You're in the lead{{end}}</p>{{end}}{{end}}
+    {{/* After a first trade the app asks, once, whether to send
+         notifications (native.js). */}}
+    {{if and $.PushReady $pt.Traded}}<span data-push-ask hidden></span>{{end}}
     {{with .Extra.Share}}<button type="button" class="btn btn-sm btn-secondary hero-share" data-share="{{.}}" data-share-url="{{$.Extra.ShareURL}}">Share my result</button>{{end}}
     {{if .Extra.Snapshots}}<div class="perf-chart"><canvas id="portfolio-chart" role="img" aria-label="Your portfolio's value each day this month"></canvas></div>{{end}}
     <div class="hero-split">

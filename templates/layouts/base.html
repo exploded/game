@@ -11,7 +11,12 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
     <link rel="manifest" href="/static/site.webmanifest">
     {{with .Canonical}}<link rel="canonical" href="{{.}}">{{end}}
-    <meta name="theme-color" content="#000000">
+    <meta name="theme-color" content="#0A0E17">
+    {{- if .App}}
+    {{/* The app's Face ID / fingerprint lock (native.js): hide the page
+         before it's drawn, until native.js has asked. */}}
+    <script nonce="{{.Nonce}}">try{if(localStorage.getItem("app-lock")==="1"&&!sessionStorage.getItem("app-unlocked"))document.documentElement.classList.add("app-locked")}catch(e){}</script>
+    {{- end}}
     <!-- Link previews (Facebook, WhatsApp, X, LinkedIn, iMessage). The card is
          drawn by docs/brand/og.html; render-og.ps1 remakes it. -->
     <meta name="description" content="A free share trading game with $1 million in play money and real S&amp;P 500 prices, plus videos, courses and live Q&amp;A with Rob Goudie of Consortium Private Wealth.">
@@ -52,7 +57,7 @@
 </head>
 <!-- :inherited is required in htmx 4, or the CSRF header never reaches the
      forms and buttons inside and every htmx POST is rejected. -->
-<body hx-headers:inherited='{"X-CSRF-Token": "{{.CSRFToken}}"}'>
+<body{{with .App}} class="in-app" data-app="{{.}}"{{end}}{{if .PushReady}} data-push-ready{{end}} hx-headers:inherited='{"X-CSRF-Token": "{{.CSRFToken}}"}'>
     {{template "nav" .}}
     {{/* The Live pages show the stream themselves, so they get no banner and
          don't check for one. app.js refills the slot from /live/banner. */}}
@@ -89,5 +94,8 @@
     {{template "dock" .}}
     <div id="toast-container"></div>
     <script src="{{asset "js/app.js"}}"></script>
+    {{- if .App}}
+    <script src="{{asset "js/native.js"}}"></script>
+    {{- end}}
 </body>
 </html>{{end}}

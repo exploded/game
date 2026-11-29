@@ -52,6 +52,18 @@ func TestStatsPlayAndAdminStats(t *testing.T) {
 		t.Errorf("play from another site: %d, want 403", got)
 	}
 
+	// A phone app starting counts by platform, and only from the app.
+	if got := play("same-origin", url.Values{"kind": {"app"}}); got != http.StatusBadRequest {
+		t.Errorf("app open from a browser: %d, want 400", got)
+	}
+	req := httptest.NewRequest("POST", "/stats/play", strings.NewReader("kind=app"))
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	req.Header.Set("Sec-Fetch-Site", "same-origin")
+	req.Header.Set("User-Agent", "Mozilla/5.0 (iPhone) InvestorProjectApp/1.0 (ios)")
+	if w := httptest.NewRecorder(); func() int { srv.ServeHTTP(w, req); return w.Code }() != http.StatusNoContent {
+		t.Errorf("app open from the app wasn't counted")
+	}
+
 	// Opening a calculator and a course page counts too.
 	for _, path := range []string{"/tools/fhss", "/learn/courses/basics"} {
 		if w := siteRequest(srv, 2, "GET", path, nil, false); w.Code != http.StatusOK {

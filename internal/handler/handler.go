@@ -16,6 +16,7 @@ import (
 	"github.com/exploded/game/internal/mail"
 	"github.com/exploded/game/internal/media"
 	"github.com/exploded/game/internal/moderate"
+	"github.com/exploded/game/internal/push"
 	"github.com/exploded/game/internal/vimeo"
 )
 
@@ -33,6 +34,8 @@ type Handler struct {
 	screener   screenCache      // the stocks page's rows (screener.go)
 	liveCache  liveBannerCache  // /live/banner's answer (livebanner.go)
 	heartbeat  heartbeatSource  // the scheduler's last tick, for /health (health.go)
+	app        AppConfig        // the phone apps' IDs and the reviewer's sign-in (app.go)
+	push       *push.Service    // pushes to the phone apps; nil or keyless when off (push.go)
 }
 
 func New(q *db.Queries, rawDB *sql.DB, pages PageTemplates, production bool, loc *time.Location) *Handler {
@@ -75,6 +78,8 @@ type PageData struct {
 	LiveNow   *db.LiveEvent // a stream on now, for the "Rob is live" banner
 	AdminNav  *adminNav     // the admin links, on /admin pages
 	Nav       *siteNav      // the top bar's and tab bar's links, for signed-in users (sitenav.go)
+	App       string        // "ios" or "android" inside the phone apps, else ""; render sets it (app.go)
+	PushReady bool          // in an app, with push set up on the server (push.go)
 }
 
 // adminNav is the row of links at the top of every admin page
@@ -150,6 +155,8 @@ func (h *Handler) render(w http.ResponseWriter, r *http.Request, pageName, fragm
 			data.Canonical = siteURL(r) + "/login"
 		}
 		data.User = auth.UserFromContext(r.Context())
+		data.App = appPlatform(r)
+		data.PushReady = data.App != "" && h.push.Enabled()
 		if data.CSRFToken == "" {
 			data.CSRFToken = auth.CSRFTokenFromContext(r.Context())
 		}

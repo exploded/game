@@ -13,6 +13,7 @@ import (
 	"github.com/exploded/game/internal/handler"
 	"github.com/exploded/game/internal/mail"
 	"github.com/exploded/game/internal/notify"
+	"github.com/exploded/game/internal/push"
 )
 
 // 10 am on Thu 29 Oct 2026 in the game time zone.
@@ -97,8 +98,8 @@ func TestNotificationsAreBatchedByCategory(t *testing.T) {
 		(2, 1, 'stock_split', 'NVDA split', 'NVDA split 10 for 1: you now hold 100 shares')`)
 
 	before := now.Add(-5 * time.Hour) // 5 am: no game emails, but notifications still go
-	notify.Run(context.Background(), q, m, before, loc)
-	notify.Run(context.Background(), q, m, before, loc)
+	notify.Run(context.Background(), q, m, nil, before, loc)
+	notify.Run(context.Background(), q, m, nil, before, loc)
 
 	got := outbox(t, d)
 	if len(got) != 2 {
@@ -134,12 +135,12 @@ func TestGameStartedOnceAfter8am(t *testing.T) {
 		(5, 'e@x.com', 'Eve', 't5', datetime('now'), NULL),
 		(6, 'f@x.com', 'Fay', 't6', NULL, datetime('now'))`)
 
-	notify.Run(context.Background(), q, m, now.Add(-3*time.Hour), loc)
+	notify.Run(context.Background(), q, m, nil, now.Add(-3*time.Hour), loc)
 	if got := outbox(t, d); len(got) != 0 {
 		t.Fatalf("sent %d emails at 7 am", len(got))
 	}
-	notify.Run(context.Background(), q, m, now, loc)
-	notify.Run(context.Background(), q, m, now.Add(time.Minute), loc)
+	notify.Run(context.Background(), q, m, nil, now, loc)
+	notify.Run(context.Background(), q, m, nil, now.Add(time.Minute), loc)
 	got := outbox(t, d)
 	// Cat hasn't traded and Dan isn't in the game yet, but the start goes
 	// to everyone with an account.
@@ -166,7 +167,7 @@ func TestGameEmailPlacesShareTies(t *testing.T) {
 		`INSERT INTO participants (id, game_id, user_id, cash_balance, portfolio_value) VALUES (3, 1, 3, 0, 110000000)`,
 		`INSERT INTO transactions (participant_id, stock_id, type, quantity, price, total, converted_total) VALUES (3, 1, 'buy', 1, 1, 1, 1)`,
 	)
-	notify.Run(context.Background(), q, m, now, loc)
+	notify.Run(context.Background(), q, m, nil, now, loc)
 	subjects := map[string]string{}
 	for _, e := range outbox(t, d) {
 		subjects[e.to] = e.subject
@@ -183,7 +184,7 @@ func TestGameEndingTomorrow(t *testing.T) {
 	d, q, m := setup(t)
 	seedGame(t, d, "active", "2026-10-01", "2026-10-30")
 	addCat(t, d)
-	notify.Run(context.Background(), q, m, now, loc)
+	notify.Run(context.Background(), q, m, nil, now, loc)
 	got := outbox(t, d)
 	if len(got) != 3 {
 		t.Fatalf("queued %d emails, want 3", len(got))
@@ -213,7 +214,7 @@ func TestResultsSkipOptedOutAndOldGames(t *testing.T) {
 		`INSERT INTO participants (game_id, user_id, cash_balance, portfolio_value) VALUES (2, 1, 0, 1)`,
 		`INSERT INTO email_prefs (user_id, category, enabled) VALUES (2, 'games', 0)`,
 	)
-	notify.Run(context.Background(), q, m, now, loc)
+	notify.Run(context.Background(), q, m, nil, now, loc)
 	got := outbox(t, d)
 	if len(got) != 1 {
 		t.Fatalf("queued %d emails, want only Alice's Spring Cup results: %+v", len(got), got)
@@ -221,5 +222,51 @@ func TestResultsSkipOptedOutAndOldGames(t *testing.T) {
 	if got[0].subject != "You won Spring Cup!" || !strings.Contains(got[0].text, "1. Alice: $1,100,000 (+10.0%)") ||
 		!strings.Contains(got[0].text, "2. Bob: $950,000 (-5.0%)") {
 		t.Errorf("results email = %+v", got[0])
+	}
+}
+
+// fakePush records pushes.
+type fakePush struct{ sent []push.Message }
+
+func (f *fakePush) Send(_ context.Context, _ string, m push.Message) error {
+	f.sent = append(f.sent, m)
+	return nil
+}
+
+// New notifications are pushed to players with a phone: one push per player
+// and setting, nothing from before push was set up, and nothing twice.
+func TestPushNotifications(t *testing.T) {
+	d, q, m := setup(t)
+	exec(t, d,
+		`INSERT INTO sessions (id, user_id, expires_at) VALUES ('s1', 1, datetime('now', '+1 day'))`,
+		`INSERT INTO push_devices (user_id, session_id, platform, token) VALUES (1, 's1', 'ios', 'tok')`,
+		`INSERT INTO notifications (user_id, type, title, message) VALUES (1, 'order_filled', 'Old', 'Before push.')`,
+	)
+	f := &fakePush{}
+	p := push.New(q, f, nil)
+	ctx := context.Background()
+
+	notify.Run(ctx, q, m, p, now, loc) // starts the cursor after the old one
+	if len(f.sent) != 0 {
+		t.Fatalf("pushed the backlog: %+v", f.sent)
+	}
+	exec(t, d,
+		`INSERT INTO notifications (user_id, type, title, message) VALUES (1, 'live', 'Rob is live now', 'Q&A on TikTok.')`,
+		`INSERT INTO notifications (user_id, type, title, message) VALUES (2, 'live', 'Rob is live now', 'Bob has no phone.')`,
+		`INSERT INTO notifications (user_id, type, title, message) VALUES (1, 'new_listing', 'New listing', 'Admins only.')`,
+	)
+	notify.Run(ctx, q, m, p, now, loc)
+	if len(f.sent) != 1 || f.sent[0].Title != "Rob is live now" || f.sent[0].URL != "/learn/live" {
+		t.Fatalf("pushes = %+v, want Rob is live to Alice", f.sent)
+	}
+
+	exec(t, d,
+		`INSERT INTO notifications (user_id, type, title, message) VALUES (1, 'order_filled', 'Order filled', 'Bought 10 AAPL.')`,
+		`INSERT INTO notifications (user_id, type, title, message) VALUES (1, 'order_filled', 'Order filled', 'Bought 5 MSFT.')`,
+	)
+	notify.Run(ctx, q, m, p, now, loc)
+	notify.Run(ctx, q, m, p, now, loc)
+	if len(f.sent) != 2 || f.sent[1].Title != "2 updates" || f.sent[1].URL != "/notifications" {
+		t.Fatalf("pushes = %+v, want one grouped push for the two orders", f.sent)
 	}
 }

@@ -62,6 +62,8 @@ func HandleLogout(queries *db.Queries) http.HandlerFunc {
 		cookie, err := r.Cookie("session")
 		if err == nil {
 			_ = queries.DeleteSession(r.Context(), SessionKey(cookie.Value))
+			// The phone this session registered for push gets no more.
+			_ = queries.DeleteSessionPushDevices(r.Context(), SessionKey(cookie.Value))
 		}
 		http.SetCookie(w, &http.Cookie{
 			Name:     "session",

@@ -13,11 +13,22 @@ import (
 // (a stream's own player), "lesson" or "intro" (the site tour), and id the
 // video, stream or lesson. It only adds to a count for that video and day and
 // never looks at who is watching, so it has no session or CSRF check, only
-// the cross-origin check and rate limit in Routes.
+// the cross-origin check and rate limit in Routes. kind "app" is a phone app
+// starting (native.js), counted by platform.
 func (h *Handler) StatsPlay(w http.ResponseWriter, r *http.Request) {
 	kind := r.FormValue("kind")
 	if kind == "intro" {
 		stats.Add(stats.IntroPlay, "")
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	if kind == "app" {
+		platform := appPlatform(r)
+		if platform == "" {
+			http.Error(w, "Bad request", http.StatusBadRequest)
+			return
+		}
+		stats.Add(stats.AppOpen, platform)
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}

@@ -41,6 +41,34 @@
     </details>
 </div>
 
+{{if .App}}
+{{/* Only in the phone apps; native.js handles the switch, and the setting
+     stays on the phone. */}}
+<div class="settings-card">
+    <h2>This phone</h2>
+    <label class="checkbox-label" style="padding-top:8px;align-items:flex-start">
+        <input type="checkbox" data-app-lock style="margin-top:3px">
+        <span><strong>Lock with {{if eq .App "ios"}}Face ID{{else}}your fingerprint or face{{end}}</strong><br><span class="text-muted">Asks when you open the app, and when you come back to it after 5 minutes away. Your phone's passcode works too.</span></span>
+    </label>
+    <p class="text-muted" data-app-lock-why hidden style="margin-top:8px">Set up a passcode{{if eq .App "ios"}} or Face ID{{else}}, fingerprint or face unlock{{end}} on this phone first.</p>
+    {{with .Extra.Push}}
+    <label class="checkbox-label" style="padding-top:16px;align-items:flex-start">
+        <input type="checkbox" data-app-push {{if .On}}checked{{end}} style="margin-top:3px">
+        <span><strong>Notifications on this phone</strong><br><span class="text-muted">Turned off in your phone&rsquo;s settings? Turn them on there for The Investor Project first.</span></span>
+    </label>
+    <form method="POST" action="/settings/push" style="margin-top:8px;padding-left:28px">
+        {{range .Prefs}}
+        <label class="checkbox-label" style="padding-top:8px;align-items:flex-start">
+            <input type="checkbox" name="{{.Key}}" value="1" {{if .On}}checked{{end}} style="margin-top:3px">
+            <span><strong>{{.Label}}</strong><br><span class="text-muted">{{.Description}}</span></span>
+        </label>
+        {{end}}
+        <button type="submit" class="btn btn-sm" style="margin-top:16px">Save notification settings</button>
+    </form>
+    {{end}}
+</div>
+{{end}}
+
 <div class="settings-card">
     <h2>Email</h2>
     <p style="margin-bottom:8px">Choose which emails you get. Sign-in emails always come through.</p>
@@ -58,7 +86,7 @@
 <div class="settings-card">
     <h2>Export Your Data</h2>
     <p>Download a copy of your account details, games, achievements, and email settings. For a copy of anything else we hold about you, such as your trades or chat messages, <a href="/contact">contact us</a>.</p>
-    <a href="/settings/export" class="btn btn-sm">Export My Data</a>
+    <a href="/settings/export" class="btn btn-sm" data-app-file="investor-project-data.json">Export My Data</a>
 </div>
 
 <div class="settings-card danger-zone">

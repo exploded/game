@@ -16,6 +16,7 @@ import (
 	"github.com/exploded/game/internal/market"
 	"github.com/exploded/game/internal/media"
 	"github.com/exploded/game/internal/notify"
+	"github.com/exploded/game/internal/push"
 	"github.com/exploded/game/internal/stats"
 )
 
@@ -65,11 +66,12 @@ func EnableLoadTestRevalue(production bool) bool {
 
 // Start launches the background scheduler that runs every minute.
 // loc is the timezone used for game date comparisons (start/end dates).
+// ps pushes to the phone apps; nil sends no pushes.
 // med runs the Learn jobs (video sync, topics, live stream emails).
 // bk uploads the daily database backup; nil means backups are off.
 // news picks the stock news worth showing; nil shows every story from the
 // allowed sites.
-func Start(ctx context.Context, q *db.Queries, rawDB *sql.DB, loc *time.Location, m *mail.Mailer, med *media.Service, bk *backup.Uploader, news market.NewsFilter) {
+func Start(ctx context.Context, q *db.Queries, rawDB *sql.DB, loc *time.Location, m *mail.Mailer, ps *push.Service, med *media.Service, bk *backup.Uploader, news market.NewsFilter) {
 	// Kick off historical backfill in the background if no prices exist yet.
 	// Runs once at startup, independent of the hour gate used for daily updates.
 	jobs.Go("startup backfill", func() { startupBackfill(ctx, q, rawDB) })
@@ -98,7 +100,7 @@ func Start(ctx context.Context, q *db.Queries, rawDB *sql.DB, loc *time.Location
 			beat(now)
 			// Each part recovers its own panic, so one bad run can't stop
 			// the loop or the parts after it.
-			run(ctx, q, rawDB, loc, m, news, now)
+			run(ctx, q, rawDB, loc, m, ps, news, now)
 			jobs.Run("learn jobs", func() { med.Run(ctx, time.Now()) })
 			jobs.Run("database backup", func() { maybeBackup(ctx, q, up, time.Now().In(loc)) })
 		}
@@ -139,7 +141,7 @@ func newsSlotAt(utc time.Time) string {
 }
 
 // run does one minute's work. now is the tick's time.
-func run(ctx context.Context, q *db.Queries, rawDB *sql.DB, loc *time.Location, m *mail.Mailer, news market.NewsFilter, now time.Time) {
+func run(ctx context.Context, q *db.Queries, rawDB *sql.DB, loc *time.Location, m *mail.Mailer, ps *push.Service, news market.NewsFilter, now time.Time) {
 	today := now.In(loc).Format("2006-01-02")
 
 	// 1. Make sure this month's game and the next exist, pay yesterday's
@@ -207,7 +209,7 @@ func run(ctx context.Context, q *db.Queries, rawDB *sql.DB, loc *time.Location, 
 	}
 
 	// 6. Email order fills, game results and the like.
-	jobs.Run("game emails", func() { notify.Run(ctx, q, m, now, loc) })
+	jobs.Run("game emails", func() { notify.Run(ctx, q, m, ps, now, loc) })
 
 	// 7. Clean expired sessions and sign-in requests.
 	jobs.Run("clean sessions", func() {

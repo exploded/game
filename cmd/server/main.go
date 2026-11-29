@@ -23,6 +23,7 @@ import (
 	"github.com/exploded/game/internal/market"
 	"github.com/exploded/game/internal/media"
 	"github.com/exploded/game/internal/moderate"
+	"github.com/exploded/game/internal/push"
 	"github.com/exploded/game/internal/scheduler"
 	"github.com/exploded/game/internal/stats"
 	"github.com/exploded/game/internal/vimeo"
@@ -150,6 +151,26 @@ func main() {
 	h.SetMailer(mailer)
 	jobs.Go("email worker", func() { mailer.Run(ctx) })
 
+	// The phone apps: the IDs for the files that let links open the app, and
+	// the App Store reviewer's fixed sign-in code (app.go).
+	appCfg := handler.AppConfig{
+		AppleTeamID:    os.Getenv("APPLE_TEAM_ID"),
+		BundleID:       envOr("APP_BUNDLE_ID", "au.investorproject.app"),
+		AndroidPackage: envOr("ANDROID_PACKAGE", "au.investorproject.app"),
+		ReviewEmail:    os.Getenv("APP_REVIEW_EMAIL"),
+		ReviewCode:     os.Getenv("APP_REVIEW_CODE"),
+	}
+	for _, fp := range strings.Split(os.Getenv("ANDROID_CERT_SHA256"), ",") {
+		if fp = strings.TrimSpace(fp); fp != "" {
+			appCfg.AndroidCertSHA = append(appCfg.AndroidCertSHA, fp)
+		}
+	}
+	if !h.SetApp(appCfg) {
+		slog.Error("app review sign-in off: APP_REVIEW_CODE must be 6 digits")
+	}
+	pusher := pushFromEnv(queries, appCfg)
+	h.SetPush(pusher)
+
 	// Learn: syncs the YouTube channel, watches for Rob live on TikTok and
 	// sorts videos into topics.
 	// Each part is off until its keys are in .env.
@@ -197,7 +218,7 @@ func main() {
 	}
 
 	// Start background scheduler. /health reports down if its loop stops.
-	jobs.Go("scheduler", func() { scheduler.Start(ctx, queries, rawDB, loc, mailer, med, bk, news) })
+	jobs.Go("scheduler", func() { scheduler.Start(ctx, queries, rawDB, loc, mailer, pusher, med, bk, news) })
 	h.SetHeartbeat(scheduler.Heartbeat)
 
 	// The CSRF secret is kept in the database: a new one on every start would
@@ -284,4 +305,45 @@ func loadEnv(path string) {
 			os.Setenv(key, val)
 		}
 	}
+}
+
+// envOr is the environment variable key, or def when it's unset.
+func envOr(key, def string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return def
+}
+
+// pushFromEnv sets up push to the phone apps: APNs for iPhones
+// (APNS_KEY_FILE, the .p8 key from Consortium's Apple account, APNS_KEY_ID,
+// and APPLE_TEAM_ID; APNS_SANDBOX=1 for builds run from Xcode) and FCM for
+// Android (FCM_SERVICE_ACCOUNT_FILE, a Firebase service account's JSON key).
+// Either half is off without its keys.
+func pushFromEnv(q *db.Queries, app handler.AppConfig) *push.Service {
+	var ios, android push.Sender
+	if path := os.Getenv("APNS_KEY_FILE"); path != "" {
+		key, err := os.ReadFile(path)
+		if err == nil {
+			ios, err = push.NewAPNs(key, os.Getenv("APNS_KEY_ID"), app.AppleTeamID, app.BundleID, os.Getenv("APNS_SANDBOX") == "1")
+		}
+		if err != nil {
+			slog.Error("iPhone push off", "error", err)
+			ios = nil
+		}
+	}
+	if path := os.Getenv("FCM_SERVICE_ACCOUNT_FILE"); path != "" {
+		sa, err := os.ReadFile(path)
+		if err == nil {
+			android, err = push.NewFCM(sa)
+		}
+		if err != nil {
+			slog.Error("Android push off", "error", err)
+			android = nil
+		}
+	}
+	if ios == nil && android == nil {
+		slog.Info("push to the phone apps off: set APNS_KEY_FILE or FCM_SERVICE_ACCOUNT_FILE")
+	}
+	return push.New(q, ios, android)
 }

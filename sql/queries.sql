@@ -2093,3 +2093,67 @@ FROM games g JOIN participants p ON p.game_id = g.id
 WHERE g.quarter IS NOT NULL AND g.quarter LIKE '____-__'
 GROUP BY g.quarter
 ORDER BY g.quarter;
+
+-- Push notifications (internal/push, handler/push.go).
+
+-- name: UpsertPushDevice :exec
+INSERT INTO push_devices (user_id, session_id, platform, token)
+VALUES (?, ?, ?, ?)
+ON CONFLICT(token) DO UPDATE SET
+    user_id      = excluded.user_id,
+    session_id   = excluded.session_id,
+    platform     = excluded.platform,
+    last_used_at = datetime('now');
+
+-- name: DeletePushDevice :exec
+DELETE FROM push_devices WHERE token = ? AND user_id = ?;
+
+-- name: DeletePushToken :exec
+-- A token APNs or FCM says is no longer valid.
+DELETE FROM push_devices WHERE token = ?;
+
+-- name: DeleteSessionPushDevices :exec
+DELETE FROM push_devices WHERE session_id = ?;
+
+-- name: DeleteUserPushDevices :exec
+DELETE FROM push_devices WHERE user_id = ?;
+
+-- name: CountSessionPushDevices :one
+SELECT COUNT(*) FROM push_devices WHERE session_id = ?;
+
+-- name: ListPushTargets :many
+-- A player's phones whose session is still signed in.
+SELECT d.platform, d.token FROM push_devices d
+JOIN sessions s ON s.id = d.session_id
+WHERE d.user_id = ? AND s.expires_at > datetime('now');
+
+-- name: ListUserPushDevices :many
+SELECT platform, created_at, last_used_at FROM push_devices WHERE user_id = ? ORDER BY id;
+
+-- name: ListPushPrefs :many
+SELECT category, enabled FROM push_prefs WHERE user_id = ?;
+
+-- name: SetPushPref :exec
+INSERT INTO push_prefs (user_id, category, enabled, updated_at)
+VALUES (?, ?, ?, datetime('now'))
+ON CONFLICT(user_id, category) DO UPDATE SET
+    enabled    = excluded.enabled,
+    updated_at = excluded.updated_at
+WHERE push_prefs.enabled != excluded.enabled;
+
+-- name: ListNotificationsToPush :many
+-- Notifications after the cursor, from the last half hour, for players with
+-- a phone registered.
+SELECT n.id, n.user_id, n.game_id, n.type, n.title, n.message
+FROM notifications n
+WHERE n.id > ? AND n.created_at >= datetime('now', '-30 minutes')
+  AND EXISTS (SELECT 1 FROM push_devices d WHERE d.user_id = n.user_id)
+ORDER BY n.id
+LIMIT 500;
+
+-- name: MaxNotificationID :one
+SELECT CAST(COALESCE(MAX(id), 0) AS INTEGER) FROM notifications;
+
+-- name: ListPushUsers :many
+-- Everyone with a phone registered, for pushes to all players.
+SELECT DISTINCT user_id FROM push_devices;

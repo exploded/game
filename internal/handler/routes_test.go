@@ -32,6 +32,12 @@ var siteSecret = []byte("test csrf secret")
 // and an active game (1) that Alice and Bob play.
 func siteServer(t *testing.T) (*chi.Mux, *sql.DB) {
 	t.Helper()
+	return siteServerFor(t, nil)
+}
+
+// siteServerFor is siteServer with setup run on the handler first.
+func siteServerFor(t *testing.T, setup func(*Handler)) (*chi.Mux, *sql.DB) {
+	t.Helper()
 	d := openTestDB(t)
 	for _, stmt := range []string{
 		`INSERT INTO users (id, email, name, email_token, is_admin) VALUES
@@ -58,6 +64,9 @@ func siteServer(t *testing.T) (*chi.Mux, *sql.DB) {
 		t.Fatal(err)
 	}
 	h.SetMailer(m)
+	if setup != nil {
+		setup(h)
+	}
 	static, err := NewStatic(game.Static())
 	if err != nil {
 		t.Fatal(err)

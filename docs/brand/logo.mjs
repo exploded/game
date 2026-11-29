@@ -9,7 +9,7 @@
 // (and look like Target's logo). Each ring is interpolated between the
 // pith and the log's outer edge, so rings sit wider apart on the side away
 // from the pith, like a real cross-section.
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -92,6 +92,20 @@ const files = {
   'tile-square.svg': tile('full', 0, 0.74),
 };
 for (const [name, svg] of Object.entries(files)) writeFileSync(join(here, name), svg);
+
+// The phone apps' icon and splash sources (render-app-icons.ps1 renders them
+// into app/assets/ for @capacitor/assets). Android's adaptive icon crops its
+// foreground to the middle 66 of 108 units, so the mark sits smaller there.
+const app = {
+  'icon.svg': tile('full', 0, 0.74),
+  'icon-foreground.svg': `${svgOpen()}<g transform="translate(${f(512 * 0.22)} ${f(512 * 0.22)}) scale(0.56)">${markBody('full', 'dark')}</g></svg>
+`,
+  'icon-background.svg': `${svgOpen()}<rect width="512" height="512" fill="${colours.ink}"/></svg>
+`,
+  'splash.svg': tile('full', 0, 0.22),
+};
+mkdirSync(join(here, 'app'), { recursive: true });
+for (const [name, svg] of Object.entries(app)) writeFileSync(join(here, 'app', name), svg);
 
 // The browser tab icon and the nav's mark: only ever 16 to 32 px, so the
 // small cut.

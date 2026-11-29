@@ -1,0 +1,32 @@
+{
+  "appId": "au.investorproject.app",
+  "appName": "Investor Project",
+  "webDir": "www",
+  "backgroundColor": "#0A0E17",
+  "server": {
+    "url": "https://investorproject.au",
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "appendUserAgent": "InvestorProjectApp/1.0 (ios)",
+    "contentInset": "never"
+  },
+  "android": {
+    "appendUserAgent": "InvestorProjectApp/1.0 (android)",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    },
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 600,
+      "backgroundColor": "#0A0E17",
+      "showSpinner": false
+    },
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

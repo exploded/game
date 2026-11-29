@@ -618,6 +618,17 @@ func (q *Queries) CountRecentQuestions(ctx context.Context, userID int64) (int64
 	return count, err
 }
 
+const countSessionPushDevices = `-- name: CountSessionPushDevices :one
+SELECT COUNT(*) FROM push_devices WHERE session_id = ?
+`
+
+func (q *Queries) CountSessionPushDevices(ctx context.Context, sessionID string) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countSessionPushDevices, sessionID)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
 const countStockExposure = `-- name: CountStockExposure :one
 SELECT
   (SELECT COUNT(*) FROM holdings h WHERE h.stock_id = ?1 AND h.quantity != 0) AS holders,
@@ -1575,12 +1586,45 @@ func (q *Queries) DeleteOwnQuestion(ctx context.Context, arg DeleteOwnQuestionPa
 	return result.RowsAffected()
 }
 
+const deletePushDevice = `-- name: DeletePushDevice :exec
+DELETE FROM push_devices WHERE token = ? AND user_id = ?
+`
+
+type DeletePushDeviceParams struct {
+	Token  string
+	UserID int64
+}
+
+func (q *Queries) DeletePushDevice(ctx context.Context, arg DeletePushDeviceParams) error {
+	_, err := q.db.ExecContext(ctx, deletePushDevice, arg.Token, arg.UserID)
+	return err
+}
+
+const deletePushToken = `-- name: DeletePushToken :exec
+DELETE FROM push_devices WHERE token = ?
+`
+
+// A token APNs or FCM says is no longer valid.
+func (q *Queries) DeletePushToken(ctx context.Context, token string) error {
+	_, err := q.db.ExecContext(ctx, deletePushToken, token)
+	return err
+}
+
 const deleteSession = `-- name: DeleteSession :exec
 DELETE FROM sessions WHERE id = ?
 `
 
 func (q *Queries) DeleteSession(ctx context.Context, id string) error {
 	_, err := q.db.ExecContext(ctx, deleteSession, id)
+	return err
+}
+
+const deleteSessionPushDevices = `-- name: DeleteSessionPushDevices :exec
+DELETE FROM push_devices WHERE session_id = ?
+`
+
+func (q *Queries) DeleteSessionPushDevices(ctx context.Context, sessionID string) error {
+	_, err := q.db.ExecContext(ctx, deleteSessionPushDevices, sessionID)
 	return err
 }
 
@@ -1608,6 +1652,15 @@ DELETE FROM notifications WHERE user_id = ?
 
 func (q *Queries) DeleteUserNotifications(ctx context.Context, userID int64) error {
 	_, err := q.db.ExecContext(ctx, deleteUserNotifications, userID)
+	return err
+}
+
+const deleteUserPushDevices = `-- name: DeleteUserPushDevices :exec
+DELETE FROM push_devices WHERE user_id = ?
+`
+
+func (q *Queries) DeleteUserPushDevices(ctx context.Context, userID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteUserPushDevices, userID)
 	return err
 }
 
@@ -5967,6 +6020,56 @@ func (q *Queries) ListNotifications(ctx context.Context, arg ListNotificationsPa
 	return items, nil
 }
 
+const listNotificationsToPush = `-- name: ListNotificationsToPush :many
+SELECT n.id, n.user_id, n.game_id, n.type, n.title, n.message
+FROM notifications n
+WHERE n.id > ? AND n.created_at >= datetime('now', '-30 minutes')
+  AND EXISTS (SELECT 1 FROM push_devices d WHERE d.user_id = n.user_id)
+ORDER BY n.id
+LIMIT 500
+`
+
+type ListNotificationsToPushRow struct {
+	ID      int64
+	UserID  int64
+	GameID  sql.NullInt64
+	Type    string
+	Title   string
+	Message string
+}
+
+// Notifications after the cursor, from the last half hour, for players with
+// a phone registered.
+func (q *Queries) ListNotificationsToPush(ctx context.Context, id int64) ([]ListNotificationsToPushRow, error) {
+	rows, err := q.db.QueryContext(ctx, listNotificationsToPush, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListNotificationsToPushRow
+	for rows.Next() {
+		var i ListNotificationsToPushRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.GameID,
+			&i.Type,
+			&i.Title,
+			&i.Message,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listOnAirAnswersToMail = `-- name: ListOnAirAnswersToMail :many
 SELECT q.id, q.user_id, q.title, q.answer, q.answer_seconds, e.video_id AS event_video_id,
        e.title AS event_title, e.platform AS event_platform,
@@ -6393,6 +6496,101 @@ func (q *Queries) ListPublishedCourses(ctx context.Context, viewer int64) ([]Lis
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPushPrefs = `-- name: ListPushPrefs :many
+SELECT category, enabled FROM push_prefs WHERE user_id = ?
+`
+
+type ListPushPrefsRow struct {
+	Category string
+	Enabled  int64
+}
+
+func (q *Queries) ListPushPrefs(ctx context.Context, userID int64) ([]ListPushPrefsRow, error) {
+	rows, err := q.db.QueryContext(ctx, listPushPrefs, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListPushPrefsRow
+	for rows.Next() {
+		var i ListPushPrefsRow
+		if err := rows.Scan(&i.Category, &i.Enabled); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPushTargets = `-- name: ListPushTargets :many
+SELECT d.platform, d.token FROM push_devices d
+JOIN sessions s ON s.id = d.session_id
+WHERE d.user_id = ? AND s.expires_at > datetime('now')
+`
+
+type ListPushTargetsRow struct {
+	Platform string
+	Token    string
+}
+
+// A player's phones whose session is still signed in.
+func (q *Queries) ListPushTargets(ctx context.Context, userID int64) ([]ListPushTargetsRow, error) {
+	rows, err := q.db.QueryContext(ctx, listPushTargets, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListPushTargetsRow
+	for rows.Next() {
+		var i ListPushTargetsRow
+		if err := rows.Scan(&i.Platform, &i.Token); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listPushUsers = `-- name: ListPushUsers :many
+SELECT DISTINCT user_id FROM push_devices
+`
+
+// Everyone with a phone registered, for pushes to all players.
+func (q *Queries) ListPushUsers(ctx context.Context) ([]int64, error) {
+	rows, err := q.db.QueryContext(ctx, listPushUsers)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int64
+	for rows.Next() {
+		var user_id int64
+		if err := rows.Scan(&user_id); err != nil {
+			return nil, err
+		}
+		items = append(items, user_id)
 	}
 	if err := rows.Close(); err != nil {
 		return nil, err
@@ -7821,6 +8019,39 @@ func (q *Queries) ListUserParticipations(ctx context.Context, userID int64) ([]L
 	return items, nil
 }
 
+const listUserPushDevices = `-- name: ListUserPushDevices :many
+SELECT platform, created_at, last_used_at FROM push_devices WHERE user_id = ? ORDER BY id
+`
+
+type ListUserPushDevicesRow struct {
+	Platform   string
+	CreatedAt  string
+	LastUsedAt string
+}
+
+func (q *Queries) ListUserPushDevices(ctx context.Context, userID int64) ([]ListUserPushDevicesRow, error) {
+	rows, err := q.db.QueryContext(ctx, listUserPushDevices, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListUserPushDevicesRow
+	for rows.Next() {
+		var i ListUserPushDevicesRow
+		if err := rows.Scan(&i.Platform, &i.CreatedAt, &i.LastUsedAt); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listUsers = `-- name: ListUsers :many
 SELECT id, email, name, is_admin, avatar_id, created_at, last_login, last_seen, deleted_at, last_game_id, email_token, blocked_at, age_confirmed_at FROM users ORDER BY created_at DESC
 `
@@ -8303,6 +8534,17 @@ type MarkNotificationReadParams struct {
 func (q *Queries) MarkNotificationRead(ctx context.Context, arg MarkNotificationReadParams) error {
 	_, err := q.db.ExecContext(ctx, markNotificationRead, arg.ID, arg.UserID)
 	return err
+}
+
+const maxNotificationID = `-- name: MaxNotificationID :one
+SELECT CAST(COALESCE(MAX(id), 0) AS INTEGER) FROM notifications
+`
+
+func (q *Queries) MaxNotificationID(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, maxNotificationID)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
 }
 
 const netSharesTradedSince = `-- name: NetSharesTradedSince :one
@@ -8919,6 +9161,26 @@ type SetMediaStateParams struct {
 
 func (q *Queries) SetMediaState(ctx context.Context, arg SetMediaStateParams) error {
 	_, err := q.db.ExecContext(ctx, setMediaState, arg.Key, arg.Value)
+	return err
+}
+
+const setPushPref = `-- name: SetPushPref :exec
+INSERT INTO push_prefs (user_id, category, enabled, updated_at)
+VALUES (?, ?, ?, datetime('now'))
+ON CONFLICT(user_id, category) DO UPDATE SET
+    enabled    = excluded.enabled,
+    updated_at = excluded.updated_at
+WHERE push_prefs.enabled != excluded.enabled
+`
+
+type SetPushPrefParams struct {
+	UserID   int64
+	Category string
+	Enabled  int64
+}
+
+func (q *Queries) SetPushPref(ctx context.Context, arg SetPushPrefParams) error {
+	_, err := q.db.ExecContext(ctx, setPushPref, arg.UserID, arg.Category, arg.Enabled)
 	return err
 }
 
@@ -9606,6 +9868,35 @@ func (q *Queries) UpsertPrice(ctx context.Context, arg UpsertPriceParams) error 
 		arg.Low,
 		arg.Close,
 		arg.Volume,
+	)
+	return err
+}
+
+const upsertPushDevice = `-- name: UpsertPushDevice :exec
+
+INSERT INTO push_devices (user_id, session_id, platform, token)
+VALUES (?, ?, ?, ?)
+ON CONFLICT(token) DO UPDATE SET
+    user_id      = excluded.user_id,
+    session_id   = excluded.session_id,
+    platform     = excluded.platform,
+    last_used_at = datetime('now')
+`
+
+type UpsertPushDeviceParams struct {
+	UserID    int64
+	SessionID string
+	Platform  string
+	Token     string
+}
+
+// Push notifications (internal/push, handler/push.go).
+func (q *Queries) UpsertPushDevice(ctx context.Context, arg UpsertPushDeviceParams) error {
+	_, err := q.db.ExecContext(ctx, upsertPushDevice,
+		arg.UserID,
+		arg.SessionID,
+		arg.Platform,
+		arg.Token,
 	)
 	return err
 }

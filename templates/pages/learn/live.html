@@ -32,7 +32,7 @@
                 <button type="submit" class="btn btn-sm btn-primary">Remind me</button>
                 {{end}}
             </form>
-            {{if .ScheduledAt.Valid}}<a href="/learn/live/{{.ID}}/calendar.ics" class="btn btn-sm btn-secondary">Add to calendar</a>{{end}}
+            {{if .ScheduledAt.Valid}}<a href="/learn/live/{{.ID}}/calendar.ics" class="btn btn-sm btn-secondary" data-app-file="rob-live.ics">Add to calendar</a>{{end}}
         </div>
     </div>
     {{else}}

@@ -56,6 +56,12 @@ All settings come from `.env` (or the environment, which takes priority):
 | `VIMEO_TOKEN` | Vimeo personal access token on Consortium's account (scopes `public`, `private`). Turns on **Fill from Vimeo** on `/admin/courses/{id}`. `go run ./cmd/vimeocheck <folder link>` shows what it can see. |
 | `BACKUP_S3_BUCKET`, `BACKUP_AWS_ACCESS_KEY_ID`, `BACKUP_AWS_SECRET_ACCESS_KEY` | Daily database backup to S3. `scripts/s3-backup-setup.sh` makes the bucket and a put-only IAM user and prints these. Off without them. |
 | `BACKUP_S3_REGION` | Default `ap-southeast-2` |
+| `APPLE_TEAM_ID` | Consortium's Apple developer team ID. Serves `/.well-known/apple-app-site-association`, so sign-in and invite links open the iPhone app. 404 without it. |
+| `APP_BUNDLE_ID`, `ANDROID_PACKAGE` | The apps' IDs. Default `au.investorproject.app`. |
+| `ANDROID_CERT_SHA256` | Comma-separated SHA-256 fingerprints of the Android app's signing certificates (Play's app signing key, and the upload key for testing). Serves `/.well-known/assetlinks.json`. 404 without it. |
+| `APNS_KEY_FILE`, `APNS_KEY_ID` | The APNs auth key (`.p8`, readable only by `www-data`) and its ID from Consortium's Apple account, with `APPLE_TEAM_ID`. Turns on push to iPhones. `APNS_SANDBOX=1` only for builds run from Xcode. |
+| `FCM_SERVICE_ACCOUNT_FILE` | A Firebase service account's JSON key. Turns on push to Android phones. |
+| `APP_REVIEW_EMAIL`, `APP_REVIEW_CODE` | A fixed 6-digit sign-in code for one non-admin address, for Apple's and Google's app reviewers, who can't read the sign-in email. Off unless both are set. |
 | `MONITOR_URL`, `MONITOR_API_KEY` | Ship warnings and errors to monitor.mchugh.au |
 
 ## Deploy

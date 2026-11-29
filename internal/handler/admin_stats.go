@@ -64,6 +64,7 @@ var statMonthRows = []statCol{
 	{"Course pages opened", []string{stats.CourseView}},
 	{"Calculators opened", []string{stats.CalculatorView}},
 	{"Tour video plays", []string{stats.IntroPlay}},
+	{"Phone app opens", []string{stats.AppOpen}},
 	{"Chat messages", []string{stats.ChatPosted}},
 	{"Chat messages blocked", []string{stats.ChatBlocked}},
 	{"Questions for Rob", []string{stats.Questions}},

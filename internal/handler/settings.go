@@ -36,7 +36,7 @@ func (h *Handler) SettingsPage(w http.ResponseWriter, r *http.Request) {
 		Title: "Settings",
 		Item:  user,
 		Items: rows,
-		Extra: map[string]any{"Avatars": avatars, "EarnedKeys": earned},
+		Extra: map[string]any{"Avatars": avatars, "EarnedKeys": earned, "Push": h.pushSettings(r, user.ID)},
 	})
 }
 
@@ -110,6 +110,7 @@ func (h *Handler) deleteAccount(ctx context.Context, user *db.User) error {
 		func() error { return q.DeleteUserNotifications(ctx, user.ID) },
 		func() error { return q.DeleteUserLiveReminders(ctx, user.ID) },
 		func() error { return q.DeleteUserSessions(ctx, user.ID) },
+		func() error { return q.DeleteUserPushDevices(ctx, user.ID) },
 		func() error { return q.SoftDeleteUser(ctx, user.ID) },
 	} {
 		if err := step(); err != nil {
@@ -138,6 +139,8 @@ func (h *Handler) ExportPersonalData(w http.ResponseWriter, r *http.Request) {
 	invites, _ := h.q.ExportUserInvites(ctx, user.ID)
 	lessons, _ := h.q.ExportUserLessonProgress(ctx, user.ID)
 	notifications, _ := h.q.ExportUserNotifications(ctx, user.ID)
+	pushDevices, _ := h.q.ListUserPushDevices(ctx, user.ID)
+	pushPrefs, _ := h.q.ListPushPrefs(ctx, user.ID)
 
 	data := map[string]any{
 		"user": map[string]any{
@@ -160,6 +163,8 @@ func (h *Handler) ExportPersonalData(w http.ResponseWriter, r *http.Request) {
 		"lesson_progress":  lessons,
 		"notifications":    notifications,
 		"email_prefs":      emailPrefs,
+		"push_devices":     pushDevices,
+		"push_prefs":       pushPrefs,
 	}
 
 	w.Header().Set("Content-Type", "application/json")

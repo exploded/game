@@ -806,6 +806,31 @@ CREATE TABLE IF NOT EXISTS stat_counts (
     PRIMARY KEY (period, metric, item)
 ) WITHOUT ROWID;
 
+-- Push notifications to the phone apps (internal/push). One row per phone,
+-- tied to the session that registered it: a device whose session has ended
+-- (signed out, expired) gets nothing. token is the APNs device token on iOS
+-- and the FCM registration token on Android.
+CREATE TABLE IF NOT EXISTS push_devices (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    session_id   TEXT    NOT NULL,                   -- sessions.id when it registered
+    platform     TEXT    NOT NULL CHECK (platform IN ('ios', 'android')),
+    token        TEXT    NOT NULL UNIQUE,
+    created_at   TEXT    NOT NULL DEFAULT (datetime('now')),
+    last_used_at TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_push_devices_user ON push_devices(user_id);
+
+-- Which notifications a player wants pushed, by mail.Category; a missing row
+-- means on. News is never pushed.
+CREATE TABLE IF NOT EXISTS push_prefs (
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    category   TEXT    NOT NULL,
+    enabled    INTEGER NOT NULL,
+    updated_at TEXT    NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, category)
+);
+
 -- Server secrets that must survive a restart (the CSRF token key).
 CREATE TABLE IF NOT EXISTS app_secrets (
     name  TEXT PRIMARY KEY,

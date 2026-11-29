@@ -23,6 +23,12 @@ import (
 // Email stays in the outbox, where the tests read it.
 func loginServer(t *testing.T) (http.Handler, *sql.DB, *db.Queries) {
 	t.Helper()
+	return loginServerFor(t, nil)
+}
+
+// loginServerFor is loginServer with setup run on the handler first.
+func loginServerFor(t *testing.T, setup func(*Handler)) (http.Handler, *sql.DB, *db.Queries) {
+	t.Helper()
 	d := openTestDB(t)
 	q := db.New(d)
 	h := New(q, d, loadTestTemplates(t), false, time.UTC)
@@ -31,6 +37,9 @@ func loginServer(t *testing.T) (http.Handler, *sql.DB, *db.Queries) {
 		t.Fatal(err)
 	}
 	h.SetMailer(m)
+	if setup != nil {
+		setup(h)
+	}
 	r := chi.NewRouter()
 	r.Get("/login", h.LoginPage)
 	r.Post("/login", h.LoginSubmit)
