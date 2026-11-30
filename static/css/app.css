@@ -2313,6 +2313,36 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
     .kc-tiles .mcalc-tile-value { font-size: 18px; }
 }
 
+/* Super Balance Comparison Calculator (/tools/super-compare, .bcalc), on the
+   shared .mcalc styles; lookups in super-compare.js. The chart is HTML bars,
+   so its labels wrap on a phone. */
+.bcalc { --bc-you: #818CF8; }
+.bcalc [hidden] { display: none !important; }
+.bc-seg { grid-template-columns: repeat(2, 1fr); }
+.bc-sentence { margin-top: 8px; color: var(--color-text); font-size: 15px; line-height: 1.55; }
+.bc-table-wrap { overflow-x: auto; }
+.bc-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.bc-table th, .bc-table td { padding: 8px 0; text-align: right; border-top: 1px solid var(--color-border); }
+.bc-table th:first-child { text-align: left; font-size: 14px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--color-text-muted); }
+.bc-table td { padding-left: 12px; }
+.bc-table thead th { border-top: 0; padding-top: 0; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); }
+.bc-table .bc-group th { padding-top: 14px; text-align: left; font-weight: 600; color: var(--color-text); }
+.bc-table td { font-weight: 600; }
+.bc-table td:last-child { color: #C9CCD6; font-weight: 500; }
+.bc-bars { list-style: none; display: grid; gap: 10px; }
+.bc-bar { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) 7.5em; align-items: center; gap: 12px; font-size: 13px; }
+.bc-bar-label { color: #C9CCD6; }
+.bc-bar-label small { color: var(--color-text-muted); font-size: 12px; }
+.bc-bar-track { height: 14px; border-radius: 4px; background: var(--color-surface-3); overflow: hidden; }
+.bc-bar-fill { display: block; height: 100%; border-radius: 4px; background: var(--mc-base); }
+.bc-bar-value { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bc-bar-you .bc-bar-label, .bc-bar-you .bc-bar-value { color: var(--bc-you); font-weight: 700; }
+.bc-bar-you .bc-bar-fill { background: var(--bc-you); }
+@media (max-width: 767px) {
+    .bc-bar { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+    .bc-bar-track { grid-column: 1 / -1; grid-row: 2; }
+}
+
 /* The calculators' home page (/tools, Learn's Calculators tab) and the cards
    it shares with the front of Learn (partials/_tools.html). The cards are
    course cards (.course-card, .course-art) tinted per calculator. */
@@ -2324,6 +2354,7 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
 .tool-tile-money-lasted { --tile: #A78BFA; }
 .tool-tile-stop-working { --tile: #F59E0B; }
 .tool-tile-super { --tile: #D9A064; }
+.tool-tile-super-compare { --tile: #818CF8; }
 .tool-tile-mortgage { --tile: #38BDF8; }
 .tool-tile-fhss { --tile: #F472B6; }
 .tool-tile-co-contribution { --tile: #34D399; }

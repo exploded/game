@@ -1,0 +1,95 @@
+{{template "base" .}}
+
+{{define "content"}}
+{{/* Super Balance Comparison Calculator: Rach Todman's spreadsheet
+     (.local/calculators, November 2026), lookups in super-compare.js against
+     ASFA's balances at June 2024. The sheet's adviser byline, office address
+     and "Let's talk" block are left out, as on the other calculators (ASIC's
+     relief allows no product promotion). As on the others, the inputs have
+     no form and no names that are sent: the lookups run in the browser.
+     Change the dates here when DATA changes. */}}
+<div class="mcalc bcalc" data-bcalc>
+    <header class="mcalc-head">
+        <p class="tools-back"><a href="/tools">&larr; Calculators</a></p>
+        <h1>Super Balance Comparison Calculator</h1>
+        <p class="mcalc-lead">How does your super compare? See how your balance stacks up against other Australians your age.</p>
+    </header>
+
+    <div class="mcalc-grid">
+        <section class="mcalc-card mcalc-inputs" aria-label="Your details">
+            <h2 class="mcalc-kicker">Your details</h2>
+            <div class="form-group">
+                <label for="bc-age">Age</label>
+                <div class="mcalc-field"><input id="bc-age" type="text" inputmode="numeric" autocomplete="off" value="60" data-k="age"><span class="mcalc-unit-end">years</span></div>
+            </div>
+            <div class="form-group">
+                <span class="mcalc-label" id="bc-gender-label">Compare with</span>
+                <div class="mcalc-seg bc-seg" role="radiogroup" aria-labelledby="bc-gender-label">
+                    <label><input type="radio" name="bc-gender" value="female" data-k="gender" checked><span>Females</span></label>
+                    <label><input type="radio" name="bc-gender" value="male" data-k="gender"><span>Males</span></label>
+                </div>
+                <p class="mcalc-note">ASFA&rsquo;s figures split balances by gender only, as the ATO records it.</p>
+            </div>
+            <div class="form-group">
+                <label for="bc-balance">Your super balance</label>
+                <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="bc-balance" type="text" inputmode="numeric" autocomplete="off" value="200,000" data-k="balance" data-money></div>
+                <p class="mcalc-note">The total of all your super accounts. Your fund&rsquo;s app or website shows it, and myGov lists every account in your name.</p>
+            </div>
+            <p class="mcalc-note">These are example figures. Replace them with your own.</p>
+            <p class="mcalc-error" data-out="error" hidden></p>
+        </section>
+
+        <section class="mcalc-results" aria-label="Results" aria-live="polite">
+            <div class="mcalc-card mcalc-big">
+                <h2 class="mcalc-kicker">Where you sit among <span data-out="who">females aged 60&ndash;64</span></h2>
+                <div class="mcalc-big-value" data-out="band">&ndash;</div>
+                <p class="bc-sentence" data-out="sentence"></p>
+            </div>
+            <div class="mcalc-card">
+                <h2 class="mcalc-kicker">How you compare with others your age</h2>
+                <div class="bc-table-wrap">
+                    <table class="bc-table">
+                        <thead><tr><th scope="col"></th><th scope="col">Balance</th><th scope="col">You</th></tr></thead>
+                        <tbody>
+                            <tr class="bc-group"><th scope="rowgroup" colspan="3" data-out="row-you">Females aged 60&ndash;64</th></tr>
+                            <tr><th scope="row">Average</th><td data-out="average">&ndash;</td><td data-out="vs-average"></td></tr>
+                            <tr><th scope="row">Median (middle)</th><td data-out="median">&ndash;</td><td data-out="vs-median"></td></tr>
+                            <tr class="bc-group"><th scope="rowgroup" colspan="3" data-out="row-all">Everyone aged 60&ndash;64</th></tr>
+                            <tr><th scope="row">Average</th><td data-out="all-average">&ndash;</td><td data-out="vs-all-average"></td></tr>
+                            <tr><th scope="row">Median (middle)</th><td data-out="all-median">&ndash;</td><td data-out="vs-all-median"></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="mcalc-note">A few very large balances pull the average up, so the median is often the better guide.</p>
+            </div>
+        </section>
+    </div>
+
+    <section class="mcalc-card mcalc-chart-card" aria-labelledby="bc-chart-title">
+        <h2 class="mcalc-kicker" id="bc-chart-title" data-out="chart-title">You and others your age</h2>
+        <ol class="bc-bars" data-out="bars"></ol>
+    </section>
+</div>
+
+<section class="calc-about" aria-labelledby="about-title">
+    <h2 id="about-title">About this calculator</h2>
+    <h3>What it&rsquo;s for</h3>
+    <p>It compares your super balance with the balances of other Australians your age: the average and median for your gender and for everyone, and where you sit among people of your age and gender, from the lowest 10% to the top 10%.</p>
+    <h3>What it leaves out, and what that means</h3>
+    <ul>
+        <li><strong>The figures are from June 2024.</strong> Balances have grown since then with contributions and returns, so today&rsquo;s figures for your age are likely to be higher than these.</li>
+        <li><strong>Only people with super.</strong> The figures count people with a super account and leave out empty accounts, so they don&rsquo;t include people with no super at all.</li>
+        <li><strong>Age groups are five years wide.</strong> You&rsquo;re compared with everyone in your group, so someone at the start of a group is compared with people up to four years older. The percentile tables group ages a little differently from the averages (for example, under 20 and 70 and over).</li>
+        <li><strong>It isn&rsquo;t a target.</strong> How much super you need depends on when you&rsquo;ll retire, what you&rsquo;ll spend and what else you own. Comparing with others doesn&rsquo;t tell you whether your balance suits you.</li>
+    </ul>
+    <h3>Assumptions, and why we use them</h3>
+    <dl class="calc-assume">
+        <div><dt>Balances <span>ASFA, June 2024 &middot; published figures</span></dt><dd>From ASFA, <a href="https://www.superannuation.asn.au/report/an-update-on-superannuation-account-balances-2026-edition/" target="_blank" rel="noopener">An update on Superannuation Account Balances: 2026 Edition</a> (August 2026), Tables 1 to 4. The averages and medians are from ATO data, and the percentiles from the ATO&rsquo;s 2% sample. Balances are as at June 2024.</dd></div>
+        <div><dt>Your figures <span>Age 60, female, $200,000 &middot; you can change them</span></dt><dd>Example figures to show how the calculator works. Replace them with your own.</dd></div>
+    </dl>
+    <p>To see what your super might be when you retire, use Moneysmart&rsquo;s <a href="https://moneysmart.gov.au/how-super-works/superannuation-calculator" target="_blank" rel="noopener">superannuation calculator</a>. Our <a href="/tools/super">Start Early calculator</a> shows what a small extra weekly amount could grow to.</p>
+    {{template "calc-important" .}}
+</section>
+{{template "calc-device" .}}
+<script src="{{asset "js/super-compare.js"}}"></script>
+{{end}}

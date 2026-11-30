@@ -140,6 +140,7 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 			r.Use(countCalculatorView) // how often each is opened, never by whom
 			r.Get("/tools/mortgage", h.MortgageCalculator)
 			r.Get("/tools/super", h.SuperCalculator)
+			r.Get("/tools/super-compare", h.SuperCompareCalculator)
 			r.Get("/tools/stop-working", h.StopWorkingCalculator)
 			r.Get("/tools/money-lasted", h.MoneyLastedCalculator)
 			r.Get("/tools/compound", h.CompoundCalculator)

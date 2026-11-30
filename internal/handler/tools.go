@@ -20,6 +20,7 @@ var calculators = []calculator{
 	{"fees", "Managed fund fee calculator", "Compare two funds’ fees and see how much they take from your balance over time.", "Investing"},
 	{"money-lasted", "Would your money have lasted?", "Run a retirement plan through every start month of the US share market since 1871.", "Investing"},
 	{"super", "Start Early: Extra Super Calculator", "See how a small extra weekly contribution could grow by 60 if you start at 20, 30 or 40.", "Retirement and super"},
+	{"super-compare", "Super Balance Comparison Calculator", "See how your super balance compares with other Australians your age.", "Retirement and super"},
 	{"co-contribution", "Super Co-contribution Calculator", "See how much the government could add to your super, up to $500, when you put in after-tax money.", "Retirement and super"},
 	{"spouse-contribution", "Spouse Contribution Calculator", "See the tax offset, up to $540, for putting money into your spouse’s super.", "Retirement and super"},
 	{"fhss", "First Home Super Saver Calculator", "See how saving your first-home deposit through super compares with saving in a bank.", "Buying a home"},
@@ -65,6 +66,15 @@ func (h *Handler) MortgageCalculator(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) SuperCalculator(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	h.render(w, r, "tools/super", "", PageData{Title: "Start Early: Extra Super Calculator"})
+}
+
+// SuperCompareCalculator is Rach Todman's Super Balance Comparison
+// Calculator, rebuilt from her spreadsheet (.local/calculators, November
+// 2026): a balance against ASFA's figures for the same age and gender.
+// Hidden and browser-only, like MortgageCalculator (static/js/super-compare.js).
+func (h *Handler) SuperCompareCalculator(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+	h.render(w, r, "tools/super-compare", "", PageData{Title: "Super Balance Comparison Calculator"})
 }
 
 // StopWorkingCalculator is "When can I stop working?": years of work by

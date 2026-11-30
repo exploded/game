@@ -1,6 +1,8 @@
 # Runs the cases from gen-cases.mjs through Rob's spreadsheets in Excel (over
 # COM) and saves what Excel works out, for mortgage.test.mjs and
-# super.test.mjs. The spreadsheets stay out of git (.local/calculators).
+# super.test.mjs; -Compare runs every age through Rach's super balance
+# comparison sheet for super-compare.test.mjs. The spreadsheets stay out of
+# git (.local/calculators).
 #
 # PowerShell on James's PC, in C:\Projects\go\game\testdata\calculators\excel
 # (needs Excel installed):
@@ -8,10 +10,11 @@
 #   node gen-cases.mjs
 #   .\excel-capture.ps1 -Mortgage "..\..\..\.local\calculators\CPW Mortgage Freedom Calculator Aug 26 (1).xlsx" `
 #                       -Super "..\..\..\.local\calculators\Super Starting Early Calculator Aug 2026.xlsx"
+#   .\excel-capture.ps1 -Compare "..\..\..\.local\calculators\Super_Balance_Comparison_Calculator.xlsx"
 #   cd ..\..\..; node --test "testdata/calculators/*.test.mjs"
 #
 # Each workbook is opened read-only and closed without saving.
-param([string]$Mortgage, [string]$Super)
+param([string]$Mortgage, [string]$Super, [string]$Compare)
 
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -91,6 +94,53 @@ try {
         $wb.Close($false)
         $res | ConvertTo-Json -Depth 6 -Compress | Set-Content -Encoding utf8NoBOM "$out\super-excel.json"
         "super: $($res.Count) cases"
+    }
+
+    if ($Compare) {
+        $wb = $xl.Workbooks.Open((Resolve-Path $Compare).Path, 0, $true)
+        $calc = $wb.Worksheets.Item('Super Calculator'); $data = $wb.Worksheets.Item('Data')
+        try { $calc.Unprotect() } catch {}
+        # The Data tab as typed: Tables 1 and 2 (A6:H18), 3 (A23:G34), 4 (A39:G50).
+        $table = {
+            param($range)
+            $v = $data.Range($range).Value2
+            $rows = @()
+            for ($i = 1; $i -le $v.GetLength(0); $i++) {
+                $rows += , @(1..$v.GetLength(1) | ForEach-Object { if ($_ -eq 1) { [string]$v[$i, 1] } else { [double]$v[$i, $_] } })
+            }
+            , $rows
+        }
+        $res = [ordered]@{ byAge = (& $table 'A6:H18'); male = (& $table 'A23:G34'); female = (& $table 'A39:G50'); cases = @() }
+        # Every age the sheet allows, for each gender. The percentiles come
+        # from a first pass; then B26's sentence for balances of 0 and either
+        # side of each percentile.
+        foreach ($g in 'Female', 'Male') {
+            foreach ($age in 15..110) {
+                $calc.Range('C10').Value2 = [double]$age
+                $calc.Range('C11').Value2 = $g
+                $calc.Range('C12').Value2 = [double]0
+                $xl.Calculate()
+                $bands = @('C24', 'D24', 'E24', 'F24', 'G24' | ForEach-Object { Get-Num $calc.Range($_).Value2 })
+                $case = [ordered]@{
+                    age = $age; gender = $g.ToLower()
+                    group = [string]$calc.Range('C15').Value2
+                    average = Get-Num $calc.Range('C18').Value2; median = Get-Num $calc.Range('D18').Value2
+                    allAverage = Get-Num $calc.Range('C19').Value2; allMedian = Get-Num $calc.Range('D19').Value2
+                    pctGroup = [string]$calc.Range('B22').Value2
+                    bands = $bands; sentences = @()
+                }
+                $balances = @(0) + @($bands | ForEach-Object { $_ - 1; $_ })
+                foreach ($b in $balances) {
+                    $calc.Range('C12').Value2 = [double]$b
+                    $xl.Calculate()
+                    $case.sentences += [pscustomobject]@{ balance = $b; sentence = [string]$calc.Range('B26').Value2 }
+                }
+                $res.cases += [pscustomobject]$case
+            }
+        }
+        $wb.Close($false)
+        [pscustomobject]$res | ConvertTo-Json -Depth 6 -Compress | Set-Content -Encoding utf8NoBOM "$out\super-compare-excel.json"
+        "super-compare: $($res.cases.Count) cases"
     }
 } finally {
     $xl.Quit()
