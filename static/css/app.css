@@ -1748,6 +1748,11 @@ dialog.confirm form { padding: 20px; }
 .home-tile-game { --tile: #10B981; }
 .home-tile-ask { --tile: #7C5CF0; }
 .home-tile-learn { --tile: #2F7BEA; }
+.home-tile-health { --tile: #E8963A; }
+/* Four tiles (the Health Check-up since 1 December 2026): four across on a
+   computer, two by two below that, where four would be too cramped. */
+.home-tiles-4 { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1023px) { .home-tiles-4 { grid-template-columns: repeat(2, 1fr); } }
 .home-tile-icon { display: grid; place-items: center; height: 56px; color: color-mix(in srgb, var(--tile) 70%, #fff); }
 .home-tile-icon svg { width: 52px; height: 52px; }
 .home-tile-icon svg.stroke { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -1803,6 +1808,8 @@ dialog.confirm form { padding: 20px; }
     .home-tile-live { font-size: 10.5px; flex-wrap: wrap; justify-content: center; }
     .home-tile-go { width: 32px; height: 32px; }
     .home-tile-go svg { width: 16px; height: 16px; }
+    .home-tiles-4 .home-tile-title { font-size: 16px; }
+    .home-tiles-4 .home-tile-text { font-size: 12.5px; }
     .home-video { padding: 20px 14px 14px; }
     .home-video h2 { font-size: 20px; padding-right: 70px; }
     .home-video-note { font-size: 14px; }

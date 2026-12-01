@@ -118,6 +118,16 @@ func TestQuizPages(t *testing.T) {
 	if w := siteRequest(srv, 0, "GET", "/login", nil, false); !strings.Contains(w.Body.String(), `href="/quiz"`) {
 		t.Errorf("the sign-in page doesn't link the quiz")
 	}
+	// The check-up is the home page's fourth tile (Rob, 1 December 2026),
+	// and the sign-in page's too.
+	for _, tt := range []struct {
+		user int64
+		path string
+	}{{2, "/dashboard"}, {0, "/login"}} {
+		if w := siteRequest(srv, tt.user, "GET", tt.path, nil, false); !strings.Contains(w.Body.String(), `<a href="/learn/checkup" class="home-tile home-tile-health">`) {
+			t.Errorf("%s has no Health Check-up tile", tt.path)
+		}
+	}
 }
 
 // quizForm is a full set of answers: the first rightAnswers right, the rest

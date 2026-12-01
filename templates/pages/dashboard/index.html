@@ -2,7 +2,8 @@
 
 {{/* The signed-in home page (Dashboard in dashboard.go), laid out and worded
 from Rob's mockup of 4 November 2026: a hero over a rising chart, the three
-sections as big tiles, his intro video, then three lines on what the site
+sections as big tiles (with the Health Check-up as a fourth since 1 December
+2026, Rob's call), his intro video, then three lines on what the site
 offers. The graphics are in partials/_home.html, shared with the sign-in
 page. */}}
 {{define "content"}}
@@ -15,7 +16,7 @@ page. */}}
     </div>
 </section>
 
-<div class="home-tiles">
+<div class="home-tiles home-tiles-4">
     {{$game := index .Extra "Game"}}
     <a href="{{with index .Extra "GameID"}}/games/{{.}}{{else}}/games{{end}}" class="home-tile home-tile-game">
         {{template "home-icon-game"}}
@@ -37,6 +38,13 @@ page. */}}
         {{template "home-icon-learn"}}
         <span class="home-tile-title">Learn</span>
         <span class="home-tile-text">Watch our YouTube channel, TikTok Live replays and access our courses.</span>
+        {{template "home-go"}}
+    </a>
+
+    <a href="/learn/checkup" class="home-tile home-tile-health">
+        {{template "home-icon-health"}}
+        <span class="home-tile-title">Health Check-up</span>
+        <span class="home-tile-text">See how your money habits stack up, with one practical step for each area.</span>
         {{template "home-go"}}
     </a>
 </div>

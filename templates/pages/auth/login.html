@@ -37,7 +37,7 @@ an account, so they go to sign-in and on to the page after. On a phone the scree
 screen they're in the hero). */}}
 <div class="login-more">
     <p class="home-kicker login-more-kicker">Inside The Investor Project</p>
-    <div class="home-tiles">
+    <div class="home-tiles home-tiles-4">
         <a href="#sign-in" class="home-tile home-tile-game">
             {{template "home-icon-game"}}
             <span class="home-tile-title">The Share Game</span>
@@ -58,6 +58,14 @@ screen they're in the hero). */}}
             {{template "home-icon-learn"}}
             <span class="home-tile-title">Learn</span>
             <span class="home-tile-text">Watch our YouTube channel, TikTok Live replays and access our courses.</span>
+            {{template "home-go"}}
+        </a>
+
+        <a href="/learn/checkup" class="home-tile home-tile-health">
+            {{template "home-icon-health"}}
+            <span class="home-tile-title">Health Check-up</span>
+            <span class="home-tile-text">See how your money habits stack up, with one practical step for each area.</span>
+            <span class="home-tile-live">Free for members</span>
             {{template "home-go"}}
         </a>
     </div>
