@@ -2157,3 +2157,16 @@ SELECT CAST(COALESCE(MAX(id), 0) AS INTEGER) FROM notifications;
 -- name: ListPushUsers :many
 -- Everyone with a phone registered, for pushes to all players.
 SELECT DISTINCT user_id FROM push_devices;
+
+-- name: AddQuizResponse :exec
+-- One finished money quiz (quiz.go). Nothing ties it to a player.
+INSERT INTO quiz_responses (version, month, confidence, score, answers, age, state, investing, advice)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+-- name: ListQuizResponses :many
+SELECT month, confidence, score, answers, age, state, investing, advice
+FROM quiz_responses WHERE version = ? ORDER BY id;
+
+-- name: CountOtherQuizResponses :one
+-- Rows from earlier versions of the quiz, left out of /admin/quiz.
+SELECT COUNT(*) FROM quiz_responses WHERE version <> ?;

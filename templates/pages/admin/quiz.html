@@ -1,0 +1,53 @@
+{{template "base" .}}
+
+{{define "content"}}
+<div class="page-header">
+    <h1>Money quiz results</h1>
+    <a href="/quiz" class="btn btn-sm">Open the quiz</a>
+</div>
+
+<p style="margin-bottom:8px"><strong>Anonymous.</strong> Each finished quiz is stored once with its answers, score and month, and the optional research answers. Nothing ties a row to a player, an email or an IP address. Averages for groups of fewer than {{.Extra.MinGroup}} aren&rsquo;t shown.</p>
+<p class="text-muted" style="margin-bottom:16px">Question set {{.Extra.Version}}: {{.Extra.N}} finished.{{if .Extra.Older}} {{.Extra.Older}} from earlier question sets are left out.{{end}} Visitors who stop after the free questions aren&rsquo;t stored; they&rsquo;re counted on <a href="/admin/stats">Stats</a>. Among people who chose to take the quiz, so not a sample of all Australians.</p>
+
+{{with .Extra.Overall}}<p style="margin-bottom:16px">Average score: <strong>{{.Text}}</strong></p>{{end}}
+
+{{with .Extra.Months}}
+<h2 style="margin:16px 0 8px">By month</h2>
+<div class="table-wrap"><table>
+    <thead><tr><th>Month</th><th class="num">Finished</th></tr></thead>
+    <tbody>{{range .}}<tr><td>{{.Label}}</td><td class="num">{{.N}}</td></tr>{{end}}</tbody>
+</table></div>
+{{end}}
+
+{{if .Extra.N}}
+<h2 style="margin:24px 0 8px">Areas</h2>
+<div class="table-wrap"><table>
+    <tbody>{{range .Extra.Areas}}<tr><th scope="row">{{.Label}}</th><td class="num">{{.Text}}</td></tr>{{end}}</tbody>
+</table></div>
+
+<h2 style="margin:24px 0 8px">Score by confidence</h2>
+<div class="table-wrap"><table>
+    <thead><tr><th>{{.Extra.Conf.Label}}</th><th class="num">People</th><th class="num">Average score</th></tr></thead>
+    <tbody>{{range .Extra.Conf.Rows}}<tr><td>{{.Label}}</td><td class="num">{{.N}}</td><td class="num">{{.Text}}</td></tr>{{end}}</tbody>
+</table></div>
+
+<h2 style="margin:24px 0 8px">Questions</h2>
+{{range .Extra.Questions}}
+<div class="settings-card" style="margin-bottom:12px">
+    <p style="margin-bottom:6px"><strong>{{.Num}}. {{.Q}}</strong></p>
+    <p class="text-muted" style="margin-bottom:8px">{{.Area}}{{if .Big3}} &middot; Big Three{{end}} &middot; {{.RightPct}}% right &middot; {{.NotSure}}% not sure</p>
+    <div class="table-wrap"><table>
+        <tbody>{{range .Options}}<tr><td>{{if .Right}}<strong>{{.Text}}</strong> (answer){{else}}{{.Text}}{{end}}</td><td class="num">{{.Pct}}%</td></tr>{{end}}</tbody>
+    </table></div>
+</div>
+{{end}}
+
+<h2 style="margin:24px 0 8px">Research answers</h2>
+{{range .Extra.Groups}}
+<div class="table-wrap" style="margin-bottom:16px"><table>
+    <thead><tr><th>{{.Label}}</th><th class="num">People</th><th class="num">Average score</th></tr></thead>
+    <tbody>{{range .Rows}}<tr><td>{{.Label}}</td><td class="num">{{if lt .N $.Extra.MinGroup}}{{if .N}}&lt;{{$.Extra.MinGroup}}{{else}}0{{end}}{{else}}{{.N}}{{end}}</td><td class="num">{{.Text}}</td></tr>{{end}}</tbody>
+</table></div>
+{{end}}
+{{end}}
+{{end}}

@@ -31,6 +31,10 @@ const (
 	CourseView     = "course_view"     // a course's page opened; item is the course's id
 	CalculatorView = "calculator_view" // a calculator opened; item is its slug
 	AppOpen        = "app_open"        // a phone app started; item is "ios" or "android"
+	QuizStart      = "quiz_start"      // the money quiz started (/quiz)
+	QuizTaster     = "quiz_taster"     // a visitor answered the quiz's free questions
+	QuizFinish     = "quiz_finish"     // the money quiz finished and its answers stored
+	CheckupDone    = "checkup_done"    // the Health Check-up finished
 )
 
 type key struct{ period, metric, item string }

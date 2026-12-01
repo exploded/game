@@ -325,6 +325,22 @@ in today's dollars: at 2.5% inflation for the general calculators and the
 FHSS one (the money goes on a home, not into retirement), and at ASIC's 3.7%
 wage growth for the super one.
 
+### The money quiz and the Health Check-up
+
+Since 1 December 2026. **How Money Smart Are You?** (`/quiz`) is 20 questions
+on money, debt, tax, super, investing, and investor mindset and scams, with
+the answer and the reason after each one. Visitors can answer the first 10
+without an account, from a card under the sign-in form, and signing up
+unlocks the rest, a score for each of the five areas, a comparison with how
+confident they said they were, and a learning path into Rob's courses and the
+calculators. Each finished quiz is kept anonymously (no name, account, IP
+address or exact time) for Rob's research, and admins see the totals at
+`/admin/quiz`. The **Financial Health Check-up** (`/learn/checkup`, members)
+asks 17 questions about the player's own habits and gives each of six areas a
+status and one practical step. Its answers stay on the device. With a quiz
+score too, it shows where the player sits on a knowledge and habits chart.
+Both are on the front of Learn under "Check yourself".
+
 ## Emails
 
 The site sends these emails:

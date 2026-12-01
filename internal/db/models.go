@@ -370,6 +370,19 @@ type QuestionVote struct {
 	CreatedAt  string
 }
 
+type QuizResponse struct {
+	ID         int64
+	Version    string
+	Month      string
+	Confidence int64
+	Score      int64
+	Answers    string
+	Age        string
+	State      string
+	Investing  string
+	Advice     string
+}
+
 type ReferralBonuse struct {
 	ID          int64
 	InviteID    int64

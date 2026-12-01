@@ -11,7 +11,7 @@ import (
 // November 2026, when Rob asked for it to need a sign-in.
 
 // sitemapPages are the public pages. /login is the landing page for visitors.
-var sitemapPages = []string{"/login", "/about", "/help", "/terms", "/privacy"}
+var sitemapPages = []string{"/login", "/quiz", "/about", "/help", "/terms", "/privacy"}
 
 type sitemapURL struct {
 	Loc string `xml:"loc"`

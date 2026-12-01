@@ -84,6 +84,39 @@ func (q *Queries) AddQuestionVote(ctx context.Context, arg AddQuestionVoteParams
 	return err
 }
 
+const addQuizResponse = `-- name: AddQuizResponse :exec
+INSERT INTO quiz_responses (version, month, confidence, score, answers, age, state, investing, advice)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+`
+
+type AddQuizResponseParams struct {
+	Version    string
+	Month      string
+	Confidence int64
+	Score      int64
+	Answers    string
+	Age        string
+	State      string
+	Investing  string
+	Advice     string
+}
+
+// One finished money quiz (quiz.go). Nothing ties it to a player.
+func (q *Queries) AddQuizResponse(ctx context.Context, arg AddQuizResponseParams) error {
+	_, err := q.db.ExecContext(ctx, addQuizResponse,
+		arg.Version,
+		arg.Month,
+		arg.Confidence,
+		arg.Score,
+		arg.Answers,
+		arg.Age,
+		arg.State,
+		arg.Investing,
+		arg.Advice,
+	)
+	return err
+}
+
 const addStatCount = `-- name: AddStatCount :exec
 
 INSERT INTO stat_counts (period, metric, item, n) VALUES (?, ?, ?, ?)
@@ -528,6 +561,18 @@ type CountLobbyMessagesParams struct {
 
 func (q *Queries) CountLobbyMessages(ctx context.Context, arg CountLobbyMessagesParams) (int64, error) {
 	row := q.db.QueryRowContext(ctx, countLobbyMessages, arg.ShowPosted, arg.ShowBlocked)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
+}
+
+const countOtherQuizResponses = `-- name: CountOtherQuizResponses :one
+SELECT COUNT(*) FROM quiz_responses WHERE version <> ?
+`
+
+// Rows from earlier versions of the quiz, left out of /admin/quiz.
+func (q *Queries) CountOtherQuizResponses(ctx context.Context, version string) (int64, error) {
+	row := q.db.QueryRowContext(ctx, countOtherQuizResponses, version)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -6704,6 +6749,54 @@ func (q *Queries) ListQuestions(ctx context.Context, arg ListQuestionsParams) ([
 			&i.HasVideo,
 			&i.Votes,
 			&i.Voted,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listQuizResponses = `-- name: ListQuizResponses :many
+SELECT month, confidence, score, answers, age, state, investing, advice
+FROM quiz_responses WHERE version = ? ORDER BY id
+`
+
+type ListQuizResponsesRow struct {
+	Month      string
+	Confidence int64
+	Score      int64
+	Answers    string
+	Age        string
+	State      string
+	Investing  string
+	Advice     string
+}
+
+func (q *Queries) ListQuizResponses(ctx context.Context, version string) ([]ListQuizResponsesRow, error) {
+	rows, err := q.db.QueryContext(ctx, listQuizResponses, version)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListQuizResponsesRow
+	for rows.Next() {
+		var i ListQuizResponsesRow
+		if err := rows.Scan(
+			&i.Month,
+			&i.Confidence,
+			&i.Score,
+			&i.Answers,
+			&i.Age,
+			&i.State,
+			&i.Investing,
+			&i.Advice,
 		); err != nil {
 			return nil, err
 		}

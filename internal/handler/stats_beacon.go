@@ -17,8 +17,15 @@ import (
 // starting (native.js), counted by platform.
 func (h *Handler) StatsPlay(w http.ResponseWriter, r *http.Request) {
 	kind := r.FormValue("kind")
-	if kind == "intro" {
-		stats.Add(stats.IntroPlay, "")
+	// Counts with no id: the site tour, and steps through the money quiz and
+	// the Health Check-up (quiz.js, checkup.js).
+	if metric, ok := map[string]string{
+		"intro":        stats.IntroPlay,
+		"quiz_start":   stats.QuizStart,
+		"quiz_taster":  stats.QuizTaster,
+		"checkup_done": stats.CheckupDone,
+	}[kind]; ok {
+		stats.Add(metric, "")
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}

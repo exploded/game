@@ -81,6 +81,12 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 	playLimiter := NewRateLimiter(30, time.Minute)
 	r.With(crossOrigin.Handler, playLimiter.Middleware).Post("/stats/play", h.StatsPlay)
 
+	// A finished money quiz, stored anonymously for Rob's research (quiz.go).
+	// quiz.js sends it without cookies, so it has no session or CSRF check;
+	// the cross-origin check and the limit keep other sites and scripts out.
+	quizLimiter := NewRateLimiter(10, time.Minute)
+	r.With(crossOrigin.Handler, quizLimiter.Middleware).Post("/quiz/result", h.QuizResult)
+
 	// Unsubscribe links work without signing in. The POST also takes the
 	// RFC 8058 one-click request from mail clients, which has no session.
 	r.Get("/email/unsubscribe", h.UnsubscribePage)
@@ -100,6 +106,8 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 		r.Get("/terms", h.TermsPage)
 		r.Get("/about", h.AboutPage)
 		r.Get("/help", h.HelpPage)
+		// The money quiz: a taster for visitors, all of it for members.
+		r.Get("/quiz", h.Quiz)
 	})
 
 	// Old course addresses, and invite links, so a signed-out friend can open
@@ -207,6 +215,7 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 		r.Get("/learn/courses", h.CoursesPage)
 		r.Get("/learn/courses/{slug}", h.CoursePage)
 		r.Get("/learn/courses/{slug}/{lid}", h.LessonPage)
+		r.Get("/learn/checkup", h.CheckUp) // answers stay on the device
 		// Their pictures and files: nothing outside the signed-in site uses
 		// them (no email or link preview does).
 		r.Get("/learn/live/{eid}/calendar.ics", h.LearnLiveCalendar)
@@ -260,6 +269,7 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 			})
 			r.Get("/", h.AdminDashboard)
 			r.Get("/stats", h.AdminStats)
+			r.Get("/quiz", h.AdminQuiz)
 			r.Get("/games", h.AdminGames)
 			r.Get("/games/{gid}", h.AdminGame)
 			r.Post("/games/{gid}", h.AdminGameUpdate)

@@ -1,0 +1,21 @@
+{{template "base" .}}
+
+{{define "head"}}<link rel="stylesheet" href="{{asset "css/quiz.css"}}">{{end}}
+
+{{define "content"}}
+{{/* How Money Smart Are You? (Quiz in quiz.go). quiz.js draws every step
+     from #quiz-data; a visitor's data has only the free questions. */}}
+<div class="mq" data-quiz>
+    {{if .User}}<p class="back"><a href="/learn">&larr; Learn</a></p>{{end}}
+    <div class="mq-view" data-quiz-view>
+        <section class="card hero">
+            <div class="eyebrow">Free money quiz</div>
+            <h1>How money smart are you?</h1>
+            <p class="muted">Quick questions on debt, tax, super, investing and the habits of good investors.</p>
+            <noscript><p>The quiz needs JavaScript turned on.</p></noscript>
+        </section>
+    </div>
+</div>
+<script type="application/json" id="quiz-data" nonce="{{.Nonce}}">{{index .Extra "Data"}}</script>
+<script src="{{asset "js/quiz.js"}}"></script>
+{{end}}

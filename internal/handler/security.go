@@ -20,6 +20,11 @@ func RequestLogger(next http.Handler) http.Handler {
 		if r.URL.Path == "/live/banner" && sw.status < 400 {
 			return
 		}
+		// A stored quiz is anonymous; a log line's time could be matched to
+		// its row (quiz.go).
+		if r.URL.Path == "/quiz/result" && sw.status < 400 {
+			return
+		}
 		slog.Info("request",
 			"method", r.Method,
 			"path", r.URL.Path,

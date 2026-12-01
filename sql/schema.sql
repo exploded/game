@@ -806,6 +806,26 @@ CREATE TABLE IF NOT EXISTS stat_counts (
     PRIMARY KEY (period, metric, item)
 ) WITHOUT ROWID;
 
+-- Finished money quizzes (/quiz, quiz.go), for Rob's research. Anonymous on
+-- purpose: no user, no IP and no time finer than the month, and the POST that
+-- adds a row sends no cookie and isn't logged. version is quizVersion, so
+-- answers to an older set of questions are never mixed with the new.
+-- answers holds each question's chosen option, in the bank's order, as
+-- comma-separated indexes into its options as written (-1 = "not sure").
+-- The four research answers are '' when skipped.
+CREATE TABLE IF NOT EXISTS quiz_responses (
+    id         INTEGER PRIMARY KEY,
+    version    TEXT    NOT NULL,
+    month      TEXT    NOT NULL,
+    confidence INTEGER NOT NULL,
+    score      INTEGER NOT NULL,
+    answers    TEXT    NOT NULL,
+    age        TEXT    NOT NULL DEFAULT '',
+    state      TEXT    NOT NULL DEFAULT '',
+    investing  TEXT    NOT NULL DEFAULT '',
+    advice     TEXT    NOT NULL DEFAULT ''
+);
+
 -- Push notifications to the phone apps (internal/push). One row per phone,
 -- tied to the session that registered it: a device whose session has ended
 -- (signed out, expired) gets nothing. token is the APNs device token on iOS

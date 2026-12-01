@@ -419,6 +419,15 @@ body:has(.login-page) main.container { padding: 0; max-width: none; }
     text-decoration-color: var(--color-text-disabled);
 }
 .login-footer-text a:hover { color: var(--color-primary-link); }
+/* The money quiz, under the sign-in form (/quiz). */
+.login-quiz {
+    display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 14px 16px;
+    border-radius: 12px; background: linear-gradient(135deg, #002664, #0b4f8a); color: #fff;
+}
+.login-quiz:hover { color: #fff; filter: brightness(1.1); }
+.login-quiz svg { flex: none; width: 28px; height: 28px; fill: none; stroke: #D9A064; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.login-quiz strong { display: block; font-size: 15px; }
+.login-quiz span span { display: block; font-size: 13px; color: rgba(255,255,255,.82); }
 
 /* ============================================================
    Sections & Headings
@@ -2359,6 +2368,8 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
 .tool-tile-fhss { --tile: #F472B6; }
 .tool-tile-co-contribution { --tile: #34D399; }
 .tool-tile-spouse-contribution { --tile: #FB7185; }
+.tool-tile-quiz { --tile: #3EB0F0; }
+.tool-tile-checkup { --tile: #02C77A; }
 .tool-card-blurb { font-size: 13px; line-height: 1.5; color: var(--color-text-muted); }
 .tool-card-go { margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 600; color: color-mix(in srgb, var(--tile) 70%, #fff); }
 .tool-card .course-card-body { flex: 1; }

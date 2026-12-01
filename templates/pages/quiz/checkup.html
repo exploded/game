@@ -1,0 +1,20 @@
+{{template "base" .}}
+
+{{define "head"}}<link rel="stylesheet" href="{{asset "css/quiz.css"}}">{{end}}
+
+{{define "content"}}
+{{/* The Health Check-up (CheckUp in quiz.go). checkup.js draws every step
+     from #checkup-data; the answers never leave the device. */}}
+<div class="mq" data-checkup>
+    <p class="back"><a href="/learn">&larr; Learn</a></p>
+    <div class="mq-view" data-checkup-view>
+        <section class="card hero">
+            <div class="eyebrow">For members</div>
+            <h1>Your financial health check-up</h1>
+            <noscript><p>The check-up needs JavaScript turned on.</p></noscript>
+        </section>
+    </div>
+</div>
+<script type="application/json" id="checkup-data" nonce="{{.Nonce}}">{{index .Extra "Data"}}</script>
+<script src="{{asset "js/checkup.js"}}"></script>
+{{end}}
