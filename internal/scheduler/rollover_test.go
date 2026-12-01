@@ -100,8 +100,12 @@ func TestMonthRollover(t *testing.T) {
 	// order waiting.
 	exec(t, d,
 		`INSERT INTO stocks (id, symbol, name, market, currency) VALUES (1, 'ACME', 'Acme', 'sp500', 'USD')`,
-		`INSERT INTO participants (id, game_id, user_id, cash_balance, portfolio_value) VALUES
-			(1, `+strconv.FormatInt(nov.ID, 10)+`, 2, 50000000, 110000000), (2, `+strconv.FormatInt(nov.ID, 10)+`, 3, 40000000, 95000000)`,
+		// joined_at is set: left to the real clock, it passed the end of
+		// 30 November (in Melbourne) on that day, and interest is only paid
+		// to players who joined before the day ended.
+		`INSERT INTO participants (id, game_id, user_id, cash_balance, portfolio_value, joined_at) VALUES
+			(1, `+strconv.FormatInt(nov.ID, 10)+`, 2, 50000000, 110000000, '2026-11-01 00:00:00'),
+			(2, `+strconv.FormatInt(nov.ID, 10)+`, 3, 40000000, 95000000, '2026-11-01 00:00:00')`,
 		`INSERT INTO transactions (participant_id, stock_id, type, quantity, price, total, converted_total) VALUES
 			(1, 1, 'buy', 1, 1, 1, 1), (2, 1, 'buy', 1, 1, 1, 1)`,
 		`INSERT INTO limit_orders (participant_id, stock_id, type, quantity, limit_price) VALUES (2, 1, 'buy', 5, 100)`,
