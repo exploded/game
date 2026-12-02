@@ -1,0 +1,96 @@
+{{template "base" .}}
+
+{{define "content"}}
+{{/* Minimum Pension Payment Calculator: Rach Todman's spreadsheet
+     (.local/calculators, December 2026), sums in pension.js with the law's
+     minimum rates. The sheet's adviser byline and licence line are left out,
+     as on the other calculators (ASIC's relief allows no product promotion).
+     As on the others, the inputs have no form and no names that are sent:
+     the sum runs in the browser. The rate table repeats pension.js's RATES:
+     change both together. */}}
+<div class="mcalc pcalc" data-pcalc>
+    <header class="mcalc-head">
+        <p class="tools-back"><a href="/tools">&larr; Calculators</a></p>
+        <h1>Minimum Pension Payment Calculator</h1>
+        <p class="mcalc-lead">What is my minimum super pension payment? Find out the minimum amount you need to take from your super pension each year.</p>
+    </header>
+
+    <div class="mcalc-grid">
+        <section class="mcalc-card mcalc-inputs" aria-label="Your details">
+            <h2 class="mcalc-kicker">Your details</h2>
+            <div class="form-group">
+                <label for="pc-age">Your age on 1 July this financial year</label>
+                <div class="mcalc-field"><input id="pc-age" type="text" inputmode="numeric" autocomplete="off" value="65" data-k="age"><span class="mcalc-unit-end">years</span></div>
+                <p class="mcalc-note">If your pension started after 1 July, use your age on the day it started.</p>
+            </div>
+            <div class="form-group">
+                <label for="pc-balance">Your pension balance on 1 July this financial year</label>
+                <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="pc-balance" type="text" inputmode="decimal" autocomplete="off" value="500,000" data-k="balance" data-money></div>
+                <p class="mcalc-note">The balance of your account-based pension, not your whole super. Your fund&rsquo;s statement or app shows it, and many funds tell you your minimum each July.</p>
+            </div>
+            <p class="mcalc-note">These are example figures. Replace them with your own.</p>
+            <p class="mcalc-error" data-out="error" hidden></p>
+        </section>
+
+        <section class="mcalc-results" aria-label="Results" aria-live="polite">
+            <div class="mcalc-card mcalc-big">
+                <h2 class="mcalc-kicker">Your minimum payment this year</h2>
+                <div class="mcalc-big-value" data-out="payment">&ndash;</div>
+                <p class="mcalc-note">Rounded to the nearest $10, as the law says. That&rsquo;s about <span data-out="month">&ndash;</span> a month.</p>
+            </div>
+            <div class="pc-tiles">
+                <div class="mcalc-card mcalc-tile">
+                    <h2 class="mcalc-kicker">Your age range</h2>
+                    <div class="mcalc-tile-value" data-out="band">&ndash;</div>
+                </div>
+                <div class="mcalc-card mcalc-tile">
+                    <h2 class="mcalc-kicker">Minimum rate</h2>
+                    <div class="mcalc-tile-value mcalc-teal" data-out="rate">&ndash;</div>
+                </div>
+            </div>
+            <p class="mcalc-note pc-sentence" data-out="sentence"></p>
+        </section>
+    </div>
+
+    <section class="mcalc-card pc-rates" aria-labelledby="pc-rates-title">
+        <h2 class="mcalc-kicker" id="pc-rates-title">Minimum payment rates at each age</h2>
+        <table class="pc-table">
+            <thead><tr><th scope="col">Your age</th><th scope="col">Minimum rate</th></tr></thead>
+            <tbody>
+                <tr data-band="0"><th scope="row">Under 65</th><td>4%</td></tr>
+                <tr data-band="1"><th scope="row">65 to 74</th><td>5%</td></tr>
+                <tr data-band="2"><th scope="row">75 to 79</th><td>6%</td></tr>
+                <tr data-band="3"><th scope="row">80 to 84</th><td>7%</td></tr>
+                <tr data-band="4"><th scope="row">85 to 89</th><td>9%</td></tr>
+                <tr data-band="5"><th scope="row">90 to 94</th><td>11%</td></tr>
+                <tr data-band="6"><th scope="row">95 and over</th><td>14%</td></tr>
+            </tbody>
+        </table>
+        <p class="mcalc-note">Your age range is highlighted.</p>
+    </section>
+</div>
+
+<section class="calc-about" aria-labelledby="about-title">
+    <h2 id="about-title">About this calculator</h2>
+    <h3>What it&rsquo;s for</h3>
+    <p>If you take an account-based pension from your super, the law says you must take out at least a minimum amount each financial year. This calculator works out that minimum for this financial year from your age and your pension balance on 1 July.</p>
+    <h3>What it leaves out, and what that means</h3>
+    <ul>
+        <li><strong>A pension that starts during the year.</strong> In the year a pension starts, the minimum is cut in proportion to the days left in the financial year, and there&rsquo;s no minimum if it starts on or after 1 June. This calculator shows a full year&rsquo;s minimum, so for that first year it will be too high.</li>
+        <li><strong>Only the minimum.</strong> You can usually take more. Some pensions also have a maximum, such as a transition to retirement pension (10% of the balance a year).</li>
+        <li><strong>Only this year.</strong> Your minimum changes each 1 July with your balance and age. It doesn&rsquo;t show how long your pension might last.</li>
+        <li><strong>Rates can change.</strong> The government has halved the minimum rates in some years (most recently from 2019&ndash;20 to 2022&ndash;23). The calculator uses the full rates, which have applied since 1 July 2023.</li>
+        <li><strong>Your fund works out the real figure.</strong> It may differ slightly from this estimate, for example if your balance on 1 July is different from the one you entered.</li>
+    </ul>
+    <h3>Assumptions, and why we use them</h3>
+    <dl class="calc-assume">
+        <div><dt>Minimum rates <span>4% to 14% by age &middot; set by law</span></dt><dd>From the Superannuation Industry (Supervision) Regulations 1994, Schedule 7. The ATO lists them on its <a href="https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/super-pension-and-annuity-standards" target="_blank" rel="noopener">pension standards page</a>. They&rsquo;re fixed by law, so you can&rsquo;t change them here.</dd></div>
+        <div><dt>Rounding <span>To the nearest $10 &middot; set by law</span></dt><dd>The law rounds the minimum to the nearest $10.</dd></div>
+        <div><dt>Your figures <span>Age 65, $500,000 &middot; you can change them</span></dt><dd>Example figures to show how the calculator works. Replace them with your own.</dd></div>
+    </dl>
+    <p>To see how long your pension might last, use Moneysmart&rsquo;s <a href="https://moneysmart.gov.au/retirement-income-sources/account-based-pension-calculator" target="_blank" rel="noopener">account-based pension calculator</a>.</p>
+    {{template "calc-important" .}}
+</section>
+{{template "calc-device" .}}
+<script src="{{asset "js/pension.js"}}"></script>
+{{end}}

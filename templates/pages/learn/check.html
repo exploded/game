@@ -1,0 +1,14 @@
+{{template "base" .}}
+
+{{define "content"}}
+{{/* Learn's Check yourself tab (since 2 December 2026): the money quiz and
+     the Health Check-up, which until then were only a section on the front
+     of Learn. The cards are check-cards in partials/_tools.html. */}}
+{{template "learntabs" .}}
+
+<section class="learn-section">
+    <h1 class="learn-h2">Check yourself</h1>
+    <p class="learn-lede">See what you know and how your money habits stack up, then where to start learning.</p>
+    <div class="course-grid">{{template "check-cards"}}</div>
+</section>
+{{end}}

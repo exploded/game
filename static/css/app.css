@@ -1634,7 +1634,9 @@ dialog.confirm form { padding: 20px; }
     .learn-search input, .learn-search select, .ask-inline input { height: 44px; font-size: 16px; }
     .learn-brand { font-size: 18px; }
     .learn-head { margin-bottom: 12px; }
-    .learn-tabs { width: 100%; }
+    /* Six tabs: two rows of three, so none hides off the edge. */
+    .learn-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+    .learn-tabs a { padding: 9px 4px; }
     .chip { padding: 8px 14px; font-size: 14px; }
 }
 
@@ -2359,6 +2361,25 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
     .bc-bar-track { grid-column: 1 / -1; grid-row: 2; }
 }
 
+/* Minimum Pension Payment Calculator (/tools/pension, .pcalc), on the shared
+   .mcalc styles; sums in pension.js. The rate table highlights the row for
+   the age entered, as the sheet does. */
+.pcalc { --pc-on: #FBBF24; }
+.pcalc [hidden] { display: none !important; }
+.pc-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pc-sentence { padding: 0 4px; }
+.pc-rates { margin-top: 16px; }
+.pc-table { width: 100%; max-width: 30em; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.pc-table th, .pc-table td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--color-border); }
+.pc-table tr:last-child td, .pc-table tr:last-child th { border-bottom: 0; }
+.pc-table th:first-child { text-align: left; font-size: 14px; font-weight: 400; text-transform: none; letter-spacing: 0; color: #C9CCD6; }
+.pc-table td { font-size: 14px; font-weight: 600; }
+.pc-table thead th, .pc-table thead th:first-child { padding-top: 0; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); }
+.pc-table tr.pc-on th, .pc-table tr.pc-on td { background: color-mix(in srgb, var(--pc-on) 14%, transparent); color: var(--pc-on); font-weight: 700; }
+@media (max-width: 767px) {
+    .pc-tiles .mcalc-tile-value { font-size: 18px; }
+}
+
 /* The calculators' home page (/tools, Learn's Calculators tab) and the cards
    it shares with the front of Learn (partials/_tools.html). The cards are
    course cards (.course-card, .course-art) tinted per calculator. */
@@ -2371,6 +2392,7 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
 .tool-tile-stop-working { --tile: #F59E0B; }
 .tool-tile-super { --tile: #D9A064; }
 .tool-tile-super-compare { --tile: #818CF8; }
+.tool-tile-pension { --tile: #FBBF24; }
 .tool-tile-mortgage { --tile: #38BDF8; }
 .tool-tile-fhss { --tile: #F472B6; }
 .tool-tile-co-contribution { --tile: #34D399; }

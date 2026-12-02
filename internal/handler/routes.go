@@ -149,6 +149,7 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 			r.Get("/tools/mortgage", h.MortgageCalculator)
 			r.Get("/tools/super", h.SuperCalculator)
 			r.Get("/tools/super-compare", h.SuperCompareCalculator)
+			r.Get("/tools/pension", h.PensionCalculator)
 			r.Get("/tools/stop-working", h.StopWorkingCalculator)
 			r.Get("/tools/money-lasted", h.MoneyLastedCalculator)
 			r.Get("/tools/compound", h.CompoundCalculator)
@@ -215,6 +216,7 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 		r.Get("/learn/courses", h.CoursesPage)
 		r.Get("/learn/courses/{slug}", h.CoursePage)
 		r.Get("/learn/courses/{slug}/{lid}", h.LessonPage)
+		r.Get("/learn/check", h.LearnCheck)
 		r.Get("/learn/checkup", h.CheckUp) // answers stay on the device
 		// Their pictures and files: nothing outside the signed-in site uses
 		// them (no email or link preview does).

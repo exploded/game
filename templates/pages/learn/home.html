@@ -34,24 +34,7 @@
         <h2 class="learn-h2">Check yourself</h2>
     </div>
     <p class="learn-lede">See what you know and how your money habits stack up, then where to start learning.</p>
-    <div class="course-row">
-        <a href="/quiz" class="course-card tool-card tool-tile-quiz">
-            {{template "tool-art" "quiz"}}
-            <span class="course-card-body">
-                <span class="course-card-title">How Money Smart Are You?</span>
-                <span class="tool-card-blurb">20 quick questions on debt, tax, super and investing, with the answer after each one.</span>
-                <span class="tool-card-go">Take the quiz &rarr;</span>
-            </span>
-        </a>
-        <a href="/learn/checkup" class="course-card tool-card tool-tile-checkup">
-            {{template "tool-art" "checkup"}}
-            <span class="course-card-body">
-                <span class="course-card-title">Financial Health Check-up</span>
-                <span class="tool-card-blurb">17 questions about your own habits, with one practical step for each area. Your answers stay on your device.</span>
-                <span class="tool-card-go">Start the check-up &rarr;</span>
-            </span>
-        </a>
-    </div>
+    <div class="course-row">{{template "check-cards"}}</div>
 </section>
 
 {{with index $.Extra "Calculators"}}

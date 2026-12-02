@@ -51,6 +51,12 @@ func learnPage(tab string, d PageData) PageData {
 	return d
 }
 
+// LearnCheck is Learn's Check yourself tab: the money quiz (/quiz) and the
+// Health Check-up (/learn/checkup), side by side.
+func (h *Handler) LearnCheck(w http.ResponseWriter, r *http.Request) {
+	h.render(w, r, "learn/check", "", learnPage("check", PageData{Title: "Check yourself"}))
+}
+
 // viewerID is the signed-in user's id, or 0 for a visitor.
 func viewerID(r *http.Request) int64 {
 	if u := auth.UserFromContext(r.Context()); u != nil {

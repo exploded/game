@@ -1,8 +1,9 @@
 # Runs the cases from gen-cases.mjs through Rob's spreadsheets in Excel (over
 # COM) and saves what Excel works out, for mortgage.test.mjs and
 # super.test.mjs; -Compare runs every age through Rach's super balance
-# comparison sheet for super-compare.test.mjs. The spreadsheets stay out of
-# git (.local/calculators).
+# comparison sheet for super-compare.test.mjs, and -Pension every age and a
+# spread of balances through Rach's minimum pension sheet for pension.test.mjs.
+# The spreadsheets stay out of git (.local/calculators).
 #
 # PowerShell on James's PC, in C:\Projects\go\game\testdata\calculators\excel
 # (needs Excel installed):
@@ -11,10 +12,11 @@
 #   .\excel-capture.ps1 -Mortgage "..\..\..\.local\calculators\CPW Mortgage Freedom Calculator Aug 26 (1).xlsx" `
 #                       -Super "..\..\..\.local\calculators\Super Starting Early Calculator Aug 2026.xlsx"
 #   .\excel-capture.ps1 -Compare "..\..\..\.local\calculators\Super_Balance_Comparison_Calculator.xlsx"
+#   .\excel-capture.ps1 -Pension "..\..\..\.local\calculators\CPW_Minimum_Pension_Payment_Calculator.xlsx"
 #   cd ..\..\..; node --test "testdata/calculators/*.test.mjs"
 #
 # Each workbook is opened read-only and closed without saving.
-param([string]$Mortgage, [string]$Super, [string]$Compare)
+param([string]$Mortgage, [string]$Super, [string]$Compare, [string]$Pension)
 
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -141,6 +143,34 @@ try {
         $wb.Close($false)
         [pscustomobject]$res | ConvertTo-Json -Depth 6 -Compress | Set-Content -Encoding utf8NoBOM "$out\super-compare-excel.json"
         "super-compare: $($res.cases.Count) cases"
+    }
+    if ($Pension) {
+        $wb = $xl.Workbooks.Open((Resolve-Path $Pension).Path, 0, $true)
+        $calc = $wb.Worksheets.Item('Pension Calculator')
+        try { $calc.Unprotect() } catch {}
+        # Every age the sheet allows (18 to 120) at its example balance, then
+        # both ends of each age band at balances that land on a $5 (ties for
+        # the rounding to $10), have cents, or are very large.
+        $runs = @(18..120 | ForEach-Object { , @($_, 500000) })
+        $balances = 0, 0.01, 99.99, 125, 250, 375, 500, 625, 1500, 2500, 7142.86, 12345.67, 71428.57, 99995, 250000, 333333.33, 1234567.89, 5000000.5, 1e9
+        foreach ($age in 18, 64, 65, 74, 75, 79, 80, 84, 85, 89, 90, 94, 95, 120) {
+            foreach ($b in $balances) { $runs += , @($age, $b) }
+        }
+        $res = @()
+        foreach ($r in $runs) {
+            $calc.Range('F5').Value2 = [double]$r[0]
+            $calc.Range('F8').Value2 = [double]$r[1]
+            $xl.Calculate()
+            $res += [pscustomobject]@{
+                age = $r[0]; balance = $r[1]
+                band = [string]$calc.Range('F12').Value2
+                rate = Get-Num $calc.Range('F15').Value2
+                payment = Get-Num $calc.Range('F18').Value2
+            }
+        }
+        $wb.Close($false)
+        $res | ConvertTo-Json -Depth 4 -Compress | Set-Content -Encoding utf8NoBOM "$out\pension-excel.json"
+        "pension: $($res.Count) cases"
     }
 } finally {
     $xl.Quit()

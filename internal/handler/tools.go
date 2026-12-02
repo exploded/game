@@ -23,6 +23,7 @@ var calculators = []calculator{
 	{"super-compare", "Super Balance Comparison Calculator", "See how your super balance compares with other Australians your age.", "Retirement and super"},
 	{"co-contribution", "Super Co-contribution Calculator", "See how much the government could add to your super, up to $500, when you put in after-tax money.", "Retirement and super"},
 	{"spouse-contribution", "Spouse Contribution Calculator", "See the tax offset, up to $540, for putting money into your spouse’s super.", "Retirement and super"},
+	{"pension", "Minimum Pension Payment Calculator", "Find out the least you need to take from your super pension this year.", "Retirement and super"},
 	{"fhss", "First Home Super Saver Calculator", "See how saving your first-home deposit through super compares with saving in a bank.", "Buying a home"},
 }
 
@@ -75,6 +76,15 @@ func (h *Handler) SuperCalculator(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) SuperCompareCalculator(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	h.render(w, r, "tools/super-compare", "", PageData{Title: "Super Balance Comparison Calculator"})
+}
+
+// PensionCalculator is Rach Todman's Minimum Pension Payment Calculator,
+// rebuilt from her spreadsheet (.local/calculators, December 2026): the
+// law's minimum rate for an age times the balance on 1 July. Hidden and
+// browser-only, like MortgageCalculator (static/js/pension.js).
+func (h *Handler) PensionCalculator(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+	h.render(w, r, "tools/pension", "", PageData{Title: "Minimum Pension Payment Calculator"})
 }
 
 // StopWorkingCalculator is "When can I stop working?": years of work by
