@@ -128,10 +128,12 @@ a.game-bar-stats:hover .game-bar-label { color: var(--color-text); }
 /* Tablets: the name, five links and three seven-figure amounts don't fit in
    one row, and the bar scrolled sideways (worst on an iPad in portrait, 768
    to 834 px). Keep the logo but drop the name, stack each label over its
-   amount as a phone does, and drop P&L below 1024 px. */
+   amount as a phone does, and drop P&L below 1024 px. The name and the
+   links' spacing go on every signed-in page, not just those with the
+   amounts, so the bar doesn't change as the player moves between sections. */
 @media (min-width: 769px) and (max-width: 1199px) {
-    .topbar:has(.game-bar-stats) .brand-name { display: none; }
-    .topbar:has(.game-bar-stats) .topbar-links { gap: 16px; }
+    .topbar:has(.topbar-links) .brand-name { display: none; }
+    .topbar-links { gap: 16px; }
     .game-bar-stats > span { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; }
     .game-bar-label { margin: 0; font-size: 10px; }
 }
@@ -1281,7 +1283,7 @@ dialog.confirm form { padding: 20px; }
     .topbar-links { display: none; }
     .topbar-end { gap: 0; margin-right: -8px; }
     .topbar-icon { width: 44px; height: 44px; }
-    .topbar:has(.game-bar-stats) .brand-name { display: none; }
+    .topbar:has(.topbar-links) .brand-name { display: none; }
     .game-bar-stats { margin-right: 6px; }
     .game-bar-stats > span { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; }
     .game-bar-label { margin: 0; font-size: 10px; }
