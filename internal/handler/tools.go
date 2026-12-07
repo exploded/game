@@ -24,7 +24,9 @@ var calculators = []calculator{
 	{"co-contribution", "Super Co-contribution Calculator", "See how much the government could add to your super, up to $500, when you put in after-tax money.", "Retirement and super"},
 	{"spouse-contribution", "Spouse Contribution Calculator", "See the tax offset, up to $540, for putting money into your spouse’s super.", "Retirement and super"},
 	{"pension", "Minimum Pension Payment Calculator", "Find out the least you need to take from your super pension this year.", "Retirement and super"},
+	{"age-pension", "Age Pension Calculator", "Estimate your Age Pension each fortnight from your income and assets.", "Retirement and super"},
 	{"fhss", "First Home Super Saver Calculator", "See how saving your first-home deposit through super compares with saving in a bank.", "Buying a home"},
+	{"income-tax", "Income Tax Calculator", "See the tax, Medicare levy and HELP on your salary, and your take-home pay each week, fortnight and month.", "Tax and pay"},
 }
 
 // calculatorGroup is one heading on /tools and its calculators.
@@ -85,6 +87,24 @@ func (h *Handler) SuperCompareCalculator(w http.ResponseWriter, r *http.Request)
 func (h *Handler) PensionCalculator(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	h.render(w, r, "tools/pension", "", PageData{Title: "Minimum Pension Payment Calculator"})
+}
+
+// AgePensionCalculator is Rob's Age Pension Calculator (December 2026), a
+// simple take on Noel Whittaker's: the income and assets tests at the rates
+// in LAW. Hidden and browser-only, like MortgageCalculator
+// (static/js/age-pension.js).
+func (h *Handler) AgePensionCalculator(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+	h.render(w, r, "tools/age-pension", "", PageData{Title: "Age Pension Calculator"})
+}
+
+// IncomeTaxCalculator is Rob's Income Tax Calculator (December 2026), a
+// simple take on paycalculator.com.au: tax, Medicare levy and HELP on a
+// salary for this financial year. Hidden and browser-only, like
+// MortgageCalculator (static/js/income-tax.js).
+func (h *Handler) IncomeTaxCalculator(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+	h.render(w, r, "tools/income-tax", "", PageData{Title: "Income Tax Calculator"})
 }
 
 // StopWorkingCalculator is "When can I stop working?": years of work by

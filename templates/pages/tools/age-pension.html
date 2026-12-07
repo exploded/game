@@ -1,0 +1,130 @@
+{{template "base" .}}
+
+{{define "content"}}
+{{/* Age Pension Calculator: Rob's idea (December 2026), a simple take on
+     Noel Whittaker's. Sums in age-pension.js, with the rates in LAW. As on
+     the other calculators there's no form, and the radios' names only group
+     them: the sums run in the browser and nothing is sent. The rates change
+     each 20 March and 20 September and the thresholds each 1 July: change the
+     "from" date and the figures under Assumptions with LAW. */}}
+<div class="mcalc acalc" data-acalc>
+    <header class="mcalc-head">
+        <p class="tools-back"><a href="/tools">&larr; Calculators</a></p>
+        <h1>Age Pension Calculator</h1>
+        <p class="mcalc-lead">How much Age Pension could I get? Estimate your pension each fortnight from your income and assets, at the rates from 20 September 2026.</p>
+    </header>
+
+    <div class="mcalc-grid">
+        <section class="mcalc-card mcalc-inputs" aria-label="Your details">
+            <h2 class="mcalc-kicker">About you</h2>
+            <div class="form-group">
+                <span class="mcalc-label" id="ac-who-label">Single or couple</span>
+                <div class="mcalc-seg mcalc-seg-2" role="radiogroup" aria-labelledby="ac-who-label">
+                    <label><input type="radio" name="ac-who" value="single" data-k="who" checked><span>Single</span></label>
+                    <label><input type="radio" name="ac-who" value="couple" data-k="who"><span>Couple</span></label>
+                </div>
+                <p class="mcalc-note" data-couple hidden>For a couple, enter what you both have together, except work income.</p>
+            </div>
+            <div class="form-group">
+                <span class="mcalc-label" id="ac-home-label">Own your home</span>
+                <div class="mcalc-seg mcalc-seg-2" role="radiogroup" aria-labelledby="ac-home-label">
+                    <label><input type="radio" name="ac-home" value="yes" data-k="home" checked><span>Yes</span></label>
+                    <label><input type="radio" name="ac-home" value="no" data-k="home"><span>No</span></label>
+                </div>
+                <p class="mcalc-note">Your home isn&rsquo;t counted as an asset, but people who don&rsquo;t own one can have more other assets.</p>
+            </div>
+
+            <h2 class="mcalc-kicker mcalc-kicker-gap">Your assets</h2>
+            <div class="form-group">
+                <label for="ac-financial">Savings, shares and super</label>
+                <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="ac-financial" type="text" inputmode="decimal" autocomplete="off" value="250,000" data-k="financial" data-money></div>
+                <p class="mcalc-note">Bank accounts, term deposits, shares, managed funds, an account-based pension, and super once you&rsquo;re Age Pension age. These are counted as earning income at set rates (deeming), whatever they really earn.</p>
+            </div>
+            <div class="form-group">
+                <label for="ac-other">Other assets</label>
+                <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="ac-other" type="text" inputmode="decimal" autocomplete="off" value="30,000" data-k="other" data-money></div>
+                <p class="mcalc-note">What they&rsquo;d sell for: cars, caravans, furniture and contents, an investment property (less what&rsquo;s owed on it), a business.</p>
+            </div>
+
+            <h2 class="mcalc-kicker mcalc-kicker-gap">Your income a fortnight</h2>
+            <p class="mcalc-note ac-intro">Before tax. The first $300 a fortnight of each person&rsquo;s pay from work isn&rsquo;t counted (the Work Bonus).</p>
+            <div class="form-group">
+                <label for="ac-work"><span data-single>Pay from work</span><span data-couple hidden>Your pay from work</span></label>
+                <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="ac-work" type="text" inputmode="decimal" autocomplete="off" value="0" data-k="work" data-money></div>
+            </div>
+            <div class="form-group" data-couple hidden>
+                <label for="ac-work2">Your partner&rsquo;s pay from work</label>
+                <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="ac-work2" type="text" inputmode="decimal" autocomplete="off" value="0" data-k="work2" data-money></div>
+            </div>
+            <div class="form-group">
+                <label for="ac-income">Other income</label>
+                <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="ac-income" type="text" inputmode="decimal" autocomplete="off" value="0" data-k="income" data-money></div>
+                <p class="mcalc-note">Such as rent from an investment property (after expenses) or an overseas pension. Not the income from savings, shares and super above.</p>
+            </div>
+            <p class="mcalc-note">These are example figures. Replace them with your own.</p>
+            <p class="mcalc-error" data-out="error" hidden></p>
+        </section>
+
+        <section class="mcalc-results" aria-label="Results" aria-live="polite">
+            <div class="mcalc-card mcalc-big">
+                <h2 class="mcalc-kicker">Your Age Pension a fortnight</h2>
+                <div class="mcalc-big-value" data-out="rate">&ndash;</div>
+                <p class="mcalc-note">That&rsquo;s about <span data-out="year">&ndash;</span> a year<span data-couple hidden> for the two of you, or <span data-out="each">&ndash;</span> a fortnight each</span>. It includes the pension and energy supplements.</p>
+            </div>
+            <div class="ac-tiles">
+                <div class="mcalc-card mcalc-tile" data-test="income">
+                    <h2 class="mcalc-kicker">Under the income test</h2>
+                    <div class="mcalc-tile-value" data-out="income-rate">&ndash;</div>
+                    <p class="mcalc-note">Income counted: <span data-out="assessed">&ndash;</span> a fortnight, including <span data-out="deemed">&ndash;</span> deemed on savings, shares and super.</p>
+                </div>
+                <div class="mcalc-card mcalc-tile" data-test="assets">
+                    <h2 class="mcalc-kicker">Under the assets test</h2>
+                    <div class="mcalc-tile-value" data-out="assets-rate">&ndash;</div>
+                    <p class="mcalc-note">Assets counted: <span data-out="assets">&ndash;</span>, not including your home.</p>
+                </div>
+            </div>
+            <p class="mcalc-banner ac-banner" data-out="banner">&nbsp;</p>
+        </section>
+    </div>
+
+    <section class="mcalc-card mcalc-chart-card" aria-labelledby="ac-chart-title">
+        <div class="mcalc-chart-head">
+            <h2 class="mcalc-kicker" id="ac-chart-title">Your pension at other levels of assets</h2>
+        </div>
+        <div class="mcalc-chart" data-out="chart" role="img" aria-label="The Age Pension a fortnight at each level of assets, with your income as it is: flat at the most up to the assets free area, then falling $3 a fortnight for each $1,000, with a dot for your result"></div>
+        <p class="mcalc-note">Your income stays as you entered it. The pension falls by $3 a fortnight for each $1,000 of assets over the limit<span data-couple hidden>, $1.50 each</span>.</p>
+    </section>
+
+    <section class="mcalc-card ac-eligible">
+        <h2 class="mcalc-kicker">Who can get it</h2>
+        <p>You need to be 67 or older and have lived in Australia as a resident for at least 10 years, with some exceptions. If only one of a couple is 67, only that one gets it, but both partners&rsquo; income and assets still count. Services Australia&rsquo;s <a href="https://www.servicesaustralia.gov.au/age-pension" target="_blank" rel="noopener">Age Pension page</a> has the full rules.</p>
+    </section>
+</div>
+
+<section class="calc-about" aria-labelledby="about-title">
+    <h2 id="about-title">About this calculator</h2>
+    <h3>What it&rsquo;s for</h3>
+    <p>It estimates how much Age Pension you could get each fortnight under the income test and the assets test, at the rates that apply from 20 September 2026. Services Australia pays whichever test gives the lower amount.</p>
+    <h3>What it leaves out, and what that means</h3>
+    <ul>
+        <li><strong>Only the main rules.</strong> It leaves out gifting, granny flat arrangements, lifetime income streams and annuities (which have their own rules), Rent Assistance, and couples who live apart because of illness. Each can change your pension.</li>
+        <li><strong>Only today&rsquo;s rates.</strong> The rates and limits change each March, July and September. It doesn&rsquo;t project your pension into the future or show what a change in your assets would do over time.</li>
+        <li><strong>The Work Bonus is simple here.</strong> Unused Work Bonus can build up (to $11,800) and cover later work income. The calculator only takes $300 a fortnight off each person&rsquo;s pay.</li>
+        <li><strong>Rounding.</strong> Services Australia&rsquo;s own rounding can move the result by about a dollar a fortnight.</li>
+        <li><strong>Services Australia works out the real figure.</strong> It decides what counts as income and assets and what they&rsquo;re worth, so your pension may differ from this estimate. It doesn&rsquo;t include concession cards such as the Pensioner Concession Card.</li>
+    </ul>
+    <h3>Assumptions, and why we use them</h3>
+    <dl class="calc-assume">
+        <div><dt>Most pension <span>$1,237.70 single, $933.00 each for a couple, a fortnight &middot; fixed by law from 20 September 2026</span></dt><dd>The base rate with the pension supplement and energy supplement.</dd></div>
+        <div><dt>Income test <span>Free area $226 single, $396 couple &middot; fixed by law</span></dt><dd>Income over the free area reduces the pension by 50 cents a dollar, or 25 cents each for a couple on their combined income.</dd></div>
+        <div><dt>Deeming <span>1.75% up to $66,800 ($110,600 couple), 3.75% above &middot; fixed by law</span></dt><dd>Savings, shares and super are taken to earn these rates, whatever they really earn.</dd></div>
+        <div><dt>Assets test <span>Free area $333,000 single, $499,000 couple, homeowners &middot; fixed by law</span></dt><dd>$600,000 single and $766,000 couple if you don&rsquo;t own a home. Assets over the free area reduce the pension by $3 a fortnight for each $1,000, so a single homeowner&rsquo;s pension stops at $745,750.</dd></div>
+        <div><dt>Work Bonus <span>$300 a fortnight each &middot; fixed by law</span></dt><dd>The first $300 of each person&rsquo;s pay from work isn&rsquo;t counted as income.</dd></div>
+        <div><dt>Your figures <span>Single homeowner, $250,000 and $30,000 &middot; you can change them</span></dt><dd>Example figures to show how the calculator works. Replace them with your own.</dd></div>
+    </dl>
+    <p>Services Australia&rsquo;s <a href="https://www.servicesaustralia.gov.au/payment-and-service-finder" target="_blank" rel="noopener">payment and service finder</a> gives an estimate from your own details, and Moneysmart&rsquo;s <a href="https://moneysmart.gov.au/plan-for-your-retirement/retirement-planner" target="_blank" rel="noopener">retirement planner</a> projects your super and Age Pension together.</p>
+    {{template "calc-important" .}}
+</section>
+{{template "calc-device" .}}
+<script src="{{asset "js/age-pension.js"}}"></script>
+{{end}}

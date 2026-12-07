@@ -2382,6 +2382,45 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
     .pc-tiles .mcalc-tile-value { font-size: 18px; }
 }
 
+/* Income Tax Calculator (/tools/income-tax, .tcalc) and Age Pension
+   Calculator (/tools/age-pension, .acalc), on the shared .mcalc styles; sums
+   in income-tax.js and age-pension.js. */
+.tcalc [hidden], .acalc [hidden] { display: none !important; }
+.mcalc-seg.tc-seg-4 { grid-template-columns: repeat(4, 1fr); }
+.tc-tiles, .ac-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tc-small { font-size: 13px; font-weight: 500; color: var(--color-text-muted); }
+.tc-bar { display: flex; height: 12px; margin-top: 16px; border-radius: 6px; overflow: hidden; background: var(--color-surface-3); }
+.tc-bar span { display: block; height: 100%; transition: width 0.2s; }
+.tc-bar-take { background: var(--mc-green); }
+.tc-bar-tax { background: #F0A045; }
+.tc-bar-medicare { background: #4C9BE8; }
+.tc-bar-help { background: #C084FC; }
+.tc-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; list-style: none; font-size: 12px; color: var(--color-text-muted); }
+.tc-key li { display: flex; align-items: center; gap: 6px; }
+.tc-key i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.tc-key span { color: var(--color-text); font-variant-numeric: tabular-nums; }
+.tc-periods { margin-top: 16px; }
+.tc-scroll { overflow-x: auto; }
+.tc-table { width: 100%; min-width: 30em; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tc-table th, .tc-table td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+.tc-table tbody th { text-align: left; font-weight: 400; color: #C9CCD6; }
+.tc-table thead th { padding-top: 0; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); }
+.tc-table thead th.tc-on { color: var(--mc-teal); }
+.tc-table .tc-total th, .tc-table .tc-total td { border-bottom: 0; font-weight: 700; color: var(--mc-green); }
+.ac-tiles .mcalc-tile { border-top: 3px solid transparent; }
+.ac-tiles .mcalc-tile.ac-on { border-top-color: var(--mc-teal); }
+.ac-tiles .ac-on .mcalc-tile-value { color: var(--mc-teal); }
+.acalc .ac-banner { font-size: 14px; font-weight: 500; background: rgba(76, 155, 232, 0.12); border-color: rgba(76, 155, 232, 0.35); color: #9CC8F2; }
+.acalc .ac-banner-warn { background: rgba(240, 160, 69, 0.12); border-color: rgba(240, 160, 69, 0.4); color: #F2B97A; }
+.ac-label { fill: var(--color-text); }
+.acalc .ac-intro { margin: -6px 0 12px; }
+.ac-eligible { margin-top: 16px; }
+.ac-eligible p { color: #C9CCD6; font-size: 14px; line-height: 1.55; }
+@media (max-width: 767px) {
+    .tc-tiles .mcalc-tile-value, .ac-tiles .mcalc-tile-value { font-size: 18px; }
+    .mcalc-seg.tc-seg-4 span { font-size: 12px; padding: 9px 2px; }
+}
+
 /* The calculators' home page (/tools, Learn's Calculators tab) and the cards
    it shares with the front of Learn (partials/_tools.html). The cards are
    course cards (.course-card, .course-art) tinted per calculator. */
@@ -2395,6 +2434,8 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
 .tool-tile-super { --tile: #D9A064; }
 .tool-tile-super-compare { --tile: #818CF8; }
 .tool-tile-pension { --tile: #FBBF24; }
+.tool-tile-age-pension { --tile: #C084FC; }
+.tool-tile-income-tax { --tile: #2DD4BF; }
 .tool-tile-mortgage { --tile: #38BDF8; }
 .tool-tile-fhss { --tile: #F472B6; }
 .tool-tile-co-contribution { --tile: #34D399; }

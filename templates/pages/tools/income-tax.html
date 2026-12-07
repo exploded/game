@@ -1,0 +1,145 @@
+{{template "base" .}}
+
+{{define "content"}}
+{{/* Income Tax Calculator: Rob's idea (December 2026), a simple take on
+     paycalculator.com.au. Sums in income-tax.js, with the 2026–27 rates in
+     LAW. As on the other calculators there's no form, and the radios' names
+     only group them: the sums run in the browser and nothing is sent. Change
+     the "2026–27" wording and the figures under Assumptions here when LAW
+     changes each 1 July. */}}
+<div class="mcalc tcalc" data-tcalc>
+    <header class="mcalc-head">
+        <p class="tools-back"><a href="/tools">&larr; Calculators</a></p>
+        <h1>Income Tax Calculator</h1>
+        <p class="mcalc-lead">What will I take home? See the tax, Medicare levy and HELP repayment on your salary for 2026&ndash;27, and your pay after tax each week, fortnight, month and year.</p>
+    </header>
+
+    <div class="mcalc-grid">
+        <section class="mcalc-card mcalc-inputs" aria-label="Your pay">
+            <h2 class="mcalc-kicker">Your pay</h2>
+            <div class="form-group">
+                <label for="tc-salary">Your salary before tax</label>
+                <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="tc-salary" type="text" inputmode="decimal" autocomplete="off" value="85,000" data-k="salary" data-money></div>
+            </div>
+            <div class="form-group">
+                <span class="mcalc-label" id="tc-period-label">Paid per</span>
+                <div class="mcalc-seg tc-seg-4" role="radiogroup" aria-labelledby="tc-period-label">
+                    <label><input type="radio" name="tc-period" value="year" data-k="period" checked><span>Year</span></label>
+                    <label><input type="radio" name="tc-period" value="month" data-k="period"><span>Month</span></label>
+                    <label><input type="radio" name="tc-period" value="fortnight" data-k="period"><span>Fortnight</span></label>
+                    <label><input type="radio" name="tc-period" value="week" data-k="period"><span>Week</span></label>
+                </div>
+            </div>
+            <div class="form-group">
+                <span class="mcalc-label" id="tc-super-label">Super</span>
+                <div class="mcalc-seg mcalc-seg-2" role="radiogroup" aria-labelledby="tc-super-label">
+                    <label><input type="radio" name="tc-super" value="excl" data-k="super" checked><span>On top of salary</span></label>
+                    <label><input type="radio" name="tc-super" value="incl" data-k="super"><span>Included in it</span></label>
+                </div>
+                <p class="mcalc-note">If your offer says &ldquo;package&rdquo; or &ldquo;including super&rdquo;, choose Included.</p>
+            </div>
+            <div class="form-group">
+                <span class="mcalc-label" id="tc-resident-label">Australian resident for tax</span>
+                <div class="mcalc-seg mcalc-seg-2" role="radiogroup" aria-labelledby="tc-resident-label">
+                    <label><input type="radio" name="tc-resident" value="yes" data-k="resident" checked><span>Yes</span></label>
+                    <label><input type="radio" name="tc-resident" value="no" data-k="resident"><span>No</span></label>
+                </div>
+            </div>
+            <div class="form-group">
+                <span class="mcalc-label" id="tc-help-label">HELP or HECS debt</span>
+                <div class="mcalc-seg mcalc-seg-2" role="radiogroup" aria-labelledby="tc-help-label">
+                    <label><input type="radio" name="tc-help" value="no" data-k="help" checked><span>No</span></label>
+                    <label><input type="radio" name="tc-help" value="yes" data-k="help"><span>Yes</span></label>
+                </div>
+                <p class="mcalc-note">Also covers VET Student Loans and other study and training loans.</p>
+            </div>
+            <p class="mcalc-note">These are example figures. Replace them with your own.</p>
+            <p class="mcalc-error" data-out="error" hidden></p>
+        </section>
+
+        <section class="mcalc-results" aria-label="Results" aria-live="polite">
+            <div class="mcalc-card mcalc-big">
+                <h2 class="mcalc-kicker">Your take-home pay</h2>
+                <div class="mcalc-big-value" data-out="take">&ndash;</div>
+                <p class="mcalc-note">A <span data-out="take-per">year</span>, after tax, Medicare levy and any HELP repayment.</p>
+                <div class="tc-bar" aria-hidden="true">
+                    <span class="tc-bar-take" data-out="bar-take"></span><span class="tc-bar-tax" data-out="bar-tax"></span><span class="tc-bar-medicare" data-out="bar-medicare"></span><span class="tc-bar-help" data-out="bar-help"></span>
+                </div>
+                <ul class="tc-key">
+                    <li><i class="tc-bar-take"></i>Take-home <span data-out="pct-take"></span></li>
+                    <li><i class="tc-bar-tax"></i>Income tax <span data-out="pct-tax"></span></li>
+                    <li><i class="tc-bar-medicare"></i>Medicare <span data-out="pct-medicare"></span></li>
+                    <li data-out="bar-key-help"><i class="tc-bar-help"></i>HELP <span data-out="pct-help"></span></li>
+                </ul>
+            </div>
+            <div class="tc-tiles">
+                <div class="mcalc-card mcalc-tile">
+                    <h2 class="mcalc-kicker">Income tax a year</h2>
+                    <div class="mcalc-tile-value" data-out="tax">&ndash;</div>
+                    <p class="mcalc-note" data-out="lito"></p>
+                </div>
+                <div class="mcalc-card mcalc-tile">
+                    <h2 class="mcalc-kicker">Medicare levy a year</h2>
+                    <div class="mcalc-tile-value" data-out="medicare">&ndash;</div>
+                </div>
+                <div class="mcalc-card mcalc-tile">
+                    <h2 class="mcalc-kicker">Your employer&rsquo;s super</h2>
+                    <div class="mcalc-tile-value mcalc-green" data-out="super">&ndash;</div>
+                    <p class="mcalc-note">12% a year, paid into your super fund, not your pay.</p>
+                </div>
+                <div class="mcalc-card mcalc-tile">
+                    <h2 class="mcalc-kicker">Tax rates</h2>
+                    <div class="mcalc-tile-value mcalc-teal"><span data-out="average">&ndash;</span> <small class="tc-small">average</small></div>
+                    <p class="mcalc-note"><span data-out="marginal">&ndash;</span> of your next dollar goes in tax, Medicare and HELP.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="mcalc-card tc-periods" aria-labelledby="tc-periods-title">
+        <h2 class="mcalc-kicker" id="tc-periods-title">Your pay, each pay period</h2>
+        <div class="tc-scroll">
+            <table class="tc-table">
+                <thead><tr><th scope="col"></th><th scope="col" data-per-col="week">Week</th><th scope="col" data-per-col="fortnight">Fortnight</th><th scope="col" data-per-col="month">Month</th><th scope="col" data-per-col="year">Year</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">Salary</th><td data-per="gross:week"></td><td data-per="gross:fortnight"></td><td data-per="gross:month"></td><td data-per="gross:year"></td></tr>
+                    <tr><th scope="row">Income tax</th><td data-per="tax:week"></td><td data-per="tax:fortnight"></td><td data-per="tax:month"></td><td data-per="tax:year"></td></tr>
+                    <tr><th scope="row">Medicare levy</th><td data-per="medicare:week"></td><td data-per="medicare:fortnight"></td><td data-per="medicare:month"></td><td data-per="medicare:year"></td></tr>
+                    <tr data-out="help-row"><th scope="row">HELP repayment</th><td data-per="help:week"></td><td data-per="help:fortnight"></td><td data-per="help:month"></td><td data-per="help:year"></td></tr>
+                    <tr class="tc-total"><th scope="row">Take-home pay</th><td data-per="take:week"></td><td data-per="take:fortnight"></td><td data-per="take:month"></td><td data-per="take:year"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="mcalc-note">The year&rsquo;s figures shared evenly. A month is a twelfth of the year, and a year has 26 fortnights and 52 weeks.</p>
+    </section>
+</div>
+
+<section class="calc-about" aria-labelledby="about-title">
+    <h2 id="about-title">About this calculator</h2>
+    <h3>What it&rsquo;s for</h3>
+    <p>It estimates the income tax, Medicare levy and compulsory HELP repayment on a salary for the 2026&ndash;27 financial year, what that leaves you to take home in each pay period, and the super your employer pays on top.</p>
+    <h3>What it leaves out, and what that means</h3>
+    <ul>
+        <li><strong>Only your salary.</strong> It doesn&rsquo;t include other income (such as interest, dividends or rent), work deductions, or salary sacrifice. Deductions and salary sacrifice would lower your tax, and other income would raise it.</li>
+        <li><strong>Only the low income tax offset.</strong> Other offsets, such as the seniors and pensioners tax offset, would lower your tax.</li>
+        <li><strong>Medicare as a single person.</strong> Families have higher low-income thresholds. It also leaves out the Medicare levy surcharge, which people on higher incomes without private hospital cover pay.</li>
+        <li><strong>Your HELP debt&rsquo;s size.</strong> The repayment can&rsquo;t be more than you owe, and HELP repayment income can include more than salary, such as reportable super contributions.</li>
+        <li><strong>Payslips can differ.</strong> Your employer withholds tax using the ATO&rsquo;s tax tables, which can differ from your final tax by a few dollars. The difference is settled when you lodge your tax return. Whether you claim the tax-free threshold changes only what is withheld, not your tax for the year.</li>
+        <li><strong>Super on high salaries.</strong> Employers don&rsquo;t have to pay super on earnings over the maximum contribution base (about $250,000 a year), so on a salary above that the super shown may be too high.</li>
+        <li><strong>Working holiday makers.</strong> They have their own tax rates, which this calculator doesn&rsquo;t cover.</li>
+    </ul>
+    <h3>Assumptions, and why we use them</h3>
+    <dl class="calc-assume">
+        <div><dt>Resident tax rates <span>Nil to $18,200, then 15%, 30%, 37% and 45% &middot; fixed by law for 2026&ndash;27</span></dt><dd>15% from $18,201 to $45,000, 30% to $135,000, 37% to $190,000 and 45% above. Foreign residents pay 30% from the first dollar, with no Medicare levy.</dd></div>
+        <div><dt>Low income tax offset <span>Up to $700 &middot; fixed by law</span></dt><dd>$700 up to $37,500, less 5 cents a dollar to $45,000 and 1.5 cents a dollar after that, so nothing from $66,667. With it, a resident pays no income tax on a salary up to $22,866.</dd></div>
+        <div><dt>Medicare levy <span>2%, reduced below $35,014 &middot; fixed by law</span></dt><dd>No levy up to $28,011 for a single person, then 10 cents a dollar above that until 2% of the whole income is less. These are the latest thresholds the government has set.</dd></div>
+        <div><dt>HELP repayment <span>From $69,528 &middot; fixed by law for 2026&ndash;27</span></dt><dd>15 cents a dollar over $69,528, then $9,028 plus 17 cents a dollar over $129,717. From $186,051 it&rsquo;s 10% of your whole repayment income.</dd></div>
+        <div><dt>Super guarantee <span>12% &middot; fixed by law</span></dt><dd>Paid by your employer on your ordinary earnings. With &ldquo;Included in it&rdquo;, the salary is the package divided by 1.12.</dd></div>
+        <div><dt>Your figures <span>$85,000 a year &middot; you can change them</span></dt><dd>Example figures to show how the calculator works. Replace them with your own.</dd></div>
+    </dl>
+    <p>The ATO&rsquo;s <a href="https://www.ato.gov.au/calculators-and-tools/tax-return-simple-tax-calculator" target="_blank" rel="noopener">simple tax calculator</a> works out tax on income other than salary too, and its <a href="https://www.ato.gov.au/calculators-and-tools/tax-withheld-calculator" target="_blank" rel="noopener">tax withheld calculator</a> shows what an employer should withhold from each pay.</p>
+    {{template "calc-important" .}}
+</section>
+{{template "calc-device" .}}
+<script src="{{asset "js/income-tax.js"}}"></script>
+{{end}}
