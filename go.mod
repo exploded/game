@@ -2,7 +2,7 @@ module github.com/exploded/game
 
 go 1.26.0
 
-toolchain go1.27.4
+toolchain go1.27.5
 
 require (
 	github.com/anthropics/anthropic-sdk-go/v2 v2.7.0
@@ -13,7 +13,7 @@ require (
 	github.com/exploded/monitor v0.0.0-20261108023952-ef2e555e9003
 	github.com/go-chi/chi/v5 v5.5.0
 	golang.org/x/image v0.48.0
-	golang.org/x/net v0.41.0
+	golang.org/x/net v0.64.0
 	modernc.org/sqlite v1.62.0
 )
 
