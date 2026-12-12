@@ -84,6 +84,9 @@ before the apps are released.
       fallback.
 - [ ] Share my result opens the share sheet. Add to calendar offers Calendar.
       Export My Data saves to Files.
+- [ ] Budget Planner (`/tools/budget`): Download offers Files and opens in
+      Excel or Numbers, Open a saved budget picks that file up again, and
+      Print isn't shown.
 - [ ] News, YouTube "Watch on" and Moneysmart links open in the in-app
       browser with Done.
 - [ ] Learn videos and lessons play with sound after a tap. The tour video

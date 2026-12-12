@@ -1,0 +1,359 @@
+{{template "base" .}}
+
+{{define "head"}}<link rel="stylesheet" href="{{asset "css/budget.css"}}">{{end}}
+
+{{define "content"}}
+{{/* The Budget Planner, from Rob's brief "Budgeting Without Missing Out"
+     (December 2026): Income, Expenses, Buckets, Payday plan. Every step is in
+     the page, shown one at a time (budget.js toggles hidden, so typing never
+     loses its place), and nothing here is a form: no input has a name, and
+     nothing typed is sent. budget.js keeps the budget in this browser's
+     localStorage under the player's id (data-owner), on this device only.
+     The rows and chips are drawn by budget.js from budget-calc.js's CHIPS;
+     the row <template>s below are cloned for each one. Wording for Rob to
+     check: the step leads, "Set it up" and the head start's explanation. */}}
+<div class="bp" data-budget data-owner="{{.User.ID}}">
+    <p class="tools-back"><a href="/tools">&larr; Calculators</a></p>
+
+    <div class="bp-top" data-top hidden>
+        <p class="bp-saved" data-out="saved">Saved on this device</p>
+        <details class="bp-menu" data-menu>
+            <summary>Options</summary>
+            <div class="bp-menu-list">
+                <button type="button" data-act="download">Download as Excel</button>
+                <button type="button" data-act="print" class="bp-no-app">Print or save as PDF</button>
+                <button type="button" data-act="open">Open a saved budget</button>
+                <button type="button" data-act="demo">Show Rob&rsquo;s example household</button>
+                <label class="bp-switch"><input type="checkbox" data-k="autosave" checked> Save on this device</label>
+                <button type="button" data-act="clear" class="bp-danger">Clear my budget</button>
+            </div>
+        </details>
+    </div>
+
+    <div class="bp-demo" data-demo-banner hidden role="status">
+        <p><strong>This is Rob&rsquo;s example household.</strong> Change anything you like: none of it is saved.</p>
+        <div class="bp-row-btns">
+            <button type="button" class="bp-btn bp-btn-light" data-act="demo-keep">Keep these figures as my own</button>
+            <button type="button" class="bp-btn bp-btn-ghost-light" data-act="demo-leave">Back to my budget</button>
+        </div>
+    </div>
+
+    <nav class="bp-stepper" data-stepper hidden aria-label="Steps">
+        <ol>
+            <li><button type="button" data-goto="1"><span>1</span> Income</button></li>
+            <li><button type="button" data-goto="2"><span>2</span> Expenses</button></li>
+            <li><button type="button" data-goto="3"><span>3</span> Buckets</button></li>
+            <li><button type="button" data-goto="4"><span>4</span> Payday plan</button></li>
+        </ol>
+    </nav>
+
+    {{/* Step 0: the start. */}}
+    <section class="bp-step" data-step="0" aria-labelledby="bp-h0">
+        <div class="bp-card bp-hero">
+            <svg class="bp-hero-art" viewBox="0 0 220 160" aria-hidden="true">
+                <rect x="18" y="60" width="52" height="80" rx="10"/><rect x="84" y="40" width="52" height="100" rx="10"/><rect x="150" y="80" width="52" height="60" rx="10"/>
+                <path d="M18 104h52M84 92h52M150 116h52"/>
+                <path class="bp-hero-coin" d="M110 6a12 12 0 1 1 0 24a12 12 0 1 1 0-24zM110 30v6"/>
+            </svg>
+            <p class="bp-eyebrow">Budget Planner</p>
+            <h1 id="bp-h0" tabindex="-1">Budgeting without missing out</h1>
+            <p class="bp-hero-lead">Don&rsquo;t wait for the bills to arrive before finding the money. Put the money aside every payday, so you&rsquo;re ready when they do.</p>
+            <ul class="bp-facts">
+                <li>About 10&ndash;15 minutes</li>
+                <li>Saved on this device only</li>
+                <li>Download it as Excel</li>
+            </ul>
+        </div>
+
+        <div class="bp-card bp-welcome" data-welcome hidden>
+            <h2>Welcome back</h2>
+            <p>Your budget is saved on this device, just as you left it.</p>
+            <div class="bp-row-btns">
+                <button type="button" class="bp-btn" data-act="resume">Carry on with my budget</button>
+                <button type="button" class="bp-btn bp-btn-ghost" data-act="clear">Start again</button>
+            </div>
+        </div>
+
+        <div class="bp-card">
+            <h2>How it works</h2>
+            <ol class="bp-how">
+                <li><strong>Your pay.</strong> How often you&rsquo;re paid, and what lands in your account.</li>
+                <li><strong>Your expenses.</strong> Your bills, and what you spend day to day. Tap to add the usual ones.</li>
+                <li><strong>Your buckets.</strong> What goes to bills, savings and anything else, each payday. What&rsquo;s left is your living money.</li>
+                <li><strong>Your payday plan.</strong> The transfers to set up once, so your bills look after themselves.</li>
+            </ol>
+            <div class="bp-row-btns">
+                <button type="button" class="bp-btn" data-act="start" data-start>Start my budget</button>
+                <button type="button" class="bp-btn bp-btn-ghost" data-act="demo">Try Rob&rsquo;s example household</button>
+            </div>
+            <p class="bp-small">Have a budget you downloaded from here? <button type="button" class="bp-link" data-act="open">Open a saved budget</button></p>
+        </div>
+    </section>
+
+    {{/* Step 1: income. */}}
+    <section class="bp-step" data-step="1" hidden aria-labelledby="bp-h1">
+        <header class="bp-step-head">
+            <p class="bp-eyebrow">Step 1 of 4</p>
+            <h2 id="bp-h1" tabindex="-1">Your pay</h2>
+            <p class="bp-lead">Start with what lands in your bank account.</p>
+        </header>
+        <div class="bp-card">
+            <span class="bp-label" id="bp-cycle-label">How often are you paid?</span>
+            <div class="bp-seg bp-seg-3" role="group" aria-labelledby="bp-cycle-label" data-seg="cycle">
+                <button type="button" data-v="week" aria-pressed="false">Weekly</button>
+                <button type="button" data-v="fortnight" aria-pressed="true">Fortnightly</button>
+                <button type="button" data-v="month" aria-pressed="false">Monthly</button>
+            </div>
+            <label class="bp-label" for="bp-pay">Your take-home pay each payday</label>
+            <div class="bp-field"><span class="bp-unit">$</span><input id="bp-pay" type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-k="pay" data-money></div>
+            <p class="bp-hint">What lands in your account after tax and super: the &ldquo;net pay&rdquo; on your payslip. Not sure? The <a href="/tools/income-tax">Income Tax Calculator</a> works it out from your salary.</p>
+            <p class="bp-sum" data-out="incomeYear"></p>
+        </div>
+        <div class="bp-card">
+            <h3>Any other income?</h3>
+            <p class="bp-hint">A partner&rsquo;s pay, Centrelink, child support. We spread it over your paydays.</p>
+            <div class="bp-rows" data-list="incomes"></div>
+            <div class="bp-chips" data-chips="incomes"></div>
+        </div>
+    </section>
+
+    {{/* Step 2: bills, then everyday spending. */}}
+    <section class="bp-step" data-step="2" hidden aria-labelledby="bp-h2">
+        <header class="bp-step-head">
+            <p class="bp-eyebrow">Step 2 of 4</p>
+            <h2 id="bp-h2" tabindex="-1">Your expenses</h2>
+            <p class="bp-lead">A good guess is fine: you can come back and change it any time. Bills that come once or twice a year are the ones that catch people out, so look for those.</p>
+        </header>
+        <div class="bp-card">
+            <h3>Bills</h3>
+            <p class="bp-hint">Things that come out automatically or arrive as a bill: rent, power, insurance, rego, phone. They&rsquo;re paid from your Bills account.</p>
+            <div class="bp-rows" data-list="bills"></div>
+            <div class="bp-chips" data-chips="bills"></div>
+            <div class="bp-forgotten" data-forgotten hidden>
+                <p><strong>Often forgotten:</strong> these come once or twice a year.</p>
+                <div class="bp-chips" data-chips="forgotten"></div>
+            </div>
+            <p class="bp-total" data-out="billsTotal"></p>
+        </div>
+        <div class="bp-card">
+            <h3>Everyday spending</h3>
+            <p class="bp-hint" data-out="everydayHint">Paid by card as you go: groceries, fuel, eating out. It stays in your everyday account, as part of your living money.</p>
+            <div class="bp-rows" data-list="everyday"></div>
+            <div class="bp-chips" data-chips="everyday"></div>
+            <p class="bp-total" data-out="everydayTotal"></p>
+        </div>
+    </section>
+
+    {{/* Step 3: buckets. */}}
+    <section class="bp-step" data-step="3" hidden aria-labelledby="bp-h3">
+        <header class="bp-step-head">
+            <p class="bp-eyebrow">Step 3 of 4</p>
+            <h2 id="bp-h3" tabindex="-1">Your buckets</h2>
+            <p class="bp-lead">Each payday your pay is split into buckets. Bills is worked out for you. Choose what goes to savings and anything else; what&rsquo;s left is your living money.</p>
+        </header>
+        <div class="bp-card">
+            <div class="bp-bucket bp-bucket-bills">
+                <div class="bp-bucket-head"><span class="bp-dot bp-c0"></span><strong>Bills</strong><span class="bp-amt" data-out="billsTransfer"></span></div>
+                <p class="bp-hint" data-out="billsNote"></p>
+                <label class="bp-check"><input type="checkbox" data-k="roundUp" checked> Round transfers up to whole dollars <span>(easier to set up in your banking app)</span></label>
+            </div>
+            <div class="bp-bucket">
+                <div class="bp-bucket-head"><span class="bp-dot bp-c1"></span><strong>Savings</strong><span class="bp-amt" data-out="savingsTransfer"></span></div>
+                <p class="bp-hint">For an emergency fund, paying off debt faster, or a goal. Even a little each payday adds up.</p>
+                <div class="bp-row-fields">
+                    <div class="bp-field"><span class="bp-unit">$</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Savings amount" data-k="savings" data-money></div>
+                    <select aria-label="Savings: each payday or each year" data-k="savingsPer">
+                        <option value="pay">each payday</option>
+                        <option value="year">a year</option>
+                    </select>
+                </div>
+                <p class="bp-row-out" data-out="savingsNote"></p>
+            </div>
+            <div class="bp-rows" data-list="buckets"></div>
+            <p class="bp-hint bp-chips-lead">Add a bucket for anything you want kept apart:</p>
+            <div class="bp-chips" data-chips="buckets"></div>
+        </div>
+        <div class="bp-card bp-living" data-living>
+            <div class="bp-bucket-head"><span class="bp-dot bp-cl"></span><strong>Living money</strong><span class="bp-amt bp-amt-big" data-out="living"></span></div>
+            <p data-out="livingNote"></p>
+            <div class="bp-meter" data-meter aria-hidden="true"><span data-meter-spoken></span></div>
+        </div>
+        <p class="bp-warn" data-out="over" role="status" hidden></p>
+    </section>
+
+    {{/* Step 4: the payday plan. */}}
+    <section class="bp-step" data-step="4" hidden aria-labelledby="bp-h4">
+        <header class="bp-step-head">
+            <p class="bp-eyebrow">Step 4 of 4</p>
+            <h2 id="bp-h4" tabindex="-1">Your payday plan</h2>
+        </header>
+        <div class="bp-card bp-plan">
+            <p class="bp-plan-lead" data-out="planLead"></p>
+            <div class="bp-split" data-split aria-hidden="true"></div>
+            <ul class="bp-transfers" data-transfers></ul>
+            <p class="bp-warn" data-out="planOver" hidden></p>
+        </div>
+
+        <div class="bp-card bp-head">
+            <h3>Your head start</h3>
+            <p class="bp-head-amt" data-out="head"></p>
+            <p data-out="headWhy"></p>
+            <div class="bp-chart" data-chart></div>
+            <p class="bp-hint" data-out="chartLine"></p>
+            <div class="bp-next">
+                <label class="bp-label" for="bp-next">Your next payday</label>
+                <input id="bp-next" type="date" autocomplete="off" data-k="next">
+            </div>
+            <p class="bp-hint">Your head start depends on when your next payday is and when each bill is due. Add the month a bill is next due in step 2 for a smaller, more accurate figure: a bill without one is counted as due straight away, to be safe.</p>
+        </div>
+
+        <div class="bp-card" data-why-card hidden>
+            <h3>Why it works</h3>
+            <p data-out="why"></p>
+        </div>
+
+        <div class="bp-card">
+            <h3>Set it up once</h3>
+            <ol class="bp-setup">
+                <li>Open a separate account for your bills, and one for each bucket you want kept apart. Most banks let you open more accounts in their app.</li>
+                <li>Set up automatic transfers for the day after each payday: <span data-out="setupTransfers"></span>.</li>
+                <li>Move your direct debits and scheduled payments so they come out of your Bills account.</li>
+                <li data-setup-head>Put your head start of <strong data-out="setupHead"></strong> in your Bills account before your first payday.</li>
+                <li>Whatever stays in your everyday account is yours to spend. Check your plan every few months, or when a bill changes.</li>
+            </ol>
+        </div>
+
+        <details class="bp-card bp-year">
+            <summary>Your year, bill by bill</summary>
+            <div class="bp-year-body" data-year></div>
+        </details>
+
+        <div class="bp-card bp-keep">
+            <h3>Keep your budget</h3>
+            <p class="bp-hint" data-out="keepNote">It&rsquo;s saved in this browser on this device. To keep a copy, or carry on another day on another device, download it.</p>
+            <div class="bp-row-btns">
+                <button type="button" class="bp-btn" data-act="download">Download as Excel</button>
+                <button type="button" class="bp-btn bp-btn-ghost bp-no-app" data-act="print">Print or save as PDF</button>
+            </div>
+            <p class="bp-small">The Excel file keeps working: change a figure and the plan updates. Open it here again with <button type="button" class="bp-link" data-act="open">Open a saved budget</button>. If nothing downloads, open this page in Safari or Chrome.</p>
+        </div>
+
+        {{if index .Extra "Feedback"}}
+        <div class="bp-card bp-feedback" data-feedback>
+            <h3>How was it?</h3>
+            <p class="bp-hint">We&rsquo;re trying this out with a few people before everyone gets it. Two quick questions help a lot.</p>
+            <span class="bp-label" id="bp-rate-label">How easy was it to use?</span>
+            <div class="bp-seg bp-seg-5" role="group" aria-labelledby="bp-rate-label" data-seg="rating">
+                <button type="button" data-v="1" aria-pressed="false" aria-label="1, hard">1</button>
+                <button type="button" data-v="2" aria-pressed="false">2</button>
+                <button type="button" data-v="3" aria-pressed="false">3</button>
+                <button type="button" data-v="4" aria-pressed="false">4</button>
+                <button type="button" data-v="5" aria-pressed="false" aria-label="5, easy">5</button>
+            </div>
+            <p class="bp-scale"><span>Hard</span><span>Easy</span></p>
+            <label class="bp-label" for="bp-comment">What was confusing, or missing?</label>
+            <textarea id="bp-comment" rows="3" maxlength="1000" data-comment></textarea>
+            <p class="bp-hint">Please don&rsquo;t include your figures. Your name and email come with it, so we can ask what you meant.</p>
+            <button type="button" class="bp-btn" data-act="feedback">Send</button>
+        </div>
+        {{end}}
+    </section>
+
+    <div class="bp-bar" data-bar hidden>
+        <button type="button" class="bp-btn bp-btn-ghost" data-act="back">Back</button>
+        <p class="bp-bar-total" data-out="bar"></p>
+        <button type="button" class="bp-btn" data-act="next">Next</button>
+    </div>
+
+    <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" data-file hidden>
+
+    {{/* Filled by budget.js just before printing: Rob's four sections. */}}
+    <section class="bp-print" data-print aria-hidden="true"></section>
+
+    <template id="bp-row-income">
+        <div class="bp-row" data-row>
+            <div class="bp-row-main">
+                <input class="bp-name" type="text" maxlength="60" autocomplete="off" placeholder="What is it?" aria-label="What is it?" data-f="label">
+                <button type="button" class="bp-del" data-act="del" aria-label="Remove">&times;</button>
+            </div>
+            <div class="bp-row-fields">
+                <div class="bp-field"><span class="bp-unit">$</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="How much" data-f="cents" data-money></div>
+                <select aria-label="How often" data-f="freq">
+                    <option value="week">Weekly</option><option value="fortnight">Fortnightly</option><option value="month">Monthly</option>
+                    <option value="quarter">Quarterly</option><option value="half">Every 6 months</option><option value="year">Yearly</option>
+                </select>
+            </div>
+            <p class="bp-row-out" data-o></p>
+        </div>
+    </template>
+    <template id="bp-row-bill">
+        <div class="bp-row" data-row>
+            <div class="bp-row-main">
+                <input class="bp-name" type="text" maxlength="60" autocomplete="off" placeholder="What is it?" aria-label="What is it?" data-f="label">
+                <button type="button" class="bp-del" data-act="del" aria-label="Remove">&times;</button>
+            </div>
+            <div class="bp-row-fields">
+                <div class="bp-field"><span class="bp-unit">$</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="How much" data-f="cents" data-money></div>
+                <select aria-label="How often" data-f="freq">
+                    <option value="week">Weekly</option><option value="fortnight">Fortnightly</option><option value="month">Monthly</option>
+                    <option value="quarter">Quarterly</option><option value="half">Every 6 months</option><option value="year">Yearly</option>
+                </select>
+            </div>
+            <label class="bp-due" data-due>Next due
+                <select data-f="due">
+                    <option value="0">Not sure</option>
+                    <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+                    <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+                    <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+                    <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+                </select>
+            </label>
+            <p class="bp-row-out" data-o></p>
+        </div>
+    </template>
+    <template id="bp-row-bucket">
+        <div class="bp-row bp-row-bucket" data-row>
+            <div class="bp-row-main">
+                <span class="bp-dot" data-dot></span>
+                <input class="bp-name" type="text" maxlength="60" autocomplete="off" placeholder="Name this bucket" aria-label="Bucket name" data-f="label">
+                <button type="button" class="bp-del" data-act="del" aria-label="Remove">&times;</button>
+            </div>
+            <div class="bp-row-fields">
+                <div class="bp-field"><span class="bp-unit">$</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="How much" data-f="cents" data-money></div>
+                <select aria-label="Each payday or a year" data-f="per">
+                    <option value="pay">each payday</option>
+                    <option value="year">a year</option>
+                </select>
+            </div>
+            <p class="bp-row-out" data-o></p>
+        </div>
+    </template>
+</div>
+
+<section class="calc-about calc-about-narrow" aria-labelledby="bp-about">
+    <h2 id="bp-about">About this calculator</h2>
+    <h3>What it&rsquo;s for</h3>
+    <p>It helps you plan your household&rsquo;s cash flow: what your bills cost in a year, how much to put aside for them every payday so the money is there when each one arrives, how to split the rest of your pay, and the automatic transfers to set up. It goes with Rob&rsquo;s course, Budgeting Without Missing Out.</p>
+    <h3>What it leaves out</h3>
+    <ul>
+        <li><strong>Tax, super, interest and investment returns.</strong> It works from your take-home pay and doesn&rsquo;t grow your savings.</li>
+        <li><strong>Prices that change.</strong> Bills rise over time; check your plan every few months, or when a bill changes.</li>
+        <li><strong>Exact due dates.</strong> The head start uses the month a bill is due, not the day, and assumes the 1st.</li>
+        <li><strong>Pay that varies.</strong> If your pay changes from payday to payday, use what you get in a lean one.</li>
+    </ul>
+    <h3>Assumptions, and why we use them</h3>
+    <dl class="calc-assume">
+        <div><dt>Paydays in a year <span>52 weekly &middot; 26 fortnightly &middot; 12 monthly</span></dt><dd>The usual count. Some years have 27 fortnightly or 53 weekly paydays; the extra one adds to your Bills account.</dd></div>
+        <div><dt>Each bill&rsquo;s share of a payday <span>Rounded up to the cent</span></dt><dd>Its yearly cost divided by your paydays in a year, rounded up, so your Bills account always gets a little more than it needs: $1,000 a year paid fortnightly is $38.47.</dd></div>
+        <div><dt>Transfers <span>Rounded up to whole dollars &middot; you can turn this off</span></dt><dd>Whole dollars are easier to set up in a banking app, and the extra cents add to each bucket.</dd></div>
+        <div><dt>Other income <span>Rounded down to the cent</span></dt><dd>Spread over your paydays and rounded down, so your pay is never overstated.</dd></div>
+        <div><dt>Everyday spending <span>Kept in your everyday account</span></dt><dd>Groceries, fuel and the like are paid by card as you go, so they stay with your living money rather than going to the Bills account.</dd></div>
+        <div><dt>The head start <span>From your next payday, for 12 months</span></dt><dd>Each payday the Bills transfer goes in, and each bill comes out on the 1st of the month it&rsquo;s due (weekly and fortnightly ones from your first payday). A quarterly, 6-monthly or yearly bill due this month, or whose month isn&rsquo;t known, is counted as due straight away, to be safe. The head start is the most the account would otherwise go short.</dd></div>
+    </dl>
+    {{template "calc-important" .}}
+</section>
+<p class="calc-device calc-about-narrow">Your budget is saved in this browser, on this device only, so you can come back to it. It&rsquo;s never sent to us. On a shared computer, turn off &ldquo;Save on this device&rdquo; under Options. To keep a copy, or carry on on another device, download it as an Excel file.</p>
+<script src="{{asset "js/budget-calc.js"}}"></script>
+<script src="{{asset "js/budget-xlsx.js"}}"></script>
+<script src="{{asset "js/budget.js"}}"></script>
+{{end}}

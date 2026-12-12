@@ -294,10 +294,26 @@ Every Learn page ends with the licensee's general advice warning.
 
 ### Calculators
 
-The fifth Learn tab (`/tools`, since 18 November 2026) has seven calculators,
-grouped under Investing, Retirement and super, and Buying a home, plus links to
-Moneysmart's calculators for super, the Age Pension, tax and budgeting:
+The fifth Learn tab (`/tools`, since 18 November 2026) has fourteen
+calculators, grouped under Budgeting, Investing, Retirement and super, Buying a
+home, and Tax and pay, plus links to Moneysmart's calculators for super,
+retirement and tax. Among them:
 
+- **Budget Planner** (from Rob's brief "Budgeting Without Missing Out", added
+  12 December 2026, first in the list): four steps, Income, Expenses, Buckets
+  and Payday plan. It works out what the bills cost in a year and how much to
+  move to a Bills account every payday (each bill's share rounded up to the
+  cent, so $1,000 a year is $38.47 a fortnight), splits the rest of the pay
+  into Savings, Holidays and the member's own buckets, and leaves Living
+  money. The plan lists the transfers to set up and the **head start**: what
+  to put in the Bills account at the start so the big yearly bills are
+  covered before enough has built up. It's the one calculator that remembers:
+  the budget is saved in the browser on that device only (never sent to us),
+  and it downloads as an Excel file with live formulas, which can be edited
+  and opened in the planner again. Groceries and fuel are "everyday spending"
+  kept with Living money, not Bills: **Rob to confirm**, since his brief had
+  every expense in Bills. A "How was it?" card collects ratings for the
+  friends-and-family round (`docs/budget-testers.md`).
 - **Compound interest calculator**: how regular saving grows, and what
   starting later costs.
 - **Managed fund fee calculator**: two funds' fees compared with no fees.
@@ -315,7 +331,8 @@ Moneysmart's calculators for super, the Age Pension, tax and budgeting:
   the same take-home pay in a bank.
 
 Everything is worked out in the member's browser: nothing they type is sent to
-the site or saved. Each calculator ends with "About this calculator": what
+the site or saved, except that the Budget Planner keeps its budget on the
+device. Each calculator ends with "About this calculator": what
 it's for, what it leaves out, every assumption with its default and why it's
 reasonable, and the statement ASIC's calculator relief requires (that it isn't
 meant to be relied on for decisions about a financial product, and to consider
@@ -478,6 +495,12 @@ Rob's answers to the open questions:
   wage growth, since it works in today's dollars after inflation; the super
   calculator valuing at 60 where ASIC's default retirement age is 67; and the
   wording of each default's "why".
+- **Budget Planner, for Rob to confirm** before the friends-and-family round
+  (`docs/budget-testers.md` lists them): groceries and fuel as everyday
+  spending rather than Bills, the example household, the suggested bills and
+  buckets, and the "Set it up" and head-start wording. Then link his course
+  from the planner once it exists, and turn the feedback card off after the
+  round.
 - **Rob to check the calculators' wording**: what was added to his two
   spreadsheets ("Without the extra", the $0-extra banner, the "same $20,800"
   line), the "About this calculator" text, and the super calculator now

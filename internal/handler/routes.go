@@ -27,6 +27,7 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 
 	// Rate limiters for public/chat endpoints.
 	contactLimiter := NewRateLimiter(5, time.Minute)
+	feedbackLimiter := NewRateLimiter(5, time.Minute)
 	chatLimiter := NewRateLimiter(30, time.Minute)
 
 	// Static assets (directory listing disabled).
@@ -144,8 +145,12 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 		// /tools links to them until Rob signs them off. They work in the browser
 		// only, so nothing typed into them reaches the server.
 		r.Get("/tools", h.Tools)
+		// The Budget Planner's "How was it?" card (budget.go): a rating and a
+		// comment, never the budget.
+		r.With(feedbackLimiter.Middleware).Post("/tools/budget/feedback", h.BudgetFeedback)
 		r.Group(func(r chi.Router) {
 			r.Use(countCalculatorView) // how often each is opened, never by whom
+			r.Get("/tools/budget", h.BudgetPlanner)
 			r.Get("/tools/mortgage", h.MortgageCalculator)
 			r.Get("/tools/super", h.SuperCalculator)
 			r.Get("/tools/super-compare", h.SuperCompareCalculator)

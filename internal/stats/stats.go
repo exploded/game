@@ -35,6 +35,9 @@ const (
 	QuizTaster     = "quiz_taster"     // a visitor answered the quiz's free questions
 	QuizFinish     = "quiz_finish"     // the money quiz finished and its answers stored
 	CheckupDone    = "checkup_done"    // the Health Check-up finished
+	BudgetPlan     = "budget_plan"     // a Budget Planner payday plan reached, with pay and a bill
+	BudgetXlsx     = "budget_xlsx"     // a budget downloaded as an Excel file
+	BudgetOpen     = "budget_open"     // a saved budget file opened in the planner
 )
 
 type key struct{ period, metric, item string }

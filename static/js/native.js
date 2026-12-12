@@ -103,7 +103,9 @@
     // "Add to calendar" and Export My Data are downloads, which a WebView
     // can't save. data-app-file links are fetched (with the session cookie),
     // saved to the app's cache and handed to the share sheet, which offers
-    // Calendar for an .ics and Files or Mail for the export.
+    // Calendar for an .ics and Files or Mail for the export. A file made in
+    // the page (the Budget Planner's Excel file) comes as a Blob through
+    // window.appSaveFile: fetching a blob: URL is blocked by connect-src.
     const toBase64 = function(blob) {
         return new Promise(function(resolve, reject) {
             const r = new FileReader();
@@ -111,6 +113,20 @@
             r.onerror = reject;
             r.readAsDataURL(blob);
         });
+    };
+    const fileFailed = function(err) {
+        if (err && /cancel/i.test(String(err.message || err))) return;
+        toast("Couldn't open that file. Try again.", "error");
+    };
+    const saveAndShare = function(name, blob) {
+        return toBase64(blob)
+            .then(function(data) {
+                return call("Filesystem", "writeFile", { path: name, data: data, directory: "CACHE" });
+            })
+            .then(function(w) { return call("Share", "share", { title: name, files: [w.uri] }); });
+    };
+    window.appSaveFile = function(name, blob) {
+        return saveAndShare(name, blob).catch(fileFailed);
     };
     document.addEventListener("click", function(e) {
         const a = e.target.closest("a[data-app-file]");
@@ -120,15 +136,8 @@
         const name = a.getAttribute("data-app-file");
         fetch(a.href, { credentials: "same-origin" })
             .then(function(r) { if (!r.ok) throw new Error(r.status); return r.blob(); })
-            .then(toBase64)
-            .then(function(data) {
-                return call("Filesystem", "writeFile", { path: name, data: data, directory: "CACHE" });
-            })
-            .then(function(w) { return call("Share", "share", { title: name, files: [w.uri] }); })
-            .catch(function(err) {
-                if (err && /cancel/i.test(String(err.message || err))) return;
-                toast("Couldn't open that file. Try again.", "error");
-            });
+            .then(function(blob) { return saveAndShare(name, blob); })
+            .catch(fileFailed);
     }, true);
 
     // ---- Push notifications ----------------------------------------------

@@ -2442,6 +2442,7 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
 .tool-tile-spouse-contribution { --tile: #FB7185; }
 .tool-tile-quiz { --tile: #3EB0F0; }
 .tool-tile-checkup { --tile: #02C77A; }
+.tool-tile-budget { --tile: #A3E635; }
 .tool-card-blurb { font-size: 13px; line-height: 1.5; color: var(--color-text-muted); }
 .tool-card-go { margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 600; color: color-mix(in srgb, var(--tile) 70%, #fff); }
 .tool-card .course-card-body { flex: 1; }

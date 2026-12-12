@@ -14,6 +14,7 @@ type calculator struct {
 // calculators lists every calculator in the order /tools shows them. The
 // first three are the ones the front of Learn shows.
 var calculators = []calculator{
+	{"budget", "Budget Planner", "Work out what your bills cost in a year, then set aside the right amount every payday so the money’s there when each bill arrives.", "Budgeting"},
 	{"compound", "Compound interest calculator", "See how regular saving grows when your interest earns interest, and what starting later costs.", "Investing"},
 	{"stop-working", "When can I stop working?", "Find out how many years of work your savings rate means, with super’s preservation age.", "Retirement and super"},
 	{"mortgage", "Mortgage Freedom Calculator", "See how small extra repayments save interest and pay off your loan sooner.", "Buying a home"},

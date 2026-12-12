@@ -61,6 +61,7 @@ var learnRefs = map[string]learnRef{
 	"estate":        {"course", "estate-planning-protecting-your-family-and-your-legacy"},
 	"deposit":       {"course", "building-your-first-home-deposit"},
 	"sharesprop":    {"course", "shares-vs-property-which-is-the-better-investment-for-the"},
+	"budgetT":       {"tool", "budget"},
 	"mortgageT":     {"tool", "mortgage"},
 	"compoundT":     {"tool", "compound"},
 	"feesT":         {"tool", "fees"},
@@ -83,7 +84,7 @@ type quizArea struct {
 }
 
 var quizAreas = []quizArea{
-	{"money", "Money and debt", "Saving rates, how card interest compounds, offset accounts and which debt to pay first.", []string{"homeloan", "mistakes", "mortgageT"}},
+	{"money", "Money and debt", "Saving rates, how card interest compounds, offset accounts and which debt to pay first.", []string{"budgetT", "homeloan", "mistakes", "mortgageT"}},
 	{"tax", "Tax", "Marginal tax rates, the capital gains discount and franking credits.", []string{"taxVid", "sharesprop", "ask"}},
 	{"super", "Super", "How contributions are taxed, the caps, when you can get at it, and what fees cost over a working life.", []string{"superC", "extraSuperT", "superCompareT"}},
 	{"invest", "Investing", "Compounding, inflation, diversification, index funds, P/E and why the price you pay matters.", []string{"shares", "compounding", "feesT", "game"}},
@@ -234,8 +235,8 @@ type checkArea struct {
 }
 
 var checkAreas = []checkArea{
-	{"spend", "Spending and saving", "Look at one month of spending in your banking app's categories, then set up an automatic transfer to savings on payday, even a small one.", []string{"mistakes", "stopT"}},
-	{"safety", "Safety net and debt", "Work towards a buffer of three months' essential spending in a separate account, and pay down the highest-rate debt first.", []string{"homeloan", "mortgageT"}},
+	{"spend", "Spending and saving", "Look at one month of spending in your banking app's categories, then set up an automatic transfer to savings on payday, even a small one.", []string{"budgetT", "mistakes", "stopT"}},
+	{"safety", "Safety net and debt", "Work towards a buffer of three months' essential spending in a separate account, and pay down the highest-rate debt first.", []string{"budgetT", "homeloan", "mortgageT"}},
 	{"super", "Super", "Sign in to myGov to see all your super accounts in one place, and find your fund's fees on its latest statement.", []string{"superC", "superCompareT", "extraSuperT"}},
 	{"protect", "Protection", "Find out what insurance your super fund gives you (life, disability, income protection), and when your will was last updated.", []string{"estate"}},
 	{"plan", "Goals and planning", "Write down your three biggest money goals, each with an amount and a date. Put a yearly money check-up in your calendar.", []string{"deposit", "fhssT", "stopT"}},

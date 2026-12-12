@@ -17,13 +17,17 @@ import (
 // starting (native.js), counted by platform.
 func (h *Handler) StatsPlay(w http.ResponseWriter, r *http.Request) {
 	kind := r.FormValue("kind")
-	// Counts with no id: the site tour, and steps through the money quiz and
-	// the Health Check-up (quiz.js, checkup.js).
+	// Counts with no id: the site tour, steps through the money quiz and the
+	// Health Check-up (quiz.js, checkup.js), and the Budget Planner's plan,
+	// downloads and opened files (budget.js), never anything in the budget.
 	if metric, ok := map[string]string{
 		"intro":        stats.IntroPlay,
 		"quiz_start":   stats.QuizStart,
 		"quiz_taster":  stats.QuizTaster,
 		"checkup_done": stats.CheckupDone,
+		"budget_plan":  stats.BudgetPlan,
+		"budget_xlsx":  stats.BudgetXlsx,
+		"budget_open":  stats.BudgetOpen,
 	}[kind]; ok {
 		stats.Add(metric, "")
 		w.WriteHeader(http.StatusNoContent)
