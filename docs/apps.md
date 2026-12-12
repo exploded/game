@@ -6,8 +6,10 @@ This page lists what's left before launch, most of it for Consortium.
 
 ## Consortium
 
-- [ ] D-U-N-S number for Consortium Private Wealth Pty Ltd. Apple and Google
-      both need it for an organisation account.
+- [x] D-U-N-S number for Consortium Private Wealth Pty Ltd: **744492032**
+      (found 29 November 2026). Apple and Google both need it for an
+      organisation account, and the company details on it must match ASIC
+      exactly.
 - [ ] Apple Developer Program, organisation (about A$149 a year).
 - [ ] Google Play Console, organisation (US$25 once). An organisation account
       doesn't need the "12 testers for 14 days" test that new personal
