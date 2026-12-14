@@ -8,7 +8,7 @@
      emails the summary to themselves. It wears the money quiz's look (.mq,
      quiz.css) with its own rules under .rp (risk.css). */}}
 <div class="mq rp" data-risk>
-    <p class="back"><a href="/learn/check">&larr; Check yourself</a></p>
+    {{if .User}}<p class="back"><a href="/learn/check">&larr; Check yourself</a></p>{{end}}
     <div class="mq-view" data-risk-view>
         <section class="card hero">
             <div class="eyebrow">Investment risk profile</div>
