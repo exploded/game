@@ -202,6 +202,7 @@
         view.innerHTML = '<section class="card hero">' + RINGS +
             '<div class="eyebrow">Investment risk profile</div><h1>What kind of investor are you?</h1>' +
             '<p class="muted">' + QS.length + ' everyday questions about your money, your plans and how you feel when markets move. Each one explains why it matters. At the end you\'ll see which of ' + N + ' investment mixes may suit you, and what that mix has done to real dollars in good years and bad.</p>' +
+            '<p><b>Before you start, pick the money you want to think about:</b> savings you\'ve invested or might invest, such as a lump sum or what you\'re putting aside each month. Every question is about that money.</p>' +
             '<div class="facts"><span class="fact">About 5 to 7 minutes</span><span class="fact">No sign-up</span><span class="fact">Your answers stay on this device</span></div>' +
             '<div class="row"><button type="button" class="btn light" data-act="start">Start</button></div></section>' +
             '<section class="card"><h3>What you\'ll find out</h3><ul class="rp-list">' +

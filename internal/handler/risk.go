@@ -47,7 +47,7 @@ import (
 
 // riskVersion goes with an emailed summary. Change it whenever a question, an
 // option or its level changes.
-const riskVersion = "risk-v1"
+const riskVersion = "risk-v2"
 
 // riskProfile is one of Consortium's investment profiles.
 type riskProfile struct {
@@ -139,7 +139,7 @@ type riskQuestion struct {
 
 var riskQuestions = []riskQuestion{
 	{ID: "r01", Area: "time", Kind: "time", Pic: "recovery",
-		Q:       "When do you think you might need to use this money?",
+		Q:       "Think of the money you've invested, or are thinking of investing. When do you think you might need to use it?",
 		Why:     "Generally, the longer you can leave money invested, the more time it has to recover from periods when markets fall. Recovery is never guaranteed.",
 		Explain: "This is about when you'll want to spend the money: a house deposit, a car, or living costs in retirement, for example. If different parts of it are for different things, answer for the part you'll need soonest.",
 		Opts: []riskOpt{
@@ -232,9 +232,9 @@ var riskQuestions = []riskQuestion{
 		},
 		Unsure: 3},
 	{ID: "r09", Area: "means", Kind: "means",
-		Q:       "Not counting your home or your super, about how much of your savings and investments is this money?",
-		Why:     "The bigger the share of your savings this money is, the harder a fall in it would be to absorb.",
-		Explain: "Add up your bank savings, term deposits and any investments outside super, such as shares or managed funds. Then think about how much of that total this money is.",
+		Q:       "Not counting your home or your super, about how much of your savings and investments is the money you're answering these questions about?",
+		Why:     "The bigger the share of your savings the money you're investing is, the harder a fall in it would be to absorb.",
+		Explain: "Add up your bank savings, term deposits and any investments outside super, such as shares or managed funds. Then think about how much of that total is the money you've had in mind for these questions.",
 		Opts: []riskOpt{
 			{Text: "Nearly all of it", V: 3},
 			{Text: "More than half", V: 4},

@@ -36,7 +36,7 @@
       "id": "r01",
       "area": "time",
       "kind": "time",
-      "q": "When do you think you might need to use this money?",
+      "q": "Think of the money you've invested, or are thinking of investing. When do you think you might need to use it?",
       "why": "Generally, the longer you can leave money invested, the more time it has to recover from periods when markets fall. Recovery is never guaranteed.",
       "explain": "This is about when you'll want to spend the money: a house deposit, a car, or living costs in retirement, for example. If different parts of it are for different things, answer for the part you'll need soonest.",
       "pic": "recovery",
@@ -292,9 +292,9 @@
       "id": "r09",
       "area": "means",
       "kind": "means",
-      "q": "Not counting your home or your super, about how much of your savings and investments is this money?",
-      "why": "The bigger the share of your savings this money is, the harder a fall in it would be to absorb.",
-      "explain": "Add up your bank savings, term deposits and any investments outside super, such as shares or managed funds. Then think about how much of that total this money is.",
+      "q": "Not counting your home or your super, about how much of your savings and investments is the money you're answering these questions about?",
+      "why": "The bigger the share of your savings the money you're investing is, the harder a fall in it would be to absorb.",
+      "explain": "Add up your bank savings, term deposits and any investments outside super, such as shares or managed funds. Then think about how much of that total is the money you've had in mind for these questions.",
       "o": [
         {
           "t": "Nearly all of it",
