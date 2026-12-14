@@ -98,11 +98,14 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 	r.Post("/invite/{code}/stop", h.InviteStop)
 
 	// Public pages (with optional auth for / to send a signed-in user to the
-	// dashboard).
+	// dashboard). Nothing here takes a POST, but a member's page still needs
+	// its CSRF token: inside the phone apps, native.js re-sends the push token
+	// (POST /app/device) from whatever page opens.
 	r.Group(func(r chi.Router) {
 		r.Use(func(next http.Handler) http.Handler {
 			return auth.OptionalAuth(h.q, next)
 		})
+		r.Use(auth.CSRFProtect(csrfSecret))
 		r.Get("/", h.Home)
 		r.Get("/privacy", h.PrivacyPage)
 		r.Get("/terms", h.TermsPage)
@@ -128,6 +131,10 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 		// It's in this group for the CSRF token its members' email button
 		// needs.
 		r.Get("/risk-profile", h.RiskProfile)
+		// The Scam Awareness Centre (scam.go): public, like the risk profile.
+		r.Get("/scams", h.ScamHome)
+		r.Get("/scams/check", h.ScamCheck)
+		r.Get("/scams/training", h.ScamTraining)
 	})
 
 	// Authenticated routes.

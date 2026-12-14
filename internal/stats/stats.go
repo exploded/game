@@ -22,25 +22,29 @@ import (
 
 // Metrics counted with Add. The ones Rollup counts are in rollup.go.
 const (
-	ActiveDay      = "active_day"      // players' first signed-in request of the day
-	ActiveMonth    = "active_month"    // and of the month (a month period)
-	VideoPlay      = "video_play"      // a Learn video started; item is the video's id
-	LivePlay       = "live_play"       // a live stream's own player started; item is the stream's id
-	LessonPlay     = "lesson_play"     // a course lesson started; item is the lesson's id
-	IntroPlay      = "intro_play"      // the site tour on the home and sign-in pages
-	CourseView     = "course_view"     // a course's page opened; item is the course's id
-	CalculatorView = "calculator_view" // a calculator opened; item is its slug
-	AppOpen        = "app_open"        // a phone app started; item is "ios" or "android"
-	QuizStart      = "quiz_start"      // the money quiz started (/quiz)
-	QuizTaster     = "quiz_taster"     // a visitor answered the quiz's free questions
-	QuizFinish     = "quiz_finish"     // the money quiz finished and its answers stored
-	CheckupDone    = "checkup_done"    // the Health Check-up finished
-	BudgetPlan     = "budget_plan"     // a Budget Planner payday plan reached, with pay and a bill
-	BudgetXlsx     = "budget_xlsx"     // a budget downloaded as an Excel file
-	BudgetOpen     = "budget_open"     // a saved budget file opened in the planner
-	RiskStart      = "risk_start"      // the Investment Risk Profile started (/risk-profile)
-	RiskFinish     = "risk_finish"     // and reached its results
-	RiskEmail      = "risk_email"      // a member emailed themselves the result
+	ActiveDay       = "active_day"        // players' first signed-in request of the day
+	ActiveMonth     = "active_month"      // and of the month (a month period)
+	VideoPlay       = "video_play"        // a Learn video started; item is the video's id
+	LivePlay        = "live_play"         // a live stream's own player started; item is the stream's id
+	LessonPlay      = "lesson_play"       // a course lesson started; item is the lesson's id
+	IntroPlay       = "intro_play"        // the site tour on the home and sign-in pages
+	CourseView      = "course_view"       // a course's page opened; item is the course's id
+	CalculatorView  = "calculator_view"   // a calculator opened; item is its slug
+	AppOpen         = "app_open"          // a phone app started; item is "ios" or "android"
+	QuizStart       = "quiz_start"        // the money quiz started (/quiz)
+	QuizTaster      = "quiz_taster"       // a visitor answered the quiz's free questions
+	QuizFinish      = "quiz_finish"       // the money quiz finished and its answers stored
+	CheckupDone     = "checkup_done"      // the Health Check-up finished
+	BudgetPlan      = "budget_plan"       // a Budget Planner payday plan reached, with pay and a bill
+	BudgetXlsx      = "budget_xlsx"       // a budget downloaded as an Excel file
+	BudgetOpen      = "budget_open"       // a saved budget file opened in the planner
+	RiskStart       = "risk_start"        // the Investment Risk Profile started (/risk-profile)
+	RiskFinish      = "risk_finish"       // and reached its results
+	RiskEmail       = "risk_email"        // a member emailed themselves the result
+	ScamCheckStart  = "scam_check_start"  // the scam check started (/scams/check)
+	ScamCheckFinish = "scam_check_finish" // and reached its result
+	ScamTrainStart  = "scam_train_start"  // the Scam Smart training started (/scams/training)
+	ScamTrainFinish = "scam_train_finish" // and its final quiz was finished
 )
 
 type key struct{ period, metric, item string }

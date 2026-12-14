@@ -31,6 +31,12 @@ func (h *Handler) StatsPlay(w http.ResponseWriter, r *http.Request) {
 		"budget_open":  stats.BudgetOpen,
 		"risk_start":   stats.RiskStart,
 		"risk_finish":  stats.RiskFinish,
+		// The Scam Awareness Centre (scamcheck.js, scamtrain.js): starts and
+		// finishes only, never a result or an answer.
+		"scam_check_start":  stats.ScamCheckStart,
+		"scam_check_finish": stats.ScamCheckFinish,
+		"scam_train_start":  stats.ScamTrainStart,
+		"scam_train_finish": stats.ScamTrainFinish,
 	}[kind]; ok {
 		stats.Add(metric, "")
 		w.WriteHeader(http.StatusNoContent)

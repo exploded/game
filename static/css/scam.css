@@ -1,0 +1,73 @@
+/* The Scam Awareness Centre (/scams, /scams/check, /scams/training). It wears
+   the money quiz's look (quiz.css, .mq); these are its own pieces, every rule
+   scoped under .sc. Text and buttons are larger than the quiz's, for older
+   readers (Rob's brief), and each result says its level in words as well as
+   colour. */
+.mq.sc { --sc-red: #FF8A7A; --sc-red-bg: #3A1716; font-size: 18px; line-height: 1.55; }
+.sc .opt { font-size: 1.05rem; padding: 15px 16px; min-height: 56px; align-items: center; }
+.sc .opt .k { width: 28px; height: 28px; font-size: .8rem; }
+.sc .btn { font-size: 1.05rem; padding: 15px 22px; min-height: 52px; }
+.sc h1.qtext, .sc h2.qtext { font-size: 1.3rem; font-weight: 700; color: var(--mq-fg); }
+.sc [data-focus]:focus, .sc [data-feedback]:focus { outline: none; }
+.sc .small { font-size: .9rem; }
+.sc .disclaimer { font-size: .85rem; }
+.sc .sc-list { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; }
+.sc .sc-link { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--mq-blue); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.sc .sc-link:focus-visible { outline: 3px solid var(--mq-blue); outline-offset: 2px; }
+
+/* Where to get help. */
+.sc .sc-services { display: flex; flex-direction: column; gap: 14px; }
+.sc .sc-service { border-left: 3px solid var(--mq-line); padding-left: 14px; display: flex; flex-direction: column; gap: 4px; }
+.sc .sc-contact { font-weight: 600; overflow-wrap: anywhere; }
+.sc .sc-contact a { display: inline-block; padding: 4px 0; margin-right: 10px; }
+
+/* The result. Green is a plain outline, never a tick: it doesn't mean safe. */
+.sc .sc-result { border-width: 2px; border-left-width: 8px; }
+.sc .sc-level { align-self: flex-start; font-size: .85rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; }
+.sc .sc-red { border-color: var(--sc-red); background: var(--sc-red-bg); }
+.sc .sc-red .sc-level { background: var(--sc-red); color: #2A0B0A; }
+.sc .sc-amber { border-color: var(--mq-miss); background: var(--mq-miss-bg); }
+.sc .sc-amber .sc-level { background: var(--mq-miss); color: #2E2113; }
+.sc .sc-green { border-color: var(--mq-good); }
+.sc .sc-green .sc-level { background: var(--mq-good-bg); color: var(--mq-good); border: 1px solid var(--mq-good); }
+.sc .sc-urgent { border: 2px solid var(--sc-red); }
+.sc .sc-signs li.strong { font-weight: 600; }
+.sc .sc-tick .k { border-radius: 6px; }
+.sc .sc-tick.picked .k { background: var(--mq-blue); border-color: var(--mq-blue); color: #04121F; }
+
+/* The training. */
+.sc .progress .lbl { align-items: center; font-size: .9rem; }
+.sc .sc-example { background: var(--mq-surface2); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.sc .sc-story { background: var(--mq-surface2); border-radius: 12px; padding: 14px 16px; }
+.sc .sc-type { border: 1px solid var(--mq-line); border-radius: 12px; padding: 4px 16px; }
+.sc .sc-type summary { padding: 12px 0; min-height: 48px; }
+.sc .sc-type > *:not(summary) { margin-bottom: 12px; }
+.sc .sc-habits { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 12px; }
+.sc .opt.right, .sc .opt.wrong { opacity: 1; }
+.sc .why { font-size: 1rem; gap: 8px; }
+
+/* On the check, print gives the checklist instead of the page (fillPrint in
+   scamcheck.js). Only the check has one: the front page and the training
+   print as they are, so every rule that hides the page is limited to a page
+   with .sc-print. Print does nothing in the phone apps' WebView, so the
+   button is hidden there. */
+.sc-print { display: none; }
+.in-app .sc .sc-no-app { display: none; }
+@media print {
+    @page { size: A4; margin: 14mm; }
+    html:has(.sc-print), body:has(.sc-print) { background: #fff !important; color: #000 !important; }
+    body:has(.sc-print) > *:not(main) { display: none !important; }
+    main.container:has(.sc-print) > *:not(.sc) { display: none !important; }
+    .sc:has(.sc-print) > *:not(.sc-print) { display: none !important; }
+    .mq.sc:has(.sc-print) { max-width: none; color: #000; }
+    .sc-print { display: block; color: #000; background: #fff; font-size: 11.5pt; line-height: 1.4; }
+    .sc-print h1 { font-size: 17pt; margin: 0 0 4pt; color: #002664; }
+    .sc-print h2 { font-size: 13pt; margin: 11pt 0 4pt; color: #002664; break-after: avoid; }
+    .sc-print p { margin: 0 0 5pt; }
+    .sc-print ul { margin: 0 0 6pt; padding-left: 16pt; }
+    .sc-print li { margin: 0 0 3pt; break-inside: avoid; overflow-wrap: anywhere; }
+    .sc-print ul.sc-boxes { list-style: none; padding-left: 0; }
+    .sc-print ul.sc-boxes li { padding-left: 18pt; position: relative; }
+    .sc-print ul.sc-boxes li::before { content: ""; position: absolute; left: 0; top: 2pt; width: 9pt; height: 9pt; border: 1pt solid #000; }
+    .sc-print .sc-print-small { font-size: 8.5pt; color: #333; margin-top: 8pt; }
+}

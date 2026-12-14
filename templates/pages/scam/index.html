@@ -1,0 +1,54 @@
+{{template "base" .}}
+
+{{define "head"}}<link rel="stylesheet" href="{{asset "css/quiz.css"}}"><link rel="stylesheet" href="{{asset "css/scam.css"}}">{{end}}
+
+{{define "content"}}
+{{/* The front of the Scam Awareness Centre (ScamHome in scam.go): the check,
+     the training and where to get help. Public, and plain HTML: no script. It
+     wears the money quiz's look (.mq, quiz.css) with its own rules under .sc
+     (scam.css). */}}
+<div class="mq sc">
+    {{if .User}}<p class="back"><a href="/learn/check">&larr; Check yourself</a></p>{{end}}
+    <section class="card hero">
+        <div class="eyebrow">Scam Awareness Centre</div>
+        <h1>Something doesn&rsquo;t feel right?</h1>
+        <p class="muted">Scams are run by professionals, and they catch careful, sensible people every day. If a call, a message or an offer is worrying you, start here. It&rsquo;s free, and you don&rsquo;t need an account.</p>
+    </section>
+
+    <section class="card sc-choice">
+        <h2>I&rsquo;m worried I might be getting scammed</h2>
+        <p>Answer {{index .Extra "Questions"}} short questions about what&rsquo;s happening. You&rsquo;ll see the warning signs in your answers and what to do next. It takes 2 to 3 minutes.</p>
+        <div class="row"><a class="btn" href="/scams/check">Start the check</a></div>
+        <p class="small muted">Your answers stay on your device. They aren&rsquo;t sent to us or saved.</p>
+    </section>
+
+    <section class="card sc-choice">
+        <h2>Scam Smart training</h2>
+        <p>Learn how scams work by deciding what you&rsquo;d do in {{index .Extra "Scenarios"}} everyday situations, then test yourself. It takes 10 to 15 minutes, and you can open any part on its own.</p>
+        <div class="row"><a class="btn ghost" href="/scams/training">Start the training</a></div>
+    </section>
+
+    <section class="card">
+        <h2>Where to get help</h2>
+        <div class="sc-services">
+            {{range index .Extra "Services"}}
+            <div class="sc-service">
+                <h3>{{.Name}}</h3>
+                <p>{{.What}}</p>
+                {{if or .URL .Phone}}<p class="sc-contact">
+                    {{if .Phone}}<a href="tel:{{.Tel}}">{{.Phone}}</a>{{end}}{{with .Hours}} <span class="muted">({{.}})</span>{{end}}
+                    {{with .URL}}<a href="{{.}}" target="_blank" rel="noopener">{{.}}</a>{{end}}
+                </p>{{end}}
+            </div>
+            {{end}}
+        </div>
+    </section>
+
+    <section class="card">
+        <h3>What this can and can&rsquo;t do</h3>
+        <ul class="sc-list">{{range index .Extra "Limits"}}<li>{{.}}</li>{{end}}</ul>
+    </section>
+
+    <p class="disclaimer">{{index .Extra "Disclaimer"}}</p>
+</div>
+{{end}}

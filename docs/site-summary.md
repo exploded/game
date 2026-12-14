@@ -358,6 +358,22 @@ status and one practical step. Its answers stay on the device. With a quiz
 score too, it shows where the player sits on a knowledge and habits chart.
 Both are on the front of Learn under "Check yourself".
 
+### The Scam Awareness Centre
+
+Since 15 December 2026, at `/scams`, free and open to anyone without an
+account. **Am I being scammed?** (`/scams/check`) asks eight short questions
+about a call, message or offer that's worrying someone, then shows a red,
+amber or green result: the warning signs in their answers, what to do, how to
+check independently, and where to get help (their bank, Scamwatch,
+ReportCyber, IDCARE and Moneysmart). Anyone who has already sent money or
+shared details gets the urgent steps first. Green never means safe, and the
+result can be printed as a checklist. **Scam Smart training**
+(`/scams/training`) takes 10 to 15 minutes: how scammers win trust, eight
+common scams, seven situations to decide on with feedback after each, five
+protective habits, and a ten-question quiz. Nothing anyone answers is sent or
+saved; only how many checks and trainings are started and finished is
+counted. It's linked from "Check yourself" and from the foot of every page.
+
 ## Emails
 
 The site sends these emails:

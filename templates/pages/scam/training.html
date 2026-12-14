@@ -1,0 +1,20 @@
+{{template "base" .}}
+
+{{define "head"}}<link rel="stylesheet" href="{{asset "css/quiz.css"}}"><link rel="stylesheet" href="{{asset "css/scam.css"}}">{{end}}
+
+{{define "content"}}
+{{/* The Scam Smart training (ScamTraining in scam.go). scamtrain.js draws the
+     five modules from #scam-data; nothing anyone answers leaves the browser. */}}
+<div class="mq sc" data-scam-train>
+    <p class="back"><a href="/scams">&larr; Scam Awareness Centre</a></p>
+    <div class="mq-view" data-scam-view>
+        <section class="card hero">
+            <div class="eyebrow">Scam Smart training</div>
+            <h1>Learn to spot a scam</h1>
+            <noscript><p>The training needs JavaScript turned on.</p></noscript>
+        </section>
+    </div>
+</div>
+<script type="application/json" id="scam-data" nonce="{{.Nonce}}">{{index .Extra "Data"}}</script>
+<script src="{{asset "js/scamtrain.js"}}"></script>
+{{end}}

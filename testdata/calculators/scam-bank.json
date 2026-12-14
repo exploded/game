@@ -1,0 +1,854 @@
+{
+  "check": {
+    "actions": [
+      {
+        "key": "stop",
+        "text": "Stop communicating with the suspected scammer."
+      },
+      {
+        "key": "nomoney",
+        "text": "Do not transfer additional money."
+      },
+      {
+        "key": "bank",
+        "text": "Contact your bank immediately if money or banking information is involved.",
+        "service": "bank"
+      },
+      {
+        "key": "passwords",
+        "text": "Change compromised passwords using a trusted device."
+      },
+      {
+        "key": "idcare",
+        "text": "Seek assistance from IDCARE if identity information has been compromised.",
+        "service": "idcare"
+      },
+      {
+        "key": "scamwatch",
+        "text": "Report suspicious activity to Scamwatch.",
+        "service": "scamwatch"
+      },
+      {
+        "key": "reportcyber",
+        "text": "Report cybercrime through ReportCyber.",
+        "service": "reportcyber"
+      },
+      {
+        "key": "talk",
+        "text": "Speak with someone you trust before taking further action."
+      },
+      {
+        "key": "device",
+        "text": "Disconnect that device from the internet and don't use it for banking until someone you trust has removed the software and checked it."
+      }
+    ],
+    "levels": [
+      {
+        "key": "red",
+        "label": "Red",
+        "title": "Serious warning signs identified",
+        "text": "Your answers have identified serious warning signs. We strongly recommend that you stop communicating with the person and do not transfer any further money until you have independently verified the situation.",
+        "actions": [
+          "stop",
+          "nomoney",
+          "bank",
+          "passwords",
+          "idcare",
+          "scamwatch",
+          "reportcyber",
+          "talk"
+        ]
+      },
+      {
+        "key": "amber",
+        "label": "Amber",
+        "title": "Further checking recommended",
+        "text": "Some aspects of this situation deserve further investigation. Before proceeding, take time to independently verify who you are dealing with.",
+        "actions": [
+          "nomoney",
+          "talk",
+          "scamwatch"
+        ]
+      },
+      {
+        "key": "green",
+        "label": "Green",
+        "title": "No major warning signs identified",
+        "text": "Your answers have not identified major warning signs, but this does not guarantee the situation is legitimate. Continue to be cautious and independently verify any request involving money or personal information.",
+        "actions": [
+          "talk"
+        ]
+      }
+    ],
+    "limits": [
+      "This check can't tell you whether something is a scam. It points out warning signs and suggests what to do next.",
+      "The Investor Project can't investigate a scam or recover lost money. The services listed here can help with that.",
+      "We will never ask you for a password, a security code, an account number or an identity document."
+    ],
+    "questions": [
+      {
+        "id": "s1",
+        "q": "How did the person or organisation contact you?",
+        "o": [
+          {
+            "t": "Telephone call",
+            "tag": "cold"
+          },
+          {
+            "t": "Text message",
+            "tag": "cold"
+          },
+          {
+            "t": "Email",
+            "tag": "cold"
+          },
+          {
+            "t": "Social media",
+            "tag": "cold"
+          },
+          {
+            "t": "Dating website or app",
+            "tag": "cold"
+          },
+          {
+            "t": "Investment advertisement",
+            "tag": "cold"
+          },
+          {
+            "t": "Someone I already know"
+          },
+          {
+            "t": "Other"
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "q": "What are they asking you to do?",
+        "help": "If they've asked for more than one thing, choose the one that worries you most.",
+        "o": [
+          {
+            "t": "Transfer or invest money",
+            "tag": "money"
+          },
+          {
+            "t": "Provide personal information"
+          },
+          {
+            "t": "Share passwords or security codes",
+            "sign": "codes"
+          },
+          {
+            "t": "Download software or provide access to my device",
+            "sign": "access"
+          },
+          {
+            "t": "Pay an unexpected invoice",
+            "sign": "invoice",
+            "tag": "money"
+          },
+          {
+            "t": "Help someone financially",
+            "tag": "money"
+          },
+          {
+            "t": "Something else"
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "q": "Are they pressuring you to act quickly?",
+        "o": [
+          {
+            "t": "Yes",
+            "sign": "pressure"
+          },
+          {
+            "t": "No"
+          },
+          {
+            "t": "Unsure",
+            "sign": "unsure"
+          }
+        ]
+      },
+      {
+        "id": "s4",
+        "q": "Are they promising unusually high investment returns or an opportunity that seems too good to be true?",
+        "o": [
+          {
+            "t": "Yes",
+            "sign": "returns"
+          },
+          {
+            "t": "No"
+          },
+          {
+            "t": "Unsure",
+            "sign": "unsure"
+          },
+          {
+            "t": "Not applicable"
+          }
+        ]
+      },
+      {
+        "id": "s5",
+        "q": "Have they asked you to keep the arrangement secret or discouraged you from discussing it with family or friends?",
+        "o": [
+          {
+            "t": "Yes",
+            "sign": "secret"
+          },
+          {
+            "t": "No"
+          },
+          {
+            "t": "Unsure",
+            "sign": "unsure"
+          }
+        ]
+      },
+      {
+        "id": "s6",
+        "q": "Have you independently verified who you are dealing with?",
+        "help": "Independently means you found their phone number or website yourself and contacted them that way, not through a number or link they gave you.",
+        "o": [
+          {
+            "t": "Yes"
+          },
+          {
+            "t": "No",
+            "sign": "unverified"
+          },
+          {
+            "t": "Unsure",
+            "sign": "unverified"
+          }
+        ]
+      },
+      {
+        "id": "s7",
+        "q": "Have they asked you to transfer money to an unfamiliar account, cryptocurrency wallet or payment service?",
+        "o": [
+          {
+            "t": "Yes",
+            "sign": "payto"
+          },
+          {
+            "t": "No"
+          },
+          {
+            "t": "Unsure",
+            "sign": "unsure"
+          }
+        ]
+      },
+      {
+        "id": "s8",
+        "q": "Have you already transferred money, provided personal information or allowed access to your device?",
+        "o": [
+          {
+            "t": "Yes",
+            "tag": "affected"
+          },
+          {
+            "t": "No"
+          }
+        ]
+      }
+    ],
+    "services": [
+      {
+        "key": "bank",
+        "name": "Your bank",
+        "what": "If money, card details or banking details are involved, call your bank straight away and ask for its fraud team. Use the number on the back of your card or in your banking app, never a number someone gave you."
+      },
+      {
+        "key": "scamwatch",
+        "name": "Scamwatch",
+        "what": "Report a scam to the National Anti-Scam Centre. Reports help warn other people.",
+        "url": "https://www.scamwatch.gov.au/report-a-scam"
+      },
+      {
+        "key": "reportcyber",
+        "name": "ReportCyber",
+        "what": "Report a cybercrime to the police online, for example if you've lost money or someone has got into your accounts or devices.",
+        "url": "https://www.cyber.gov.au/submit-a-report"
+      },
+      {
+        "key": "idcare",
+        "name": "IDCARE",
+        "what": "A free national service that helps people whose personal or identity information has been stolen or misused.",
+        "url": "https://www.idcare.org/",
+        "phone": "1800 595 160",
+        "hours": "Monday to Friday, 7am to 7pm AEST"
+      },
+      {
+        "key": "scammed",
+        "name": "Moneysmart: what to do if you've been scammed",
+        "what": "The Australian Government's step-by-step guide.",
+        "url": "https://moneysmart.gov.au/check-and-report-scams/what-to-do-if-youve-been-scammed"
+      },
+      {
+        "key": "alert",
+        "name": "Moneysmart: investor alert list",
+        "what": "Names ASIC has found offering investments without a licence or pretending to be someone else. A name that isn't on the list isn't proof it's genuine.",
+        "url": "https://moneysmart.gov.au/check-and-report-scams/investor-alert-list"
+      },
+      {
+        "key": "advisers",
+        "name": "Moneysmart: financial advisers register",
+        "what": "Check that a person offering financial advice is registered, then contact them through the details on the register.",
+        "url": "https://moneysmart.gov.au/financial-advice/financial-advisers-register"
+      }
+    ],
+    "shared": [
+      {
+        "key": "money",
+        "t": "I sent money",
+        "actions": [
+          "bank",
+          "nomoney",
+          "reportcyber"
+        ]
+      },
+      {
+        "key": "card",
+        "t": "I gave bank or card details",
+        "actions": [
+          "bank"
+        ]
+      },
+      {
+        "key": "codes",
+        "t": "I shared a password or security code",
+        "actions": [
+          "bank",
+          "passwords"
+        ]
+      },
+      {
+        "key": "access",
+        "t": "I let them into my phone or computer, or installed something",
+        "actions": [
+          "device",
+          "bank",
+          "passwords"
+        ]
+      },
+      {
+        "key": "id",
+        "t": "I sent identity documents, such as a licence or passport",
+        "actions": [
+          "idcare"
+        ]
+      },
+      {
+        "key": "personal",
+        "t": "I gave other personal details, such as my address or date of birth",
+        "actions": [
+          "idcare"
+        ]
+      }
+    ],
+    "sharedDefault": [
+      "bank",
+      "talk"
+    ],
+    "signs": [
+      {
+        "key": "codes",
+        "text": "They asked for a password or security code. A genuine bank, government agency or business never asks you to share these.",
+        "strong": true
+      },
+      {
+        "key": "access",
+        "text": "They asked you to install software or let them into your device. That can give a stranger control of your banking.",
+        "strong": true
+      },
+      {
+        "key": "secret",
+        "text": "They asked you to keep it secret, or discouraged you from talking to family or friends.",
+        "strong": true
+      },
+      {
+        "key": "payto",
+        "text": "They asked you to send money to an unfamiliar account, a cryptocurrency wallet or a payment service.",
+        "strong": true
+      },
+      {
+        "key": "returns",
+        "text": "They promised unusually high returns, or an opportunity that seems too good to be true.",
+        "strong": true
+      },
+      {
+        "key": "pressure",
+        "text": "They are pressuring you to act quickly."
+      },
+      {
+        "key": "unverified",
+        "text": "You haven't yet checked for yourself who you are dealing with."
+      },
+      {
+        "key": "invoice",
+        "text": "You were asked to pay an invoice you weren't expecting."
+      },
+      {
+        "key": "coldmoney",
+        "text": "A request for money came from someone who contacted you out of the blue."
+      },
+      {
+        "key": "unsure",
+        "text": "You weren't sure about at least one of the questions. It's worth finding out before you go any further."
+      }
+    ],
+    "verify": [
+      "Find the organisation's phone number or website yourself, from a statement, the back of your card or its official app, and contact it that way. Don't use a number or link you were given.",
+      "If a person you know is asking by message, call them on the number you already have for them.",
+      "If it's an invoice or a change of bank details, phone the business on a number you've used before and confirm it before you pay.",
+      "If it's an investment, look for the name on Moneysmart's investor alert list and check the adviser on the financial advisers register. Not being on the alert list isn't proof it's genuine.",
+      "Take your time. A genuine request will still be there tomorrow.",
+      "Talk it over with someone you trust who isn't involved."
+    ]
+  },
+  "training": {
+    "habits": [
+      {
+        "title": "Slow down",
+        "text": "Never allow someone to pressure you into making an immediate financial decision."
+      },
+      {
+        "title": "Independently verify",
+        "text": "Contact organisations using independently obtained contact details."
+      },
+      {
+        "title": "Protect your information",
+        "text": "Never share passwords, security codes or sensitive information with unexpected contacts."
+      },
+      {
+        "title": "Get a second opinion",
+        "text": "Speak with a trusted person before making an unusual financial decision."
+      },
+      {
+        "title": "Act quickly if something goes wrong",
+        "text": "Contact your bank and relevant authorities as soon as possible."
+      }
+    ],
+    "quiz": [
+      {
+        "id": "z01",
+        "q": "Someone contacts you and says you must act within the hour. What does the time pressure most likely tell you?",
+        "o": [
+          "It must be important",
+          "It's a warning sign: slow down",
+          "It's how banks normally work"
+        ],
+        "answer": 1,
+        "why": "Pressure to act fast is one of the most common signs of a scam. Genuine organisations give you time."
+      },
+      {
+        "id": "z02",
+        "q": "Your bank's name appears as the sender of a text with a link to \"verify your account\". What's the safest thing to do?",
+        "o": [
+          "Tap the link, since it shows the bank's name",
+          "Reply and ask whether it's real",
+          "Ignore the link and open your banking app yourself"
+        ],
+        "answer": 2,
+        "why": "Sender names can be faked. Go to your bank through its app or the number on your card."
+      },
+      {
+        "id": "z03",
+        "q": "Which of these would a genuine bank ask you to do?",
+        "o": [
+          "Read out the security code it just sent you",
+          "Move your savings to a \"safe account\"",
+          "Neither of these"
+        ],
+        "answer": 2,
+        "why": "A bank will never ask for your codes or ask you to move money to keep it safe."
+      },
+      {
+        "id": "z04",
+        "q": "An investment promises a guaranteed return well above what banks pay. What does that suggest?",
+        "o": [
+          "It's a warning sign",
+          "It's a good opportunity if you get in early",
+          "It's fine if the website looks professional"
+        ],
+        "answer": 0,
+        "why": "High and guaranteed don't go together. A professional website is easy to make."
+      },
+      {
+        "id": "z05",
+        "q": "A well-known Australian appears in an online video recommending an investment. What should you assume?",
+        "o": [
+          "They've checked it out, so it's safe",
+          "The video may be faked or used without their knowledge",
+          "It's fine if the video has many likes"
+        ],
+        "answer": 1,
+        "why": "Well-known faces and voices are often copied in scam advertisements."
+      },
+      {
+        "id": "z06",
+        "q": "A supplier emails to say its bank details have changed. What should you do before paying?",
+        "o": [
+          "Pay to the new details",
+          "Reply to the email to confirm",
+          "Phone the supplier on a number you already have"
+        ],
+        "answer": 2,
+        "why": "A reply to a scammer's email goes to the scammer. Confirm on a number you already trust."
+      },
+      {
+        "id": "z07",
+        "q": "Someone you met online, and have never met in person, asks for money. What is the safest response?",
+        "o": [
+          "Help if they've been kind to you",
+          "Don't send money, and talk to someone you trust",
+          "Send a small amount only"
+        ],
+        "answer": 1,
+        "why": "A request for money from someone you've only met online is a strong warning sign, however long you've been talking."
+      },
+      {
+        "id": "z08",
+        "q": "A caller asks you to install a program so they can fix a problem with your computer. What should you do?",
+        "o": [
+          "Install it if they sound professional",
+          "Hang up",
+          "Install it but stay on the line"
+        ],
+        "answer": 1,
+        "why": "Remote-access programs can give a stranger control of your device and your banking."
+      },
+      {
+        "id": "z09",
+        "q": "You realise you've sent money to a scammer. What should you do first?",
+        "o": [
+          "Contact your bank immediately",
+          "Wait to see whether the money comes back",
+          "Keep it to yourself"
+        ],
+        "answer": 0,
+        "why": "Acting fast gives your bank the best chance of stopping or tracing a payment. Then report it, and tell someone you trust."
+      },
+      {
+        "id": "z10",
+        "q": "Someone asks you to keep a financial arrangement secret from your family. What does that suggest?",
+        "o": [
+          "It's a normal part of private investing",
+          "It's a warning sign",
+          "They're protecting your privacy"
+        ],
+        "answer": 1,
+        "why": "Scammers ask for secrecy because the people close to you might spot what's happening."
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "c1",
+        "title": "A text from your bank",
+        "story": "You receive a text message claiming to be from your bank. It says suspicious activity has been detected and asks you to click a link immediately.",
+        "ask": "What would you do?",
+        "o": [
+          {
+            "t": "Click the link to investigate.",
+            "why": "The link may lead to a copy of your bank's website that collects your login details. Banks don't ask you to sign in through a link in a text."
+          },
+          {
+            "t": "Reply to the message.",
+            "why": "Replying tells the sender your number is in use, and the reply goes to them, not your bank."
+          },
+          {
+            "t": "Open your banking app independently or call the bank using its official number.",
+            "right": true,
+            "why": "Going to the bank yourself, through its app or the number on your card, means you know who you're talking to. If there's a real problem, the bank will tell you there."
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "title": "A guaranteed 15% a year",
+        "story": "You see an online advertisement featuring a well-known Australian promoting an investment offering guaranteed returns of 15% annually. The website looks professional and includes positive testimonials.",
+        "ask": "What would you do?",
+        "o": [
+          {
+            "t": "Invest a small amount first to see whether it's real.",
+            "why": "A small first deposit is often paid back with a \"profit\" to win your trust, so that you send much more. It also hands over your personal details."
+          },
+          {
+            "t": "Ask the website's support chat for proof that it's genuine.",
+            "why": "The people who built the site also run its chat. They'll tell you whatever keeps you interested."
+          },
+          {
+            "t": "Not invest: a guaranteed high return and a celebrity in an ad are both warning signs.",
+            "right": true,
+            "why": "No one can guarantee a high return, and well-known people's faces are often used in ads without their knowledge, including in faked videos. A professional website and testimonials are easy to make."
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "title": "Move your savings to a safe account",
+        "story": "Someone claiming to be from your bank calls and says your money is at risk. They instruct you to transfer your savings to a new account for safekeeping.",
+        "ask": "What should you do?",
+        "o": [
+          {
+            "t": "Transfer the money straight away, since it's at risk.",
+            "why": "A bank will never ask you to move money to another account to keep it safe. The \"safe account\" belongs to the scammer."
+          },
+          {
+            "t": "Hang up, then call your bank on the number on your card.",
+            "right": true,
+            "why": "Hanging up costs you nothing. If the call was genuine, the bank will confirm it when you ring back on a number you found yourself."
+          },
+          {
+            "t": "Ask the caller for their name and staff number to check they're real.",
+            "why": "A scammer will happily give a name and a staff number. Caller ID can be faked too, so nothing the caller says can prove who they are."
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "title": "The builder's new bank details",
+        "story": "You're about to pay a large invoice to your builder. An email arrives, looking just like their earlier ones, saying they've changed banks and giving new account details.",
+        "ask": "What would you do?",
+        "o": [
+          {
+            "t": "Pay to the new details. The email looks the same as the others.",
+            "why": "Scammers break into email accounts or copy them closely, then send new bank details just before a payment is due."
+          },
+          {
+            "t": "Reply to the email to ask whether the change is genuine.",
+            "why": "If a scammer controls or is copying that email account, your reply goes to them, and they'll say yes."
+          },
+          {
+            "t": "Phone the builder on the number you've always used and confirm the details before paying.",
+            "right": true,
+            "why": "A quick call on a number you already trust is the surest way to confirm a change of bank details."
+          }
+        ]
+      },
+      {
+        "id": "c5",
+        "title": "A friend you've never met",
+        "story": "For three months you've been messaging someone you met online. They're warm and attentive, but a video call has never worked out. Now they say they're stuck overseas and need $3,000 for medical bills, and ask you to keep it between the two of you.",
+        "ask": "What would you do?",
+        "o": [
+          {
+            "t": "Send the money. You've known them for months.",
+            "why": "Building trust over months is how this kind of scam works. Requests usually grow after the first payment."
+          },
+          {
+            "t": "Send a smaller amount to help a little.",
+            "why": "Any payment shows that asking works, and more requests tend to follow."
+          },
+          {
+            "t": "Not send money, and talk it over with someone you trust.",
+            "right": true,
+            "why": "Someone you've never met in person asking for money, and asking you to keep it secret, are two strong warning signs. Feeling close to them doesn't make this your fault: these scams are designed by people who do it for a living."
+          }
+        ]
+      },
+      {
+        "id": "c6",
+        "title": "A call about your computer",
+        "story": "A caller says they're from your internet provider and that your computer has been infected. They ask you to install a program so they can fix it.",
+        "ask": "What would you do?",
+        "o": [
+          {
+            "t": "Install it. They knew which provider you're with.",
+            "why": "Guessing a large provider is easy. The program would let them see your screen and control your computer, including your banking."
+          },
+          {
+            "t": "Hang up. If you're worried, call your provider on the number on your bill.",
+            "right": true,
+            "why": "Genuine companies don't call out of the blue to ask for access to your device."
+          },
+          {
+            "t": "Let them connect, but watch carefully what they do.",
+            "why": "Once they're connected they can blank your screen or move faster than you can follow."
+          }
+        ]
+      },
+      {
+        "id": "c7",
+        "title": "A voice you know",
+        "story": "You get a phone call. It sounds just like your grandson. He says he's been in an accident, needs money sent right now, and asks you not to tell his parents.",
+        "ask": "What would you do?",
+        "o": [
+          {
+            "t": "Send the money. It's his voice.",
+            "why": "Software can copy a voice from a short recording, such as a video posted online. Sounding right is no longer proof."
+          },
+          {
+            "t": "Hang up and call him, or his parents, on the number you already have.",
+            "right": true,
+            "why": "Calling back on a number you already have is the quickest way to know. Some families agree on a question or word that only they would know."
+          },
+          {
+            "t": "Keep him on the line and ask for the account details.",
+            "why": "Staying on the call keeps the pressure on you. Urgency and secrecy are the warning signs here, whoever it sounds like."
+          }
+        ]
+      }
+    ],
+    "services": [
+      {
+        "key": "bank",
+        "name": "Your bank",
+        "what": "If money, card details or banking details are involved, call your bank straight away and ask for its fraud team. Use the number on the back of your card or in your banking app, never a number someone gave you."
+      },
+      {
+        "key": "scamwatch",
+        "name": "Scamwatch",
+        "what": "Report a scam to the National Anti-Scam Centre. Reports help warn other people.",
+        "url": "https://www.scamwatch.gov.au/report-a-scam"
+      },
+      {
+        "key": "reportcyber",
+        "name": "ReportCyber",
+        "what": "Report a cybercrime to the police online, for example if you've lost money or someone has got into your accounts or devices.",
+        "url": "https://www.cyber.gov.au/submit-a-report"
+      },
+      {
+        "key": "idcare",
+        "name": "IDCARE",
+        "what": "A free national service that helps people whose personal or identity information has been stolen or misused.",
+        "url": "https://www.idcare.org/",
+        "phone": "1800 595 160",
+        "hours": "Monday to Friday, 7am to 7pm AEST"
+      },
+      {
+        "key": "scammed",
+        "name": "Moneysmart: what to do if you've been scammed",
+        "what": "The Australian Government's step-by-step guide.",
+        "url": "https://moneysmart.gov.au/check-and-report-scams/what-to-do-if-youve-been-scammed"
+      },
+      {
+        "key": "alert",
+        "name": "Moneysmart: investor alert list",
+        "what": "Names ASIC has found offering investments without a licence or pretending to be someone else. A name that isn't on the list isn't proof it's genuine.",
+        "url": "https://moneysmart.gov.au/check-and-report-scams/investor-alert-list"
+      },
+      {
+        "key": "advisers",
+        "name": "Moneysmart: financial advisers register",
+        "what": "Check that a person offering financial advice is registered, then contact them through the details on the register.",
+        "url": "https://moneysmart.gov.au/financial-advice/financial-advisers-register"
+      }
+    ],
+    "tactics": [
+      {
+        "title": "Urgency and pressure",
+        "text": "They say you must act today, or within the hour. Rushing leaves you no time to think it through or ask anyone.",
+        "example": "A text says your account will be locked in 30 minutes unless you tap a link."
+      },
+      {
+        "title": "Fear of losing money",
+        "text": "They tell you your money is in danger and that only they can protect it.",
+        "example": "A caller says someone is taking money from your account right now, and you must move your savings to keep them safe."
+      },
+      {
+        "title": "Promises of easy financial gains",
+        "text": "They offer high returns with little or no risk, often with a deadline to get in.",
+        "example": "An advertisement says you can double your money in three months, guaranteed."
+      },
+      {
+        "title": "Personal relationships",
+        "text": "They build a friendship or a romance over weeks or months before money is mentioned, or they pretend to be someone in your family.",
+        "example": "A message from a number you don't know says: \"Hi Mum, I dropped my phone and this is my new number. Can you pay a bill for me today?\""
+      },
+      {
+        "title": "Impersonating trusted organisations",
+        "text": "They copy the names, logos and even the phone numbers of banks, government agencies, delivery companies and well-known businesses.",
+        "example": "A text arrives in the same thread as real messages from your bank, because the sender's name has been faked."
+      },
+      {
+        "title": "Professional-looking websites and advertisements",
+        "text": "A polished website, an app, glowing testimonials and an account page with a rising balance cost a scammer very little to make.",
+        "example": "An investment site shows your balance growing every day, until you try to take the money out."
+      }
+    ],
+    "types": [
+      {
+        "title": "Fake investment opportunities",
+        "how": "You're shown an investment that looks professional, often with documents, a website and a helpful contact person. Small early payouts may be made to win your trust before you're asked for much more.",
+        "signs": [
+          "Returns that are high, guaranteed or both",
+          "Pressure to decide quickly or \"before the offer closes\"",
+          "Contact that began with a call, message or advertisement you didn't ask for",
+          "Trouble getting your money out"
+        ]
+      },
+      {
+        "title": "Cryptocurrency investment scams",
+        "how": "You're coached to buy cryptocurrency and send it to a trading platform or wallet the scammer controls. The platform shows profits that don't exist. Once sent, cryptocurrency is very hard to get back.",
+        "signs": [
+          "Someone you've never met in person is guiding your trades",
+          "You're asked to pay a fee or tax before you can withdraw",
+          "You're told to lie to your bank about what a payment is for"
+        ]
+      },
+      {
+        "title": "Bank impersonation",
+        "how": "A call or text that appears to come from your bank says there's a problem with your account. You're asked to tap a link, read out a code, or move your money to a \"safe account\".",
+        "signs": [
+          "You're asked for a password, PIN or one-time code",
+          "You're told to move money to protect it",
+          "You're told not to hang up or not to visit a branch"
+        ]
+      },
+      {
+        "title": "Fake government communications",
+        "how": "A message claiming to be from the tax office, Medicare, myGov, Centrelink or the police says you owe money, are owed a refund or must confirm your details.",
+        "signs": [
+          "A link in a text or email to sign in",
+          "Threats of arrest, fines or cancelled payments",
+          "A request to pay with gift cards, cryptocurrency or a transfer to a personal account"
+        ]
+      },
+      {
+        "title": "Romance and relationship scams",
+        "how": "Someone you meet online becomes close to you over time. They can never meet or video call properly. Eventually there's an emergency, a travel cost or an investment they want to help you with.",
+        "signs": [
+          "Strong feelings declared very early",
+          "Reasons they can't meet in person",
+          "Any request for money, gift cards or cryptocurrency",
+          "Being asked to keep the relationship private"
+        ]
+      },
+      {
+        "title": "Fake invoices and changed bank details",
+        "how": "An email that looks like it's from a business you deal with, such as a builder, a solicitor or a supplier, says its bank details have changed, or sends an invoice with the scammer's account on it.",
+        "signs": [
+          "New bank details sent by email",
+          "An invoice you weren't expecting",
+          "An email address that's slightly different from the usual one"
+        ]
+      },
+      {
+        "title": "Remote-access and technical-support scams",
+        "how": "A caller or a pop-up says your computer, internet or account has a problem. You're asked to install a program so they can fix it, which lets them see your screen and control your device.",
+        "signs": [
+          "A call about a problem you didn't report",
+          "A request to install software or read out a code on your screen",
+          "A request to log in to your banking while they are connected"
+        ]
+      },
+      {
+        "title": "AI-generated impersonations and deepfake videos",
+        "how": "Software can now copy a person's face and voice. Scammers use it to make videos of well-known people appearing to promote an investment, or calls that sound like someone in your family asking for help.",
+        "signs": [
+          "A well-known person promoting an investment in an online ad",
+          "A voice or video call asking for money urgently",
+          "The caller can't answer a question only the real person would know"
+        ]
+      }
+    ]
+  }
+}

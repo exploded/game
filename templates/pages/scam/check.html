@@ -1,0 +1,21 @@
+{{template "base" .}}
+
+{{define "head"}}<link rel="stylesheet" href="{{asset "css/quiz.css"}}"><link rel="stylesheet" href="{{asset "css/scam.css"}}">{{end}}
+
+{{define "content"}}
+{{/* "Am I being scammed?" (ScamCheck in scam.go). scamcheck.js draws every
+     step from #scam-data; the answers never leave the browser. */}}
+<div class="mq sc" data-scam-check>
+    <p class="back"><a href="/scams">&larr; Scam Awareness Centre</a></p>
+    <div class="mq-view" data-scam-view>
+        <section class="card hero">
+            <div class="eyebrow">Scam check</div>
+            <h1>Am I being scammed?</h1>
+            <noscript><p>The check needs JavaScript turned on. If you&rsquo;re worried right now, call your bank on the number on your card.</p></noscript>
+        </section>
+    </div>
+    <section class="sc-print" data-scam-print aria-hidden="true"></section>
+</div>
+<script type="application/json" id="scam-data" nonce="{{.Nonce}}">{{index .Extra "Data"}}</script>
+<script src="{{asset "js/scamcheck.js"}}"></script>
+{{end}}
