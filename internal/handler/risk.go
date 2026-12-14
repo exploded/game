@@ -355,7 +355,7 @@ func (h *Handler) RiskEmail(w http.ResponseWriter, r *http.Request) {
 	user := auth.UserFromContext(r.Context())
 	bad := func(msg string) { http.Error(w, msg, http.StatusBadRequest) }
 	if r.FormValue("version") != riskVersion {
-		bad("This page has been updated. Reload it and try again.")
+		bad("The questions were updated while you had this page open, so this result can't be emailed. Print or save it as a PDF instead, or reload and answer again.")
 		return
 	}
 	profile := func(key string) (riskProfile, bool) {
