@@ -32,13 +32,14 @@ cards' soft panel. The argument is the calculator's slug. */}}
     {{else if eq . "spouse-contribution"}}<circle cx="9" cy="12" r="5.5"/><circle cx="15" cy="12" r="5.5"/>
     {{else if eq . "quiz"}}<circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.3"/><circle cx="12" cy="17.6" r=".4"/>
     {{else if eq . "checkup"}}<path d="M12 20.5s-8-4.6-8-10.4A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8 2.5c0 5.8-8 10.4-8 10.4z"/><path d="M6.5 12.5h3l1.5-2.5 2 4 1.5-1.5h3"/>
+    {{else if eq . "risk"}}<path d="M4.5 18a7.5 7.5 0 0 1 15 0"/><path d="M12 18l4-5.5"/><circle cx="12" cy="18" r="1"/><path d="M3 21h18"/>
     {{else if eq . "budget"}}<path d="M3 9.5h5v11.5H3zM9.5 6h5v15h-5zM16 12h5v9h-5z"/><path d="M3 13.5h5M9.5 11h5M16 15.5h5"/><path d="M2.5 21.5h19"/>
     {{else if eq . "mortgage"}}<path d="M3 11l9-8 9 8"/><path d="M5 9.3V21h14V9.3"/><circle cx="12" cy="13.5" r="2.3"/><path d="M12 15.8V19"/>
     {{else}}<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8 6.5h8M8.5 11h.1M12 11h.1M15.5 11h.1M8.5 14.5h.1M12 14.5h.1M15.5 14.5h.1M8.5 18h.1M12 18h3.5"/>{{end}}</svg>
 </span>{{end}}
 
-{{/* The money quiz and the Health Check-up as cards, on the front of Learn
-and its Check yourself tab (learn/check.html). */}}
+{{/* The money quiz, the Investment Risk Profile and the Health Check-up as
+cards, on the front of Learn and its Check yourself tab (learn/check.html). */}}
 {{define "check-cards"}}
     <a href="/quiz" class="course-card tool-card tool-tile-quiz">
         {{template "tool-art" "quiz"}}
@@ -46,6 +47,14 @@ and its Check yourself tab (learn/check.html). */}}
             <span class="course-card-title">How Money Smart Are You?</span>
             <span class="tool-card-blurb">20 quick questions on debt, tax, super and investing, with the answer after each one.</span>
             <span class="tool-card-go">Take the quiz &rarr;</span>
+        </span>
+    </a>
+    <a href="/risk-profile" class="course-card tool-card tool-tile-risk">
+        {{template "tool-art" "risk"}}
+        <span class="course-card-body">
+            <span class="course-card-title">Investment Risk Profile</span>
+            <span class="tool-card-blurb">10 everyday questions on what kind of investor you may be, and what that could mean for your money in good years and bad.</span>
+            <span class="tool-card-go">Find your profile &rarr;</span>
         </span>
     </a>
     <a href="/learn/checkup" class="course-card tool-card tool-tile-checkup">

@@ -38,6 +38,9 @@ const (
 	BudgetPlan     = "budget_plan"     // a Budget Planner payday plan reached, with pay and a bill
 	BudgetXlsx     = "budget_xlsx"     // a budget downloaded as an Excel file
 	BudgetOpen     = "budget_open"     // a saved budget file opened in the planner
+	RiskStart      = "risk_start"      // the Investment Risk Profile started (/risk-profile)
+	RiskFinish     = "risk_finish"     // and reached its results
+	RiskEmail      = "risk_email"      // a member emailed themselves the result
 )
 
 type key struct{ period, metric, item string }

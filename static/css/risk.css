@@ -1,0 +1,119 @@
+/* The Investment Risk Profile (/risk-profile). It wears the money quiz's look
+   (quiz.css, .mq); these are its own pieces, every rule scoped under .rp.
+   Growth assets are blue and defensive ones ochre, as in Consortium's
+   charts; falls are the quiz's warm "miss" colour. */
+.rp { --rp-growth: #3EB0F0; --rp-def: #D9A064; --rp-low: #E7A86A; }
+.rp .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.rp .rp-name { font-size: 2rem; font-weight: 800; color: var(--mq-ink); }
+.rp .rp-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.rp .rp-link { appearance: none; background: none; border: 0; padding: 0; font: inherit; font-size: .92rem; font-weight: 600; color: var(--mq-blue); text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; align-self: flex-start; }
+.rp .rp-explain { background: var(--mq-surface2); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; font-size: .95rem; }
+.rp .rp-why { font-size: .92rem; color: var(--mq-muted); }
+.rp .rp-why p { margin-top: 6px; }
+
+/* The growth/defensive bar and the asset list. */
+.rp .rp-mix { display: flex; height: 14px; border-radius: 99px; overflow: hidden; background: var(--mq-surface2); }
+.rp .rp-mix i { display: block; height: 100%; }
+.rp .rp-mix .g, .rp .sw.g { background: var(--rp-growth); }
+.rp .rp-mix .d, .rp .sw.d { background: var(--rp-def); }
+.rp .rp-mix-lbl { display: flex; justify-content: space-between; font-size: .88rem; color: var(--mq-muted); margin-top: -8px; }
+.rp .rp-mix-lbl b { color: var(--mq-ink); }
+.rp .rp-assets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 16px; font-size: .9rem; }
+.rp .rp-asset { display: grid; grid-template-columns: 10px 1fr auto; gap: 8px; align-items: center; }
+.rp .sw { width: 10px; height: 10px; border-radius: 3px; }
+
+/* Bars for the pictures and the calculator. */
+.rp .rp-pic { background: var(--mq-surface2); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.rp .rp-bars { display: flex; flex-direction: column; gap: 8px; }
+.rp .rp-bar { display: grid; grid-template-columns: minmax(0, 11em) 1fr auto; gap: 10px; align-items: center; font-size: .88rem; }
+.rp .rp-bar .lb { color: var(--mq-muted); }
+.rp .rp-bar b { font-variant-numeric: tabular-nums; min-width: 6.5em; text-align: right; }
+.rp .track { position: relative; display: block; height: 12px; background: var(--mq-bg); border-radius: 99px; overflow: hidden; }
+.rp .track > i { display: block; height: 100%; background: var(--rp-growth); border-radius: 99px; }
+.rp .track > i.low { background: var(--rp-low); }
+.rp .track > i.ochre { background: var(--rp-def); }
+@media (max-width: 520px) {
+    .rp .rp-bar { grid-template-columns: 1fr auto; }
+    .rp .rp-bar .lb { grid-column: 1 / -1; }
+}
+.rp .rp-appr { display: flex; flex-direction: column; gap: 6px; font-size: .86rem; }
+.rp .rp-appr .row1 { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; color: var(--mq-muted); }
+.rp .rp-appr .row1 b { color: var(--mq-ink); font-variant-numeric: tabular-nums; }
+.rp .rp-appr .k { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--mq-line); display: grid; place-items: center; font-size: .72rem; font-weight: 700; }
+.rp .rp-recov { display: flex; flex-direction: column; gap: 8px; }
+.rp .rp-recov .rv { display: grid; grid-template-columns: 7.5em 5em 1fr; gap: 10px; align-items: center; font-size: .86rem; }
+.rp .rp-recov .track > i { background: var(--rp-low); }
+@media (max-width: 520px) { .rp .rp-recov .rv { grid-template-columns: 7.5em 1fr; } .rp .rp-recov .rv .small { grid-column: 1 / -1; color: var(--mq-muted); } }
+
+/* The conflict step and notes. */
+.rp .rp-quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.rp .rp-quotes > div { background: var(--mq-surface2); border-radius: 12px; padding: 12px 14px; }
+.rp .rp-quotes p { font-weight: 600; margin-top: 4px; }
+.rp .rp-note { border-left: 3px solid var(--mq-ochre); padding: 4px 0 4px 12px; display: flex; flex-direction: column; gap: 4px; font-size: .95rem; }
+
+/* The steadier-mix choice. */
+.rp .rp-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.rp .rp-side { border: 1px solid var(--mq-line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+/* Results. */
+.rp .chip { font-family: inherit; cursor: pointer; }
+.rp button.chip.on { background: var(--mq-blue); border-color: var(--mq-blue); color: #04121F; }
+.rp .rp-amount { display: flex; flex-direction: column; gap: 8px; }
+.rp .rp-custom { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--mq-muted); }
+.rp .rp-custom input { width: 8.5em; font: inherit; font-size: 16px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--mq-line); background: var(--mq-surface); color: var(--mq-fg); }
+.rp .rp-fig { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 0; border-bottom: 1px solid var(--mq-line); }
+.rp .rp-fig span { font-weight: 600; }
+.rp .rp-fig b { font-size: 1.1rem; font-variant-numeric: tabular-nums; color: var(--mq-ink); text-align: right; }
+.rp .rp-fig em { grid-column: 1 / -1; font-style: normal; font-size: .86rem; color: var(--mq-muted); }
+.rp .rp-range { display: flex; flex-direction: column; gap: 8px; }
+.rp .rr { display: grid; grid-template-columns: 7.5em 1fr; gap: 10px; align-items: center; font-size: .88rem; }
+.rp .rr.mine .nm { color: var(--mq-blue); font-weight: 700; }
+.rp .rr .track { overflow: visible; height: 14px; }
+.rp .rr .span { position: absolute; top: 0; bottom: 0; background: var(--mq-line); border-radius: 99px; }
+.rp .rr.mine .span { background: var(--mq-start-bg); outline: 1px solid var(--mq-blue); }
+.rp .rr .mid { position: absolute; top: 2px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--rp-growth); }
+.rp .rr .zero { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--mq-muted); border-radius: 0; }
+.rp .rp-table { overflow-x: auto; }
+.rp .rp-table table { width: 100%; border-collapse: collapse; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.rp .rp-table th, .rp .rp-table td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--mq-line); white-space: nowrap; }
+.rp .rp-table th { color: var(--mq-muted); font-weight: 600; white-space: normal; vertical-align: bottom; }
+.rp .rp-table th:first-child, .rp .rp-table td:first-child { text-align: left; }
+.rp .rp-table tr.mine td { color: var(--mq-blue); font-weight: 700; }
+.rp .rp-table em { font-style: normal; font-size: .75rem; }
+/* On a phone the six columns don't fit: each profile becomes a small card of
+   labelled figures, so nothing is cut off at the edge. */
+@media (max-width: 640px) {
+    .rp .rp-table thead { display: none; }
+    .rp .rp-table table, .rp .rp-table tbody, .rp .rp-table tr, .rp .rp-table td { display: block; }
+    .rp .rp-table tr { padding: 10px 0; border-bottom: 1px solid var(--mq-line); }
+    .rp .rp-table td { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; border: 0; white-space: normal; }
+    .rp .rp-table td:first-child { font-weight: 700; padding-bottom: 4px; }
+    .rp .rp-table td[data-label]::before { content: attr(data-label); color: var(--mq-muted); text-align: left; }
+}
+.rp .rp-est, .rp .rp-hist { border: 1px solid var(--mq-line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.rp .rp-hist { border-style: dashed; }
+.rp .rp-kv { display: flex; flex-direction: column; gap: 8px; }
+.rp .rp-kv > div { display: flex; flex-direction: column; font-size: .95rem; }
+.rp .rp-kv span { color: var(--mq-muted); font-size: .85rem; }
+
+/* Print gives a one-page summary instead of the page (fillPrint in risk.js).
+   Print does nothing in the phone apps' WebView, so the button is hidden
+   there; members can email the summary instead. */
+.rp-print { display: none; }
+.in-app .rp .rp-no-app { display: none; }
+@media print {
+    @page { size: A4; margin: 14mm; }
+    body > *:not(main) { display: none !important; }
+    main.container > *:not(.rp) { display: none !important; }
+    .rp > *:not(.rp-print) { display: none !important; }
+    .rp { max-width: none; color: #000; }
+    .rp-print { display: block; color: #000; background: #fff; font-size: 10.5pt; line-height: 1.4; }
+    .rp-print h1 { font-size: 16pt; margin: 0 0 4pt; color: #002664; }
+    .rp-print h2 { font-size: 12pt; margin: 10pt 0 4pt; color: #002664; break-after: avoid; }
+    .rp-print p { margin: 0 0 5pt; }
+    .rp-print table { border-collapse: collapse; margin: 0 0 6pt; }
+    .rp-print td { padding: 1pt 14pt 1pt 0; }
+    .rp-print ul, .rp-print ol { margin: 0 0 6pt; padding-left: 16pt; }
+    .rp-print li { margin: 0 0 2pt; break-inside: avoid; }
+    .rp-print .rp-print-small { font-size: 8.5pt; color: #333; }
+}

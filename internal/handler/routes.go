@@ -27,6 +27,7 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 
 	// Rate limiters for public/chat endpoints.
 	contactLimiter := NewRateLimiter(5, time.Minute)
+	riskEmailLimiter := NewRateLimiter(3, time.Hour)
 	feedbackLimiter := NewRateLimiter(5, time.Minute)
 	chatLimiter := NewRateLimiter(30, time.Minute)
 
@@ -123,6 +124,10 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 		r.Get("/courses/*", h.OldCourseURL)
 		// An emailed invite: signed-out visitors get the sign-up form.
 		r.Get("/invite/{code}", h.InviteLanding)
+		// The Investment Risk Profile (risk.go): public, like the money quiz.
+		// It's in this group for the CSRF token its members' email button
+		// needs.
+		r.Get("/risk-profile", h.RiskProfile)
 	})
 
 	// Authenticated routes.
@@ -140,6 +145,8 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 		// the footer link sends a signed-out visitor to sign in first.
 		r.Get("/contact", h.ContactPage)
 		r.With(contactLimiter.Middleware).Post("/contact", h.ContactSubmit)
+		// A member emailing themselves their risk profile (risk.go).
+		r.With(riskEmailLimiter.Middleware).Post("/risk-profile/email", h.RiskEmail)
 
 		// Calculators (Rob's spreadsheets and our own). Hidden mock-ups: only
 		// /tools links to them until Rob signs them off. They work in the browser

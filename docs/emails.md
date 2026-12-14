@@ -52,6 +52,7 @@ worked out but aren't written yet.
 | A3 | Account deleted | User deletes their account on Settings | Built |
 | A4 | Invite from a friend | A player enters a friend's email under **Invite a friend** on a game's home page | Built |
 | A5 | New listing at S&P 500 size (admins only) | `market.CheckListings` finds a new NYSE or Nasdaq listing that has traded at a market cap of US$20 billion or more | Built |
+| A6 | Risk profile summary | A member presses **Email it to me** at the end of `/risk-profile` | Built |
 
 - **A1** has a link and a 6-digit code. The link suits someone reading on the
   same device. The code suits someone who reads email on their phone but plays
@@ -60,6 +61,13 @@ worked out but aren't written yet.
 - **A5** goes only to admins, once per listing, after it has traded (nothing
   before, so admins aren't emailed about IPOs that shrink or never happen).
   It links to `/admin/stocks`, where they add or dismiss it.
+- **A6** (`risk_profile`) is the summary of the member's Investment Risk
+  Profile: the profile they chose (and the suggested one, if different), its
+  mix, what it did in the history, any answers that pulled different ways,
+  their answers, the important risks and the general-advice statement. It's
+  Account email because they asked for it, so it goes even if they've turned
+  other email off. The answers exist only in this email: nothing else is
+  stored. Limited to 3 an hour from one address.
 - **A4** goes to someone who isn't a user yet, so it has no settings
   unsubscribe link. It's sent once per address per game, only to addresses
   with no account, and each player can send one per game. It says who entered

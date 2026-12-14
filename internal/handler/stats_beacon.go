@@ -18,7 +18,8 @@ import (
 func (h *Handler) StatsPlay(w http.ResponseWriter, r *http.Request) {
 	kind := r.FormValue("kind")
 	// Counts with no id: the site tour, steps through the money quiz and the
-	// Health Check-up (quiz.js, checkup.js), and the Budget Planner's plan,
+	// Health Check-up (quiz.js, checkup.js), the Investment Risk Profile
+	// (risk.js), and the Budget Planner's plan,
 	// downloads and opened files (budget.js), never anything in the budget.
 	if metric, ok := map[string]string{
 		"intro":        stats.IntroPlay,
@@ -28,6 +29,8 @@ func (h *Handler) StatsPlay(w http.ResponseWriter, r *http.Request) {
 		"budget_plan":  stats.BudgetPlan,
 		"budget_xlsx":  stats.BudgetXlsx,
 		"budget_open":  stats.BudgetOpen,
+		"risk_start":   stats.RiskStart,
+		"risk_finish":  stats.RiskFinish,
 	}[kind]; ok {
 		stats.Add(metric, "")
 		w.WriteHeader(http.StatusNoContent)
