@@ -159,7 +159,10 @@ func (h *Handler) AdminCourseCover(w http.ResponseWriter, r *http.Request) {
 		h.serverError(w, "save course cover", err)
 		return
 	}
-	if err := qtx.SetCourseCoverVersion(r.Context(), db.SetCourseCoverVersionParams{CoverVersion: time.Now().UnixMilli(), ID: c.ID}); err != nil {
+	// Always above the old version, even for two uploads in one millisecond,
+	// or browsers would keep showing the old picture.
+	version := max(time.Now().UnixMilli(), c.CoverVersion+1)
+	if err := qtx.SetCourseCoverVersion(r.Context(), db.SetCourseCoverVersionParams{CoverVersion: version, ID: c.ID}); err != nil {
 		h.serverError(w, "save course cover", err)
 		return
 	}

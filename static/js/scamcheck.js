@@ -215,6 +215,12 @@
     window.addEventListener("beforeprint", fillPrint);
 
     function top() { root.scrollIntoView({ block: "start" }); }
+    // settle ignores taps for a moment after a step is drawn, so the second
+    // tap of a quick double tap can't answer the new question unseen.
+    function settle() {
+        S.busy = true;
+        setTimeout(function () { S.busy = false; }, 350);
+    }
     function finish() {
         S.res = assess(D, S.answers, sharedKeys());
         S.step = "result";
@@ -232,12 +238,12 @@
             S.answers[S.i] = Number(v);
             renderQuestion();
             setTimeout(function () {
-                S.busy = false;
                 if (S.i + 1 < QS.length) S.i++;
                 else if (affectedOpt()) S.step = "shared";
                 else { S.shared = {}; finish(); }
                 render();
                 top();
+                settle();
             }, 220);
             return;
         case "share":
@@ -258,6 +264,7 @@
         }
         render();
         top();
+        settle();
     });
     render();
 })();
