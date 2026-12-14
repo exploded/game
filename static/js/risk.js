@@ -237,6 +237,8 @@
         return "";
     }
     // The goal and tolerance answers that pulled furthest apart, quoted back.
+    // "Still not sure" answers aren't quoted (they count at the cautious
+    // middle), so either side can be empty.
     function extremes() {
         var hi = null, lo = null;
         QS.forEach(function (q, i) {
@@ -250,9 +252,9 @@
 
     function renderConflict() {
         var c = CONFLICTS["goals-falls"], x = extremes();
-        view.innerHTML = '<section class="card"><div class="eyebrow">Before your result</div><h2>' + esc(c.title) + '</h2>' +
-            '<div class="rp-quotes"><div><span class="small muted">You said</span><p>&ldquo;' + esc(x.goal) + '&rdquo;</p></div>' +
-            '<div><span class="small muted">You also said</span><p>&ldquo;' + esc(x.tol) + '&rdquo;</p></div></div>' +
+        var quotes = x.goal && x.tol ? '<div class="rp-quotes"><div><span class="small muted">You said</span><p>&ldquo;' + esc(x.goal) + '&rdquo;</p></div>' +
+            '<div><span class="small muted">You also said</span><p>&ldquo;' + esc(x.tol) + '&rdquo;</p></div></div>' : "";
+        view.innerHTML = '<section class="card"><div class="eyebrow">Before your result</div><h2>' + esc(c.title) + '</h2>' + quotes +
             '<p>' + esc(c.text) + '</p><p><b>Which is closer to how you feel?</b></p>' +
             '<div class="opts"><button type="button" class="opt" data-act="choice" data-v="protect"><span class="k">A</span><span>Avoiding big falls matters more to me</span></button>' +
             '<button type="button" class="opt" data-act="choice" data-v="grow"><span class="k">B</span><span>Growth matters more, and I\'m prepared to learn to sit through falls</span></button></div>' +
@@ -261,7 +263,11 @@
 
     function why(sug) {
         var p = profile(sug.level);
-        if (sug.by === "time") return "Your timeframe set this: you may need the money in " + esc(answerText("r01").replace(/^In about /, "about ").toLowerCase()) + ", and a " + esc(p.name) + " mix is the most growth-focused one generally used for money needed that soon.";
+        if (sug.by === "time") {
+            var q = QS[0], a = S.answers[0];
+            var when = a === -1 ? "within about 3 years (you weren't sure, so the tool took the cautious answer)" : q.o[a].when;
+            return "Your timeframe set this: you may need the money " + esc(when) + ", and a " + esc(p.name) + " mix is the most growth-focused one generally used for money needed that soon.";
+        }
         if (sug.by === "means") return "What you could afford to lose set this: your answers about living costs and savings point to a mix no more growth-focused than " + esc(p.name) + ".";
         return "Your comfort with ups and downs and your goals set this.";
     }
@@ -284,12 +290,22 @@
         view.innerHTML = '<section class="card"><div class="eyebrow">Your suggested profile</div><h2 class="rp-name">' + esc(p.name) + '</h2>' + mixBar(p) +
             '<p>' + esc(p.about) + '</p><p class="small muted">' + why(S.sug) + '</p>' + notesHTML(S.sug.conflicts) +
             '<div class="row"><button type="button" class="btn" data-act="check">Next: what could a bad year look like?</button></div>' +
-            '<div class="row"><button type="button" class="btn ghost" data-act="back">Change my answers</button></div></section>';
+            '<div class="row"><button type="button" class="btn ghost" data-act="edit">Change my answers</button></div></section>';
     }
 
     function lossRows(p, amount) {
         var st = p.stats;
-        return bars([["You invest", amount], ["A very bad year (about 1 in 20)", amount * (1 + st.bad20 / 100), "low"], ["The worst year (" + fy(st.worstFY) + ")", amount * (1 + st.worst / 100), "low"]], amount * Math.max(1, 1 + st.bad20 / 100));
+        return bars([["You invest", amount], ["A very bad year (about 1 in 20)", amount * (1 + st.bad20 / 100), st.bad20 < 0 ? "low" : ""], ["The worst year (" + fy(st.worstFY) + ")", amount * (1 + st.worst / 100), st.worst < 0 ? "low" : ""]], amount * Math.max(1, 1 + st.bad20 / 100, 1 + st.worst / 100));
+    }
+    // lossText says what the very bad and worst years did to $100,000. The
+    // steadiest mixes' 1-in-20 year was still a small gain, so it can't
+    // always be called a fall.
+    function lossText(st) {
+        var bad = st.bad20 < 0 ? "In a very bad year a mix like this has fallen to about <b>" + after(st.bad20, 100000) + "</b>, a fall of " + money(-100000 * st.bad20 / 100) + "."
+            : "Even in a very bad year (about 1 in 20) a mix like this has still ended the year a little up, at about <b>" + after(st.bad20, 100000) + "</b>.";
+        var worst = st.worst < 0 ? " In its worst year, " + fy(st.worstFY) + ", it fell to <b>" + after(st.worst, 100000) + "</b>, a fall of " + money(-100000 * st.worst / 100) + "."
+            : " It didn't have a losing year in this history, but that's no guarantee.";
+        return bad + worst;
     }
 
     function renderCheck() {
@@ -297,7 +313,7 @@
         if (!S.lower) {
             view.innerHTML = '<section class="card"><div class="eyebrow">Check: is ' + esc(p.name) + ' right for you?</div>' +
                 '<h2>If you invested $100,000 in a ' + esc(p.name) + ' mix</h2>' + lossRows(p, 100000) +
-                '<p>In a very bad year a mix like this has fallen to about <b>' + after(st.bad20, 100000) + '</b>, a fall of ' + money(-100000 * st.bad20 / 100) + '. In its worst year, ' + fy(st.worstFY) + ', it fell to <b>' + after(st.worst, 100000) + '</b>.</p>' +
+                '<p>' + lossText(st) + '</p>' +
                 '<p class="small muted">From what this mix would have done, ' + esc(years()) + '. Not a forecast: a future fall could be bigger.</p>' +
                 '<p class="qtext">Would you be comfortable staying invested if this happened?</p>' +
                 '<div class="opts"><button type="button" class="opt" data-act="stay"><span class="k">A</span><span>Yes, I\'d stay invested</span></button>' +
@@ -399,10 +415,10 @@
 
         var q = PS[S.tab], per = period(q, S.years);
         if (!per) { out("calc").innerHTML = '<p class="small muted">Not enough history for that.</p>'; return; }
-        var est = A * Math.pow(1 + q.stats.cagr / 100, S.years);
+        var est = A * Math.pow(1 + q.stats.cagr / 100, S.years), estReal = A * Math.pow(1 + q.stats.cagrReal / 100, S.years);
         var max = A * per.best;
         out("calc").innerHTML =
-            '<div class="rp-est"><span class="eyebrow">Long-run average (an estimate)</span><p>At ' + esc(q.name) + '\'s long-run average of ' + q.stats.cagr.toFixed(1) + '% a year, ' + money(A) + ' would grow to <b>' + money(est) + '</b> after ' + S.years + (S.years === 1 ? " year" : " years") + '. Real returns are never this smooth.</p></div>' +
+            '<div class="rp-est"><span class="eyebrow">Long-run average (an estimate)</span><p>At ' + esc(q.name) + '\'s long-run average of ' + q.stats.cagr.toFixed(1) + '% a year, ' + money(A) + ' would grow to <b>' + money(est) + '</b> after ' + S.years + (S.years === 1 ? " year" : " years") + ', or <b>' + money(estReal) + '</b> in today\'s buying power (' + q.stats.cagrReal.toFixed(1) + '% a year after inflation). Real returns are never this smooth.</p></div>' +
             '<div class="rp-hist"><span class="eyebrow">What actually happened over past ' + S.years + '-year periods</span>' +
             bars([["Worst (from July " + (per.worstFrom - 1) + ")", A * per.worst, A * per.worst < A ? "low" : ""], ["Middle", A * per.mid], ["Best (from July " + (per.bestFrom - 1) + ")", A * per.best]], max) +
             '<p class="small">After inflation, in today\'s buying power: worst ' + money(A * per.worstReal) + ', middle ' + money(A * per.midReal) + ', best ' + money(A * per.bestReal) + '.</p>' +
@@ -418,9 +434,13 @@
         return e;
     }
     function fillPrint() {
-        if (S.step !== "results" || !printEl) return;
-        var p = profile(S.chosen), st = p.stats, A = S.amount;
+        if (!printEl) return;
         printEl.textContent = "";
+        if (S.step !== "results") {
+            printEl.appendChild(el("p", "Finish the questions to print your investment risk profile."));
+            return;
+        }
+        var p = profile(S.chosen), st = p.stats, A = S.amount;
         printEl.appendChild(el("h1", "My indicative investment risk profile: " + p.name));
         printEl.appendChild(el("p", "The Investor Project · " + new Date().toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })));
         printEl.appendChild(el("p", p.growth + "% growth investments, " + (100 - p.growth) + "% defensive investments." +
@@ -467,6 +487,7 @@
         fetch("/risk-profile/email", {
             method: "POST",
             credentials: "same-origin",
+            redirect: "manual", // signed out: RequireAuth redirects to /login, which mustn't read as sent
             headers: { "X-CSRF-Token": csrf },
             body: new URLSearchParams({
                 version: D.version,
@@ -476,8 +497,17 @@
                 conflicts: S.sug.conflicts.join(",")
             })
         }).then(function (r) {
-            if (r.ok) { S.sent = "sent"; renderResults(); say("Sent. Check your inbox in a minute or two."); return; }
-            return r.text().then(function (t) { S.sent = ""; renderResults(); say(r.status === 429 ? "That's the most emails for now. Try again later." : (t || "Couldn't send it.").trim()); });
+            if (r.status === 204) { S.sent = "sent"; renderResults(); say("Sent. Check your inbox in a minute or two."); return; }
+            if (r.type === "opaqueredirect" || r.status === 401 || r.status === 403) {
+                S.sent = ""; renderResults(); say("You've been signed out. Print or save it as a PDF instead, or sign in and go through the questions again."); return;
+            }
+            if (r.status === 429) { S.sent = ""; renderResults(); say("That's the most emails for now. Try again later."); return; }
+            // RiskEmail's refusals are plain text; anything else (a busy
+            // page, a server error) gets a fixed message, never its markup.
+            var plain = (r.headers.get("Content-Type") || "").indexOf("text/plain") === 0;
+            return (plain ? r.text() : Promise.resolve("")).then(function (t) {
+                S.sent = ""; renderResults(); say((t.trim() && t.length < 200 ? t.trim() : "Couldn't send it. Please try again."));
+            });
         }).catch(function () { S.sent = ""; renderResults(); say("Couldn't send it. Check your connection and try again."); });
     }
     function say(msg) {
@@ -501,13 +531,13 @@
 
     view.addEventListener("click", function (e) {
         var t = e.target.closest("[data-act]");
-        if (!t) return;
+        if (!t || S.busy) return; // nothing else while an answer moves on
+
         var v = t.getAttribute("data-v");
         switch (t.getAttribute("data-act")) {
         case "start": S.step = "q"; S.i = 0; count("risk_start"); break;
         case "explain": S.explain = !S.explain; render(); return;
         case "ans":
-            if (S.busy) return; // a second tap while it moves on
             S.busy = true;
             S.answers[S.i] = Number(v);
             render();
@@ -545,7 +575,8 @@
         case "years": S.years = Number(v); pick(t); return;
         case "print": fillPrint(); window.print(); return;
         case "email": sendEmail(); return;
-        case "restart": reset(); S.step = "q"; break;
+        case "edit": S.step = "q"; S.i = QS.length - 1; S.choice = null; break;
+        case "restart": reset(); S.step = "q"; count("risk_start"); if (printEl) printEl.textContent = ""; break;
         default: return;
         }
         render();

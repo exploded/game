@@ -39,6 +39,11 @@ func TestRiskBank(t *testing.T) {
 			t.Errorf("%s: no description or no history", p.Key)
 		}
 	}
+	for _, o := range riskQuestions[0].Opts {
+		if riskQuestions[0].Kind != "time" || o.When == "" {
+			t.Errorf("r01 option %q has no When phrase", o.Text)
+		}
+	}
 	if riskProfiles[0].MinYears != 0 {
 		t.Errorf("the first profile needs no minimum timeframe, so money needed soon has somewhere to go")
 	}
@@ -310,6 +315,8 @@ func TestRiskEmail(t *testing.T) {
 		{"answer out of range", 2, set("answers", strings.Replace(riskForm().Get("answers"), "0", "9", 1)), true, http.StatusBadRequest},
 		{"not sure where it isn't offered", 2, set("answers", strings.Join(know, ",")), true, http.StatusBadRequest},
 		{"unknown conflict", 2, set("conflicts", "time-cap,nonsense"), true, http.StatusBadRequest},
+		{"repeated conflict", 2, set("conflicts", "time-cap,time-cap"), true, http.StatusBadRequest},
+		{"too many conflicts", 2, set("conflicts", strings.Repeat("goals-falls,", 200)+"time-cap"), true, http.StatusBadRequest},
 	} {
 		if w := siteRequest(from(10+i), tt.user, "POST", "/risk-profile/email", tt.form, tt.withToken); w.Code != tt.want {
 			t.Errorf("%s: %d, want %d", tt.name, w.Code, tt.want)

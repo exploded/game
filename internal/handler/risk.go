@@ -117,6 +117,7 @@ type riskOpt struct {
 	V    float64 `json:"v"`
 	Skip bool    `json:"skip,omitempty"` // counts for nothing ("I wasn't investing then")
 	Show string  `json:"show,omitempty"` // the profile its picture shows
+	When string  `json:"when,omitempty"` // the timeframe answer as a phrase, for "you may need the money ..."
 }
 
 // riskQuestion is one step. Unsure is V for "I'm still not sure" (always the
@@ -142,11 +143,11 @@ var riskQuestions = []riskQuestion{
 		Why:     "Generally, the longer you can leave money invested, the more time it has to recover from periods when markets fall. Recovery is never guaranteed.",
 		Explain: "This is about when you'll want to spend the money: a house deposit, a car, or living costs in retirement, for example. If different parts of it are for different things, answer for the part you'll need soonest.",
 		Opts: []riskOpt{
-			{Text: "Within the next 12 months", V: 0},
-			{Text: "In about 1 to 3 years", V: 1},
-			{Text: "In about 3 to 5 years", V: 3},
-			{Text: "In about 5 to 10 years", V: 5},
-			{Text: "Probably not for at least 10 years", V: 10},
+			{Text: "Within the next 12 months", V: 0, When: "within the next 12 months"},
+			{Text: "In about 1 to 3 years", V: 1, When: "in about 1 to 3 years"},
+			{Text: "In about 3 to 5 years", V: 3, When: "in about 3 to 5 years"},
+			{Text: "In about 5 to 10 years", V: 5, When: "in about 5 to 10 years"},
+			{Text: "Probably not for at least 10 years", V: 10, When: "in 10 years or more"},
 		},
 		Unsure: 1, UnsureNote: "You weren't sure when you'd need the money, so the tool assumed it could be within 3 years. Working that out is a good first step."},
 	{ID: "r02", Area: "swings", Kind: "tol", Pic: "fall",
@@ -392,12 +393,19 @@ func (h *Handler) RiskEmail(w http.ResponseWriter, r *http.Request) {
 		data.Answers = append(data.Answers, riskEmailLine{q.Q, answer})
 	}
 	if c := r.FormValue("conflicts"); c != "" {
-		for _, id := range strings.Split(c, ",") {
+		ids := strings.Split(c, ",")
+		if len(ids) > len(riskConflicts) {
+			bad("Bad request")
+			return
+		}
+		seen := map[string]bool{}
+		for _, id := range ids {
 			i := slices.IndexFunc(riskConflicts, func(rc riskConflict) bool { return rc.ID == id })
-			if i < 0 {
+			if i < 0 || seen[id] {
 				bad("Bad request")
 				return
 			}
+			seen[id] = true
 			data.Notes = append(data.Notes, riskConflicts[i])
 		}
 	}
