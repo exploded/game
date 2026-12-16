@@ -1,5 +1,6 @@
-// The Investment Risk Profile (/risk-profile). Ten questions, one at a time,
-// from #risk-data (RiskProfile in internal/handler/risk.go), then a suggested
+// The Investment Risk Profile (/risk-profile). A general advice warning to
+// accept, then ten questions, one at a time, from #risk-data (RiskProfile in
+// internal/handler/risk.go), then a suggested
 // profile, a check of what a bad year would mean, and the results: what the
 // mix has done in dollars, every profile compared and a small calculator.
 // The answers stay in this browser: nothing is saved, and they're sent only
@@ -43,7 +44,7 @@
     }
     // score sums up the answers (option indexes, -1 for "still not sure").
     function score(questions, profiles, answers) {
-        var tol = [], goal = [], means = [], meansWorst = 0, meansN = 0, s = { unsure: [], know: null, years: 0 };
+        var tol = [], goal = [], means = [], s = { unsure: [], know: null, years: 0 };
         questions.forEach(function (q, i) {
             var a = answers[i], v = valueOf(q, a);
             if (a === -1) s.unsure.push(q.id);
@@ -52,18 +53,13 @@
             else if (q.kind === "goal") goal.push(v);
             else if (q.kind === "know") s.know = v;
             else if (q.kind === "time") s.years = v;
-            else if (q.kind === "means") {
-                means.push(v); meansN++;
-                if (a === 0) meansWorst++;
-            }
+            else if (q.kind === "means") means.push(v);
         });
         var n = profiles.length;
         s.T = mean(tol);
         s.G = mean(goal);
         s.timeCap = capForYears(profiles, s.years);
         s.meansCap = means.length ? Math.min.apply(null, means) : n;
-        // The worst answer to every "means" question together: one step lower.
-        if (meansN > 1 && meansWorst === meansN) s.meansCap = Math.max(1, s.meansCap - 1);
         s.conflicts = [];
         if (s.G - s.T >= 2) s.conflicts.push("goals-falls");
         var fall = byID(questions, answers, "r02"), wait = byID(questions, answers, "r08");
@@ -180,17 +176,12 @@
                 return '<div class="row1"><span class="k">' + letter(i) + '</span><span>Typical year <b>' + pct(p.stats.typical) + '</b></span><span>Weak year (1 in 6) <b>' + pct(p.stats.bad6) + '</b></span><span>Worst year <b>' + pct(p.stats.worst) + '</b></span></div>';
             }).join("") + '</div><p class="small muted">From what mixes like these did, ' + esc(years()) + '. Not a forecast.</p></div>';
         }
-        if (kind === "recovery") {
-            return '<div class="rp-pic"><div class="rp-recov">' + PS.map(function (p) {
-                var st = p.stats, back = st.recoverFY ? "back by June " + st.recoverFY + " (" + (st.recoverFY - st.troughFY) + " yr" + (st.recoverFY - st.troughFY === 1 ? "" : "s") + " after the low)" : st.drawdown < 0 ? "not back yet" : "never fell from a high";
-                return '<div class="rv"><span class="nm">' + esc(p.name) + '</span><span class="track"><i style="width:' + Math.min(100, Math.round(-st.drawdown * 2)) + '%"></i></span><span class="small">' + (st.drawdown < 0 ? pct(st.drawdown) + ", " : "") + esc(back) + '</span></div>';
-            }).join("") + '</div><p class="small muted">Each mix\'s deepest fall from a high, measured at the end of each financial year, ' + esc(years()) + '. Falls within a year were deeper.</p></div>';
-        }
         return "";
     }
 
     function render() {
         if (S.step === "intro") return renderIntro();
+        if (S.step === "warning") return renderWarning();
         if (S.step === "q") return renderQuestion();
         if (S.step === "conflict") return renderConflict();
         if (S.step === "suggest") return renderSuggest();
@@ -213,6 +204,15 @@
             '<p class="disclaimer">' + esc(D.disclaimer) + ' This is an indicative risk profile for learning, based only on your answers.</p>';
     }
 
+    // renderWarning is the general advice warning, accepted before the first
+    // question.
+    function renderWarning() {
+        view.innerHTML = '<section class="card"><div class="eyebrow">Before you start</div><h2>General advice warning</h2>' +
+            D.warning.map(function (w) { return '<p>' + esc(w) + '</p>'; }).join("") +
+            '<div class="row"><button type="button" class="btn" data-act="accept">I understand, start the questions</button></div>' +
+            '<div class="row"><button type="button" class="btn ghost" data-act="back">Back</button></div></section>';
+    }
+
     function renderQuestion() {
         var q = QS[S.i], ans = S.answers[S.i];
         var opts = q.o.map(function (o, i) {
@@ -222,8 +222,7 @@
             '<button type="button" class="opt unsure' + (ans === -1 ? " picked" : "") + '" data-act="ans" data-v="-1"><span class="k">?</span><span>I\'m still not sure</span></button>') + '</div>' : "";
         view.innerHTML = '<section class="card"><div class="progress"><div class="lbl"><span>' + esc(AREAS[q.area]) + '</span><span>' + (S.i + 1) + ' of ' + QS.length + '</span></div>' +
             '<div class="bar"><i style="width:' + Math.round((S.i + 1) / QS.length * 100) + '%"></i></div></div>' +
-            '<p class="qtext">' + esc(q.q) + '</p>' + (q.pic === "recovery" ? "" : pic(q.pic)) + '<div class="opts">' + opts + '</div>' +
-            (q.pic === "recovery" ? pic(q.pic) : "") +
+            '<p class="qtext">' + esc(q.q) + '</p>' + pic(q.pic) + '<div class="opts">' + opts + '</div>' +
             '<button type="button" class="rp-link" data-act="explain" aria-expanded="' + S.explain + '">' + (S.explain ? "Hide the explanation" : "I\'m not sure what this means") + '</button>' + explain +
             '<details class="rp-why"><summary>Why this matters</summary><p>' + esc(q.why) + '</p></details>' +
             '<div class="row"><button type="button" class="btn ghost" data-act="back"' + (S.i === 0 ? " disabled" : "") + '>Back</button></div></section>';
@@ -266,10 +265,10 @@
         var p = profile(sug.level);
         if (sug.by === "time") {
             var q = QS[0], a = S.answers[0];
-            var when = a === -1 ? "within about 3 years (you weren't sure, so the tool took the cautious answer)" : q.o[a].when;
+            var when = a === -1 ? "within about 5 years (you weren't sure, so the tool took the cautious answer)" : q.o[a].when;
             return "Your timeframe set this: you may need the money " + esc(when) + ", and a " + esc(p.name) + " mix is the most growth-focused one generally used for money needed that soon.";
         }
-        if (sug.by === "means") return "What you could afford to lose set this: your answers about living costs and savings point to a mix no more growth-focused than " + esc(p.name) + ".";
+        if (sug.by === "means") return "What you could afford to lose set this: your answer about paying your living costs in a fall points to a mix no more growth-focused than " + esc(p.name) + ".";
         return "Your comfort with ups and downs and your goals set this.";
     }
     function notesHTML(conflicts) {
@@ -536,7 +535,8 @@
 
         var v = t.getAttribute("data-v");
         switch (t.getAttribute("data-act")) {
-        case "start": S.step = "q"; S.i = 0; count("risk_start"); break;
+        case "start": S.step = "warning"; break;
+        case "accept": S.step = "q"; S.i = 0; count("risk_start"); break;
         case "explain": S.explain = !S.explain; render(); return;
         case "ans":
             S.busy = true;
@@ -552,7 +552,8 @@
             }, 220);
             return;
         case "back":
-            if (S.step === "q") { if (S.i > 0) S.i--; S.explain = false; }
+            if (S.step === "warning") S.step = "intro";
+            else if (S.step === "q") { if (S.i > 0) S.i--; S.explain = false; }
             else if (S.step === "conflict" || (S.step === "suggest" && !S.choice)) { S.step = "q"; S.i = QS.length - 1; }
             else if (S.step === "suggest") S.step = "conflict";
             else if (S.step === "check") S.step = "suggest";

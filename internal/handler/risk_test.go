@@ -14,7 +14,9 @@ import (
 
 // The risk profile's data holds together: six profiles whose mixes add up
 // and match their growth share, rising minimum timeframes, questions with
-// unique ids, known areas and kinds, levels in range, and links that exist.
+// unique ids, known areas and kinds, at most four answers each (Rob's
+// advisers), levels in range, links that exist and a general advice warning
+// in the licensed-adviser wording.
 func TestRiskBank(t *testing.T) {
 	if len(riskProfiles) != 6 {
 		t.Errorf("%d profiles, want 6", len(riskProfiles))
@@ -60,6 +62,9 @@ func TestRiskBank(t *testing.T) {
 		if !areas[q.Area] || q.Q == "" || q.Why == "" || q.Explain == "" || len(q.Opts) < 2 {
 			t.Errorf("%s: area %q, or a missing question, why, explanation or options", q.ID, q.Area)
 		}
+		if len(q.Opts) > 4 {
+			t.Errorf("%s: %d answers, want at most 4", q.ID, len(q.Opts))
+		}
 		lo, hi := 1.0, 6.0
 		switch q.Kind {
 		case "tol", "goal", "means":
@@ -99,6 +104,9 @@ func TestRiskBank(t *testing.T) {
 				t.Errorf("links %s: unknown %q", k, ref)
 			}
 		}
+	}
+	if len(riskWarning) == 0 || !strings.Contains(riskWarning[0], "general in nature only and does not constitute personal financial advice") {
+		t.Errorf("the general advice warning is missing or doesn't use the licensed-adviser wording")
 	}
 	if riskHistorySource == "" || len(riskHistory) < 30 {
 		t.Errorf("history: %d years, source %q", len(riskHistory), riskHistorySource)
@@ -231,6 +239,7 @@ func TestRiskProfilePage(t *testing.T) {
 		}
 		var data struct {
 			Version   string           `json:"version"`
+			Warning   []string         `json:"warning"`
 			Member    bool             `json:"member"`
 			Questions []map[string]any `json:"questions"`
 			Profiles  []map[string]any `json:"profiles"`
@@ -239,7 +248,7 @@ func TestRiskProfilePage(t *testing.T) {
 		if err := json.Unmarshal([]byte(m[1]), &data); err != nil {
 			t.Fatalf("risk data: %v", err)
 		}
-		if data.Member != (user != 0) || data.Version != riskVersion || len(data.Questions) != len(riskQuestions) || len(data.Profiles) != 6 || data.Source == "" {
+		if data.Member != (user != 0) || data.Version != riskVersion || len(data.Questions) != len(riskQuestions) || len(data.Profiles) != 6 || data.Source == "" || len(data.Warning) == 0 {
 			t.Errorf("as %d: member %v, version %q, %d questions, %d profiles", user, data.Member, data.Version, len(data.Questions), len(data.Profiles))
 		}
 		if strings.Contains(m[1], `"FY"`) || strings.Contains(m[1], `"ret"`) {

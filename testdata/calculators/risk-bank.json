@@ -18,7 +18,7 @@
     {
       "key": "balanced",
       "growth": 59,
-      "minYears": 3
+      "minYears": 5
     },
     {
       "key": "growth",
@@ -37,9 +37,8 @@
       "area": "time",
       "kind": "time",
       "q": "Think of the money you've invested, or are thinking of investing. When do you think you might need to use it?",
-      "why": "Generally, the longer you can leave money invested, the more time it has to recover from periods when markets fall. Recovery is never guaranteed.",
+      "why": "Generally, the longer you can leave money invested, the more time it has to recover when markets fall. Recovery is never guaranteed.",
       "explain": "This is about when you'll want to spend the money: a house deposit, a car, or living costs in retirement, for example. If different parts of it are for different things, answer for the part you'll need soonest.",
-      "pic": "recovery",
       "o": [
         {
           "t": "Within the next 12 months",
@@ -47,14 +46,9 @@
           "when": "within the next 12 months"
         },
         {
-          "t": "In about 1 to 3 years",
+          "t": "In about 1 to 5 years",
           "v": 1,
-          "when": "in about 1 to 3 years"
-        },
-        {
-          "t": "In about 3 to 5 years",
-          "v": 3,
-          "when": "in about 3 to 5 years"
+          "when": "in about 1 to 5 years"
         },
         {
           "t": "In about 5 to 10 years",
@@ -62,13 +56,13 @@
           "when": "in about 5 to 10 years"
         },
         {
-          "t": "Probably not for at least 10 years",
+          "t": "Not for at least 10 years",
           "v": 10,
           "when": "in 10 years or more"
         }
       ],
       "unsure": 1,
-      "unsureNote": "You weren't sure when you'd need the money, so the tool assumed it could be within 3 years. Working that out is a good first step."
+      "unsureNote": "You weren't sure when you'd need the money, so the tool assumed it could be within 5 years. Working that out is a good first step."
     },
     {
       "id": "r02",
@@ -76,11 +70,11 @@
       "kind": "tol",
       "q": "Imagine you invested $100,000 and, after a difficult year in the markets, it was worth $80,000. What would you most likely do?",
       "why": "Falls like this happen to investments that hold shares. What matters is what you'd do next: selling after a fall turns a fall on paper into a real loss.",
-      "explain": "Share markets have fallen by 20% or more within a year a number of times, for example in 2008 and early 2020. A fall like that is a fall in the price your investments would sell for that day. You only lose the money for good if you sell; if you hold on, the value can recover, though recovery isn't guaranteed and can take years.",
+      "explain": "Share markets have fallen by 20% or more within a year a number of times, for example in 2008 and early 2020. A fall like that is a fall in what your investments would sell for that day. You only lose the money for good if you sell. If you hold on, the value can come back, though that isn't guaranteed and can take years.",
       "pic": "fall",
       "o": [
         {
-          "t": "Sell everything to avoid further losses",
+          "t": "Sell everything to stop any more losses",
           "v": 1
         },
         {
@@ -88,15 +82,11 @@
           "v": 2
         },
         {
-          "t": "Feel concerned, but probably leave my investments alone",
+          "t": "Feel worried, but probably leave my investments alone",
           "v": 4
         },
         {
-          "t": "Keep investing, because I understand markets go up and down",
-          "v": 5
-        },
-        {
-          "t": "Consider investing more, if I had spare money",
+          "t": "Keep investing, because I know markets go up and down",
           "v": 6
         }
       ],
@@ -107,28 +97,24 @@
       "id": "r03",
       "area": "know",
       "kind": "know",
-      "q": "Which statement best describes your investment experience?",
+      "q": "Which of these best describes your investing experience?",
       "why": "This doesn't change your result. Knowing less about investing doesn't mean you should take less risk: it means it's worth learning how markets behave before you rely on them.",
-      "explain": "Cash and term deposits pay interest and don't change in value. Shares are part-ownership of companies, and their price moves every day. Managed funds and super funds put many people's money into a mix of these. Asset classes are the main kinds of investment: shares, property, fixed interest (bonds) and cash.",
+      "explain": "Shares are part-ownership of companies, and their price moves every day. Managed funds and super funds put many people's money into a mix of investments. The main kinds of investment are shares, property, fixed interest (bonds) and cash.",
       "o": [
         {
           "t": "I have very little experience with investing",
           "v": 1
         },
         {
-          "t": "I understand basic investments such as cash and term deposits",
-          "v": 2
-        },
-        {
           "t": "I have some experience with super, managed funds or shares",
           "v": 3
         },
         {
-          "t": "I invest regularly and understand that markets rise and fall",
+          "t": "I invest regularly and know that markets rise and fall",
           "v": 4
         },
         {
-          "t": "I have a lot of investment experience and understand the different asset classes",
+          "t": "I have a lot of investing experience and understand the different kinds of investment",
           "v": 5
         }
       ],
@@ -139,25 +125,25 @@
       "id": "r04",
       "area": "inflation",
       "kind": "goal",
-      "q": "Imagine you have $100,000 in a bank account, and over the next 10 years the cost of living rises a lot. Which statement best reflects your thinking?",
+      "q": "Imagine you have $100,000 in a bank account, and over the next 10 years the cost of living rises a lot. Which is closest to what you think?",
       "why": "Avoiding losses doesn't mean avoiding risk. Money that grows more slowly than prices buys less each year, even though the dollar amount never falls.",
       "explain": "Inflation is prices rising over time. With inflation of 3% a year, something that costs $100,000 today would cost about $134,400 in 10 years. Money earning less than that would buy less at the end than it did at the start.",
       "pic": "inflation",
       "o": [
         {
-          "t": "Protecting the original $100,000 is my main priority",
+          "t": "Keeping the $100,000 safe matters most to me",
           "v": 1
         },
         {
-          "t": "I'd like some growth, but I don't want big ups and downs",
+          "t": "I'd like some growth, but not big ups and downs",
           "v": 3
         },
         {
-          "t": "I understand my money needs to grow to keep its buying power",
+          "t": "My money needs to grow to keep up with rising prices",
           "v": 4.5
         },
         {
-          "t": "I'm prepared to accept ups and downs to pursue stronger long-term growth",
+          "t": "I'll accept ups and downs to aim for more growth over time",
           "v": 6
         }
       ],
@@ -168,33 +154,28 @@
       "id": "r05",
       "area": "reward",
       "kind": "goal",
-      "q": "Which investment approach sounds most comfortable to you?",
-      "why": "Higher long-term growth generally comes with bigger falls along the way. Neither end is better: it depends on what you need the money for and what you can live with.",
-      "explain": "Each approach below shows what a mix like it has done in a typical year and in a bad year, from the history this tool uses. The approaches with more growth have had both the better typical years and the worse bad ones.",
+      "q": "Which way of investing sounds most comfortable to you?",
+      "why": "More growth over the long term generally comes with bigger falls along the way. Neither end is better: it depends on what you need the money for and what you can live with.",
+      "explain": "Each choice below shows what a mix like it has done in a typical year and in a bad year, from the history this tool uses. The ones with more growth have had both the better typical years and the worse bad ones.",
       "pic": "approaches",
       "o": [
         {
-          "t": "Lower expected returns with fairly small ups and downs",
+          "t": "Lower returns, with fairly small ups and downs",
           "v": 1,
           "show": "defensive"
         },
         {
-          "t": "Modest growth with some ups and downs",
-          "v": 2.5,
-          "show": "conservative"
-        },
-        {
-          "t": "A balance between growth and stability",
+          "t": "A balance between growth and steadiness",
           "v": 4,
           "show": "balanced"
         },
         {
-          "t": "Higher growth potential with larger ups and downs",
+          "t": "More growth, with bigger ups and downs",
           "v": 5,
           "show": "growth"
         },
         {
-          "t": "The most long-term growth potential, accepting large falls",
+          "t": "The most growth over time, accepting large falls",
           "v": 6,
           "show": "aggressive"
         }
@@ -205,20 +186,20 @@
       "id": "r06",
       "area": "means",
       "kind": "means",
-      "q": "If your investments fell a lot in value, would you still be able to pay your normal living costs?",
-      "why": "This is about whether you can afford a fall, not how you'd feel about one. If a fall meant selling to pay the bills, a temporary fall would become a permanent loss.",
-      "explain": "Think about a time when your investments are worth much less than you paid, perhaps for a year or two. Could you keep paying rent or the mortgage, food and bills from your income or other savings, without selling these investments?",
+      "q": "If your investments fell a lot in value, could you still pay your usual living costs?",
+      "why": "This is about whether you can afford a fall, not how you'd feel about one. If a fall meant selling to pay the bills, a fall that might have been temporary would become a real loss.",
+      "explain": "Think about a time when your investments are worth much less than you paid, perhaps for a year or two. Could you keep paying the rent or mortgage, food and bills from your income or other savings, without selling these investments?",
       "o": [
         {
           "t": "No, I'd probably need to sell investments",
           "v": 3
         },
         {
-          "t": "I could manage for a short time",
+          "t": "Only for a short time",
           "v": 4
         },
         {
-          "t": "I have some savings to cover my costs",
+          "t": "Yes, I have some savings to fall back on",
           "v": 5
         },
         {
@@ -233,20 +214,16 @@
       "id": "r07",
       "area": "reward",
       "kind": "goal",
-      "q": "What matters most to you when investing?",
+      "q": "What matters most to you when you invest?",
       "why": "Your goal shapes the mix, but it isn't the only thing. A goal of growth still has to fit when you need the money and how you'd handle a fall.",
-      "explain": "Short-term losses are falls in value that may later recover. Stable income means regular interest or dividends. Long-term growth means the value rising over many years, with falls along the way.",
+      "explain": "Short-term falls are drops in value that may later come back. Long-term growth means the value rising over many years, with falls along the way.",
       "o": [
         {
-          "t": "Protecting my money from short-term losses",
+          "t": "Protecting my money from short-term falls",
           "v": 1
         },
         {
-          "t": "Receiving fairly stable income",
-          "v": 2
-        },
-        {
-          "t": "A balance between stability and growth",
+          "t": "A balance between steadiness and growth",
           "v": 4
         },
         {
@@ -254,7 +231,7 @@
           "v": 5
         },
         {
-          "t": "Maximising long-term growth, even with large ups and downs",
+          "t": "The most long-term growth, even with large ups and downs",
           "v": 6
         }
       ],
@@ -267,14 +244,13 @@
       "q": "How would you feel if your investments were worth less than you put in for two years in a row?",
       "why": "Markets don't always recover quickly. After some falls it has taken several years to get back to where things were.",
       "explain": "This is different from a sudden fall: it's a long stretch of seeing a number lower than what you put in, while you wait to see whether it comes back.",
-      "pic": "recovery",
       "o": [
         {
-          "t": "Extremely uncomfortable. I'd probably sell",
+          "t": "Very uncomfortable. I'd probably sell",
           "v": 1
         },
         {
-          "t": "Concerned, and likely to reconsider my investments",
+          "t": "Worried, and likely to rethink my investments",
           "v": 2.5
         },
         {
@@ -282,42 +258,34 @@
           "v": 4
         },
         {
-          "t": "Comfortable staying invested, if my long-term plan still made sense",
+          "t": "Fine staying invested, if my long-term plan still made sense",
           "v": 5.5
         }
       ],
       "unsure": 3
     },
     {
-      "id": "r09",
-      "area": "means",
-      "kind": "means",
-      "q": "Not counting your home or your super, about how much of your savings and investments is the money you're answering these questions about?",
-      "why": "The bigger the share of your savings the money you're investing is, the harder a fall in it would be to absorb.",
-      "explain": "Add up your bank savings, term deposits and any investments outside super, such as shares or managed funds. Then think about how much of that total is the money you've had in mind for these questions.",
+      "id": "r11",
+      "area": "reward",
+      "kind": "tol",
+      "q": "How do you feel about taking risk with your investments?",
+      "why": "A mix only works if you can stick with it. How you feel about risk matters as much as what the numbers say.",
+      "explain": "Risk here means the chance that your investments fall in value, at least for a while. Taking less risk usually means steadier but slower growth. Taking more means more growth on average, with bigger falls along the way.",
       "o": [
         {
-          "t": "Nearly all of it",
-          "v": 3
+          "t": "Losing money worries me, so I'd rather take less risk, even if my money grows more slowly",
+          "v": 1
         },
         {
-          "t": "More than half",
-          "v": 4
+          "t": "I know that avoiding risk can mean missing out on growth",
+          "v": 3.5
         },
         {
-          "t": "About half",
-          "v": 5
-        },
-        {
-          "t": "Less than half",
-          "v": 6
-        },
-        {
-          "t": "A small part",
+          "t": "I accept that aiming for the most growth means some losses along the way",
           "v": 6
         }
       ],
-      "unsure": 4
+      "unsure": 3
     },
     {
       "id": "r10",
@@ -328,23 +296,15 @@
       "explain": "This includes super, if you knew how it was invested and watched it fall.",
       "o": [
         {
-          "t": "I sold most or all of it",
-          "v": 1
-        },
-        {
-          "t": "I sold some of it",
-          "v": 2.5
+          "t": "I sold some or all of it",
+          "v": 1.5
         },
         {
           "t": "I held on, but it worried me",
           "v": 4
         },
         {
-          "t": "I held on and wasn't too worried",
-          "v": 5
-        },
-        {
-          "t": "I invested more",
+          "t": "I held on without much worry, or invested more",
           "v": 6
         },
         {

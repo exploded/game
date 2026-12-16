@@ -40,10 +40,6 @@
 .rp .rp-appr .row1 { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; color: var(--mq-muted); }
 .rp .rp-appr .row1 b { color: var(--mq-ink); font-variant-numeric: tabular-nums; }
 .rp .rp-appr .k { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--mq-line); display: grid; place-items: center; font-size: .72rem; font-weight: 700; }
-.rp .rp-recov { display: flex; flex-direction: column; gap: 8px; }
-.rp .rp-recov .rv { display: grid; grid-template-columns: 7.5em 5em 1fr; gap: 10px; align-items: center; font-size: .86rem; }
-.rp .rp-recov .track > i { background: var(--rp-low); }
-@media (max-width: 520px) { .rp .rp-recov .rv { grid-template-columns: 7.5em 1fr; } .rp .rp-recov .rv .small { grid-column: 1 / -1; color: var(--mq-muted); } }
 
 /* The conflict step and notes. */
 .rp .rp-quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }

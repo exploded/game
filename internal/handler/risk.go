@@ -15,8 +15,9 @@ import (
 )
 
 // The Investment Risk Profile tool (/risk-profile), from Rob's brief of
-// 14 December 2026. Ten plain-English questions, one at a time, that teach as
-// they go and end in one of Consortium's profiles, then what that mix has done
+// 14 December 2026. Ten plain-English questions, one at a time, after a
+// general advice warning the player accepts (Rob, 15 December 2026). They
+// teach as they go and end in one of Consortium's profiles, then what that mix has done
 // in dollars, a comparison of every profile and a small calculator. It's
 // public (Rob: no sign-up needed) and runs in the browser (static/js/risk.js);
 // the answers aren't sent or stored, except when a member asks for the summary
@@ -47,7 +48,7 @@ import (
 
 // riskVersion goes with an emailed summary. Change it whenever a question, an
 // option or its level changes.
-const riskVersion = "risk-v2"
+const riskVersion = "risk-v3"
 
 // riskProfile is one of Consortium's investment profiles.
 type riskProfile struct {
@@ -65,11 +66,13 @@ type riskProfile struct {
 // Profiles.pdf" (.local/calculators/risk-profile) has five different ones
 // (Defensive 25%, Moderately Defensive 46%, Balanced 65%, Growth 83%, High
 // Growth 100%), each split across the six asset classes, with minimum
-// timeframes of 1, 2, 3, 5 and 7 years. Until he says which set is current,
-// each of these six is split across the asset classes in the proportions of
-// the PDF's nearest profile (rounded to 0.5%), and the minimum timeframes
-// follow the PDF's. Everything else reads this table, so swapping it is the
-// whole change.
+// timeframes of 1, 2, 3, 5 and 7 years. Rob confirmed the six on 15 December
+// 2026 but hasn't yet sent their splits or minimum timeframes, so each is
+// split across the asset classes in the proportions of the PDF's nearest
+// profile (rounded to 0.5%), and the minimum timeframes follow the PDF's,
+// except Balanced's: Rob said money needed in 3 to 5 years should go no
+// further than Moderate, so Balanced needs 5 years. Everything else reads
+// this table, so swapping it is the whole change.
 var riskProfiles = []riskProfile{
 	{Key: "defensive", Name: "Defensive", Growth: 10, Mix: [6]float64{4.5, 3, 2.5, 51.5, 14, 24.5}, MinYears: 0,
 		About: "A Defensive mix puts protecting what you have ahead of growth. It's mostly cash and fixed interest, with a little in shares and property. Its value usually moves only a little, but over long periods it grows slowly, and some years it may not keep up with rising prices."},
@@ -77,7 +80,7 @@ var riskProfiles = []riskProfile{
 		About: "A Conservative mix aims for some growth while keeping the ups and downs fairly small. Under a third is in shares and property; the rest is in fixed interest and cash. Expect the occasional losing year, usually a small one."},
 	{Key: "moderate", Name: "Moderate", Growth: 40, Mix: [6]float64{18, 14, 8, 41, 8, 11}, MinYears: 2,
 		About: "A Moderate mix leans towards stability but takes on some growth. Its value goes down in some years. Over longer periods it has grown faster than a Conservative mix, with bigger swings along the way."},
-	{Key: "balanced", Name: "Balanced", Growth: 59, Mix: [6]float64{28, 22, 9, 30.5, 4.5, 6}, MinYears: 3,
+	{Key: "balanced", Name: "Balanced", Growth: 59, Mix: [6]float64{28, 22, 9, 30.5, 4.5, 6}, MinYears: 5,
 		About: "A Balanced mix seeks a balance between growing your money over time and reducing the impact of market ups and downs. It generally combines shares, property, fixed interest and cash. Markets will move, including periods when it loses value. The important question is whether you're comfortable going through those while you work towards longer-term goals."},
 	{Key: "growth", Name: "Growth", Growth: 75, Mix: [6]float64{38.5, 27.5, 9, 17.5, 2.5, 5}, MinYears: 5,
 		About: "A Growth mix puts growing your money over the long term ahead of a smooth ride. Most of it is in shares and property. Losing years come more often than with the mixes above, and bad ones are deeper, so it's generally for money you won't need for some years."},
@@ -120,6 +123,9 @@ type riskOpt struct {
 	When string  `json:"when,omitempty"` // the timeframe answer as a phrase, for "you may need the money ..."
 }
 
+// Each question has at most four answers, not counting "I'm still not sure"
+// (Rob's advisers, 15 December 2026); TestRiskBank checks it.
+
 // riskQuestion is one step. Unsure is V for "I'm still not sure" (always the
 // cautious side), with UnsureNote saying so in the results; NoUnsure leaves
 // that button out where the question is about the player's own past.
@@ -130,7 +136,7 @@ type riskQuestion struct {
 	Q          string    `json:"q"`
 	Why        string    `json:"why"`
 	Explain    string    `json:"explain"`
-	Pic        string    `json:"pic,omitempty"` // fall, inflation, approaches, recovery
+	Pic        string    `json:"pic,omitempty"` // fall, inflation, approaches
 	Opts       []riskOpt `json:"o"`
 	Unsure     float64   `json:"unsure"`
 	UnsureNote string    `json:"unsureNote,omitempty"`
@@ -138,121 +144,115 @@ type riskQuestion struct {
 }
 
 var riskQuestions = []riskQuestion{
-	{ID: "r01", Area: "time", Kind: "time", Pic: "recovery",
+	{ID: "r01", Area: "time", Kind: "time",
 		Q:       "Think of the money you've invested, or are thinking of investing. When do you think you might need to use it?",
-		Why:     "Generally, the longer you can leave money invested, the more time it has to recover from periods when markets fall. Recovery is never guaranteed.",
+		Why:     "Generally, the longer you can leave money invested, the more time it has to recover when markets fall. Recovery is never guaranteed.",
 		Explain: "This is about when you'll want to spend the money: a house deposit, a car, or living costs in retirement, for example. If different parts of it are for different things, answer for the part you'll need soonest.",
 		Opts: []riskOpt{
 			{Text: "Within the next 12 months", V: 0, When: "within the next 12 months"},
-			{Text: "In about 1 to 3 years", V: 1, When: "in about 1 to 3 years"},
-			{Text: "In about 3 to 5 years", V: 3, When: "in about 3 to 5 years"},
+			{Text: "In about 1 to 5 years", V: 1, When: "in about 1 to 5 years"},
 			{Text: "In about 5 to 10 years", V: 5, When: "in about 5 to 10 years"},
-			{Text: "Probably not for at least 10 years", V: 10, When: "in 10 years or more"},
+			{Text: "Not for at least 10 years", V: 10, When: "in 10 years or more"},
 		},
-		Unsure: 1, UnsureNote: "You weren't sure when you'd need the money, so the tool assumed it could be within 3 years. Working that out is a good first step."},
+		Unsure: 1, UnsureNote: "You weren't sure when you'd need the money, so the tool assumed it could be within 5 years. Working that out is a good first step."},
 	{ID: "r02", Area: "swings", Kind: "tol", Pic: "fall",
 		Q:       "Imagine you invested $100,000 and, after a difficult year in the markets, it was worth $80,000. What would you most likely do?",
 		Why:     "Falls like this happen to investments that hold shares. What matters is what you'd do next: selling after a fall turns a fall on paper into a real loss.",
-		Explain: "Share markets have fallen by 20% or more within a year a number of times, for example in 2008 and early 2020. A fall like that is a fall in the price your investments would sell for that day. You only lose the money for good if you sell; if you hold on, the value can recover, though recovery isn't guaranteed and can take years.",
+		Explain: "Share markets have fallen by 20% or more within a year a number of times, for example in 2008 and early 2020. A fall like that is a fall in what your investments would sell for that day. You only lose the money for good if you sell. If you hold on, the value can come back, though that isn't guaranteed and can take years.",
 		Opts: []riskOpt{
-			{Text: "Sell everything to avoid further losses", V: 1},
+			{Text: "Sell everything to stop any more losses", V: 1},
 			{Text: "Sell some, because I'd be uncomfortable", V: 2},
-			{Text: "Feel concerned, but probably leave my investments alone", V: 4},
-			{Text: "Keep investing, because I understand markets go up and down", V: 5},
-			{Text: "Consider investing more, if I had spare money", V: 6},
+			{Text: "Feel worried, but probably leave my investments alone", V: 4},
+			{Text: "Keep investing, because I know markets go up and down", V: 6},
 		},
 		Unsure: 3, UnsureNote: "You weren't sure what you'd do after a 20% fall. The share game is a free way to find out how you feel when prices move."},
 	{ID: "r03", Area: "know", Kind: "know",
-		Q:       "Which statement best describes your investment experience?",
+		Q:       "Which of these best describes your investing experience?",
 		Why:     "This doesn't change your result. Knowing less about investing doesn't mean you should take less risk: it means it's worth learning how markets behave before you rely on them.",
-		Explain: "Cash and term deposits pay interest and don't change in value. Shares are part-ownership of companies, and their price moves every day. Managed funds and super funds put many people's money into a mix of these. Asset classes are the main kinds of investment: shares, property, fixed interest (bonds) and cash.",
+		Explain: "Shares are part-ownership of companies, and their price moves every day. Managed funds and super funds put many people's money into a mix of investments. The main kinds of investment are shares, property, fixed interest (bonds) and cash.",
 		Opts: []riskOpt{
 			{Text: "I have very little experience with investing", V: 1},
-			{Text: "I understand basic investments such as cash and term deposits", V: 2},
 			{Text: "I have some experience with super, managed funds or shares", V: 3},
-			{Text: "I invest regularly and understand that markets rise and fall", V: 4},
-			{Text: "I have a lot of investment experience and understand the different asset classes", V: 5},
+			{Text: "I invest regularly and know that markets rise and fall", V: 4},
+			{Text: "I have a lot of investing experience and understand the different kinds of investment", V: 5},
 		},
 		NoUnsure: true},
 	{ID: "r04", Area: "inflation", Kind: "goal", Pic: "inflation",
-		Q:       "Imagine you have $100,000 in a bank account, and over the next 10 years the cost of living rises a lot. Which statement best reflects your thinking?",
+		Q:       "Imagine you have $100,000 in a bank account, and over the next 10 years the cost of living rises a lot. Which is closest to what you think?",
 		Why:     "Avoiding losses doesn't mean avoiding risk. Money that grows more slowly than prices buys less each year, even though the dollar amount never falls.",
 		Explain: "Inflation is prices rising over time. With inflation of 3% a year, something that costs $100,000 today would cost about $134,400 in 10 years. Money earning less than that would buy less at the end than it did at the start.",
 		Opts: []riskOpt{
-			{Text: "Protecting the original $100,000 is my main priority", V: 1},
-			{Text: "I'd like some growth, but I don't want big ups and downs", V: 3},
-			{Text: "I understand my money needs to grow to keep its buying power", V: 4.5},
-			{Text: "I'm prepared to accept ups and downs to pursue stronger long-term growth", V: 6},
+			{Text: "Keeping the $100,000 safe matters most to me", V: 1},
+			{Text: "I'd like some growth, but not big ups and downs", V: 3},
+			{Text: "My money needs to grow to keep up with rising prices", V: 4.5},
+			{Text: "I'll accept ups and downs to aim for more growth over time", V: 6},
 		},
 		Unsure: 3, UnsureNote: "You weren't sure how inflation affects savings. Our compound interest calculator shows how growth and rising prices add up over time."},
 	{ID: "r05", Area: "reward", Kind: "goal", Pic: "approaches",
-		Q:       "Which investment approach sounds most comfortable to you?",
-		Why:     "Higher long-term growth generally comes with bigger falls along the way. Neither end is better: it depends on what you need the money for and what you can live with.",
-		Explain: "Each approach below shows what a mix like it has done in a typical year and in a bad year, from the history this tool uses. The approaches with more growth have had both the better typical years and the worse bad ones.",
+		Q:       "Which way of investing sounds most comfortable to you?",
+		Why:     "More growth over the long term generally comes with bigger falls along the way. Neither end is better: it depends on what you need the money for and what you can live with.",
+		Explain: "Each choice below shows what a mix like it has done in a typical year and in a bad year, from the history this tool uses. The ones with more growth have had both the better typical years and the worse bad ones.",
 		Opts: []riskOpt{
-			{Text: "Lower expected returns with fairly small ups and downs", V: 1, Show: "defensive"},
-			{Text: "Modest growth with some ups and downs", V: 2.5, Show: "conservative"},
-			{Text: "A balance between growth and stability", V: 4, Show: "balanced"},
-			{Text: "Higher growth potential with larger ups and downs", V: 5, Show: "growth"},
-			{Text: "The most long-term growth potential, accepting large falls", V: 6, Show: "aggressive"},
+			{Text: "Lower returns, with fairly small ups and downs", V: 1, Show: "defensive"},
+			{Text: "A balance between growth and steadiness", V: 4, Show: "balanced"},
+			{Text: "More growth, with bigger ups and downs", V: 5, Show: "growth"},
+			{Text: "The most growth over time, accepting large falls", V: 6, Show: "aggressive"},
 		},
 		Unsure: 3},
 	{ID: "r06", Area: "means", Kind: "means",
-		Q:       "If your investments fell a lot in value, would you still be able to pay your normal living costs?",
-		Why:     "This is about whether you can afford a fall, not how you'd feel about one. If a fall meant selling to pay the bills, a temporary fall would become a permanent loss.",
-		Explain: "Think about a time when your investments are worth much less than you paid, perhaps for a year or two. Could you keep paying rent or the mortgage, food and bills from your income or other savings, without selling these investments?",
+		Q:       "If your investments fell a lot in value, could you still pay your usual living costs?",
+		Why:     "This is about whether you can afford a fall, not how you'd feel about one. If a fall meant selling to pay the bills, a fall that might have been temporary would become a real loss.",
+		Explain: "Think about a time when your investments are worth much less than you paid, perhaps for a year or two. Could you keep paying the rent or mortgage, food and bills from your income or other savings, without selling these investments?",
 		Opts: []riskOpt{
 			{Text: "No, I'd probably need to sell investments", V: 3},
-			{Text: "I could manage for a short time", V: 4},
-			{Text: "I have some savings to cover my costs", V: 5},
+			{Text: "Only for a short time", V: 4},
+			{Text: "Yes, I have some savings to fall back on", V: 5},
 			{Text: "Yes, I have enough income or other savings", V: 6},
 		},
 		Unsure: 4, UnsureNote: "You weren't sure whether you could cover your living costs through a fall, so the tool took the cautious answer. The Budget Planner can help you work it out."},
 	{ID: "r07", Area: "reward", Kind: "goal",
-		Q:       "What matters most to you when investing?",
+		Q:       "What matters most to you when you invest?",
 		Why:     "Your goal shapes the mix, but it isn't the only thing. A goal of growth still has to fit when you need the money and how you'd handle a fall.",
-		Explain: "Short-term losses are falls in value that may later recover. Stable income means regular interest or dividends. Long-term growth means the value rising over many years, with falls along the way.",
+		Explain: "Short-term falls are drops in value that may later come back. Long-term growth means the value rising over many years, with falls along the way.",
 		Opts: []riskOpt{
-			{Text: "Protecting my money from short-term losses", V: 1},
-			{Text: "Receiving fairly stable income", V: 2},
-			{Text: "A balance between stability and growth", V: 4},
+			{Text: "Protecting my money from short-term falls", V: 1},
+			{Text: "A balance between steadiness and growth", V: 4},
 			{Text: "Growing my wealth over the longer term", V: 5},
-			{Text: "Maximising long-term growth, even with large ups and downs", V: 6},
+			{Text: "The most long-term growth, even with large ups and downs", V: 6},
 		},
 		Unsure: 3},
-	{ID: "r08", Area: "swings", Kind: "tol", Pic: "recovery",
+	{ID: "r08", Area: "swings", Kind: "tol",
 		Q:       "How would you feel if your investments were worth less than you put in for two years in a row?",
 		Why:     "Markets don't always recover quickly. After some falls it has taken several years to get back to where things were.",
 		Explain: "This is different from a sudden fall: it's a long stretch of seeing a number lower than what you put in, while you wait to see whether it comes back.",
 		Opts: []riskOpt{
-			{Text: "Extremely uncomfortable. I'd probably sell", V: 1},
-			{Text: "Concerned, and likely to reconsider my investments", V: 2.5},
+			{Text: "Very uncomfortable. I'd probably sell", V: 1},
+			{Text: "Worried, and likely to rethink my investments", V: 2.5},
 			{Text: "Disappointed, but prepared to wait", V: 4},
-			{Text: "Comfortable staying invested, if my long-term plan still made sense", V: 5.5},
+			{Text: "Fine staying invested, if my long-term plan still made sense", V: 5.5},
 		},
 		Unsure: 3},
-	{ID: "r09", Area: "means", Kind: "means",
-		Q:       "Not counting your home or your super, about how much of your savings and investments is the money you're answering these questions about?",
-		Why:     "The bigger the share of your savings the money you're investing is, the harder a fall in it would be to absorb.",
-		Explain: "Add up your bank savings, term deposits and any investments outside super, such as shares or managed funds. Then think about how much of that total is the money you've had in mind for these questions.",
+	// r11 replaced r09 (how much of your savings this money is) at Rob's
+	// request of 15 December 2026, after the wording of Vanguard's investor
+	// style quiz, which he liked.
+	{ID: "r11", Area: "reward", Kind: "tol",
+		Q:       "How do you feel about taking risk with your investments?",
+		Why:     "A mix only works if you can stick with it. How you feel about risk matters as much as what the numbers say.",
+		Explain: "Risk here means the chance that your investments fall in value, at least for a while. Taking less risk usually means steadier but slower growth. Taking more means more growth on average, with bigger falls along the way.",
 		Opts: []riskOpt{
-			{Text: "Nearly all of it", V: 3},
-			{Text: "More than half", V: 4},
-			{Text: "About half", V: 5},
-			{Text: "Less than half", V: 6},
-			{Text: "A small part", V: 6},
+			{Text: "Losing money worries me, so I'd rather take less risk, even if my money grows more slowly", V: 1},
+			{Text: "I know that avoiding risk can mean missing out on growth", V: 3.5},
+			{Text: "I accept that aiming for the most growth means some losses along the way", V: 6},
 		},
-		Unsure: 4},
+		Unsure: 3},
 	{ID: "r10", Area: "swings", Kind: "tol",
 		Q:       "Have you had money invested when markets fell sharply, for example in 2008 or early 2020? What did you do?",
 		Why:     "What people actually did in a real fall is often a better guide than what they think they'd do.",
 		Explain: "This includes super, if you knew how it was invested and watched it fall.",
 		Opts: []riskOpt{
-			{Text: "I sold most or all of it", V: 1},
-			{Text: "I sold some of it", V: 2.5},
+			{Text: "I sold some or all of it", V: 1.5},
 			{Text: "I held on, but it worried me", V: 4},
-			{Text: "I held on and wasn't too worried", V: 5},
-			{Text: "I invested more", V: 6},
+			{Text: "I held on without much worry, or invested more", V: 6},
 			{Text: "I wasn't investing then, or didn't notice", Skip: true},
 		},
 		NoUnsure: true},
@@ -277,6 +277,16 @@ var riskConflicts = []riskConflict{
 		"You'd sit tight through a 20% fall, but you'd think about selling if your investments stayed down for two years. Markets don't always recover quickly, so it's worth being ready for a long wait as well as a sharp fall."},
 	{"protect-max", "Protecting the $100,000, and maximising growth",
 		"You said protecting your original money is your main priority, and also that maximising growth matters most. Both can't come first: the mixes that have grown most are the ones that fell furthest along the way."},
+}
+
+// riskWarning is the general advice warning the player accepts before the
+// first question. Rob (15 December 2026): a clear general advice disclaimer
+// acknowledged before starting is what Consortium's compliance needs.
+var riskWarning = []string{
+	"This tool gives general information only. It is general in nature only and does not constitute personal financial advice: it doesn't take into account your objectives, financial situation or needs.",
+	"Your result is an indicative risk profile, based only on your answers, to help you learn about investment risk. It isn't a recommendation to buy, sell or hold any investment.",
+	"The figures show what mixes of investments did in the past. They aren't a forecast, and the future could be better or worse.",
+	"Before making an investment decision, think about whether it's right for you, and consider getting advice from a licensed financial adviser.",
 }
 
 // riskRisks are the important risks every result lists (Rob's brief, part 11).
@@ -319,6 +329,7 @@ func (h *Handler) RiskProfile(w http.ResponseWriter, r *http.Request) {
 		"questions":  riskQuestions,
 		"conflicts":  riskConflicts,
 		"risks":      riskRisks,
+		"warning":    riskWarning,
 		"links":      links,
 		"source":     riskSource(),
 		"disclaimer": learnDisclaimer(),
