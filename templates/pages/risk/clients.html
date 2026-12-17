@@ -1,0 +1,55 @@
+{{template "base" .}}
+
+{{define "content"}}
+{{/* Private risk profile links for Consortium's clients (RiskClients in
+     risk_client.go), for advisers and admins. */}}
+<div class="page-header">
+    <h1>Client risk profiles</h1>
+    {{if .User.IsAdmin}}<a href="/admin" class="btn btn-sm">&larr; Admin</a>{{end}}
+</div>
+
+<p style="margin-bottom:12px">Make a private link for a client and send it to them, or open it with them in a meeting. They answer the same questions as the public <a href="/risk-profile">Investment Risk Profile</a>, then press <strong>Send to Consortium Private Wealth</strong>. Their names, the date and time, their answers and their result are emailed to {{with index .Extra "To"}}<strong>{{.}}</strong>{{else}}Consortium's shared address{{end}}. Nothing is kept here except the link: the email is the only copy.</p>
+<p class="text-muted" style="margin-bottom:16px">Every adviser sees every link, so you can cover for each other. A link works for {{index .Extra "Days"}} days and can send up to {{index .Extra "Sends"}} results. It's deleted 30 days after it expires.</p>
+
+{{if not (index .Extra "To")}}
+<div class="flash flash-error" style="margin:0 0 16px">Set <code>RISK_CLIENT_EMAIL</code> in <code>.env</code> to Consortium's shared address. Until then clients can answer but can't send their results.</div>
+{{end}}
+
+<div class="settings-card">
+    <form method="POST" action="/adviser/clients">
+        <div class="form-group">
+            <label for="rc-names">Client's names</label>
+            <input type="text" id="rc-names" name="names" maxlength="{{index .Extra "Max"}}" placeholder="For example, Sam and Alex Citizen" autocomplete="off" required>
+            <p class="text-muted" style="font-size:12px;margin-top:4px">Shown to the client at the top of the questions, and in the email to Consortium.</p>
+        </div>
+        <button type="submit" class="btn btn-primary">Make a link</button>
+    </form>
+</div>
+
+{{if .Items}}
+<section class="section">
+    <h2>Links</h2>
+    <table class="rtable">
+        <thead><tr><th>Client</th><th>Made</th><th>Expires</th><th>Results sent</th><th>Link</th><th></th></tr></thead>
+        <tbody>
+        {{range .Items}}
+        <tr id="c{{.ID}}">
+            <td data-label="Client"><strong>{{.Names}}</strong>{{with .CreatedByName}}<br><span class="text-muted">by {{.}}</span>{{end}}</td>
+            <td data-label="Made">{{.Made}}</td>
+            <td data-label="Expires">{{if .Live}}{{.Expires}}{{else}}<span class="text-muted">Expired {{.Expires}}</span>{{end}}</td>
+            <td data-label="Results sent">{{if .Sends}}{{.Sends}} (last {{.Sent}}){{else}}None yet{{end}}</td>
+            <td data-label="Link">{{if .Live}}<button type="button" class="btn btn-sm" data-copy="{{.URL}}">Copy link</button> <a href="{{.URL}}" class="btn btn-sm" target="_blank" rel="noopener">Open</a>{{else}}<span class="text-muted">No longer works</span>{{end}}</td>
+            <td>
+                <form method="POST" action="/adviser/clients/{{.ID}}/delete">
+                    <button type="submit" class="btn btn-sm" data-confirm="Delete the link for {{.Names}}? It will stop working. Results already sent aren't affected." data-confirm-ok="Delete">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {{end}}
+        </tbody>
+    </table>
+</section>
+{{else}}
+<p class="text-muted" style="margin-top:16px">No links yet.</p>
+{{end}}
+{{end}}

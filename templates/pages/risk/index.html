@@ -3,12 +3,26 @@
 {{define "head"}}<link rel="stylesheet" href="{{asset "css/quiz.css"}}"><link rel="stylesheet" href="{{asset "css/risk.css"}}">{{end}}
 
 {{define "content"}}
-{{/* The Investment Risk Profile (RiskProfile in risk.go). risk.js draws every
-     step from #risk-data; the answers stay in the browser unless a member
-     emails the summary to themselves. It wears the money quiz's look (.mq,
+{{/* The Investment Risk Profile (RiskProfile in risk.go), and a client's
+     private copy (RiskClient in risk_client.go; "Closed" when its link can't
+     be used). risk.js draws every step from #risk-data; the answers stay in
+     the browser unless a member emails the summary to themselves or a client
+     sends it to Consortium. It wears the money quiz's look (.mq,
      quiz.css) with its own rules under .rp (risk.css). */}}
+{{with index .Extra "Closed"}}
+<div class="mq rp">
+    <div class="mq-view">
+        <section class="card">
+            <div class="eyebrow">Investment risk profile</div>
+            <h1>This link can't be used</h1>
+            <p>{{.}}</p>
+            <p class="small muted">Anyone can try the public <a href="/risk-profile">Investment Risk Profile</a>, but its results aren't sent to Consortium.</p>
+        </section>
+    </div>
+</div>
+{{else}}
 <div class="mq rp" data-risk>
-    {{if .User}}<p class="back"><a href="/learn/check">&larr; Check yourself</a></p>{{end}}
+    {{if and .User (not (index .Extra "Client"))}}<p class="back"><a href="/learn/check">&larr; Check yourself</a></p>{{end}}
     <div class="mq-view" data-risk-view>
         <section class="card hero">
             <div class="eyebrow">Investment risk profile</div>
@@ -20,4 +34,5 @@
 </div>
 <script type="application/json" id="risk-data" nonce="{{.Nonce}}">{{index .Extra "Data"}}</script>
 <script src="{{asset "js/risk.js"}}"></script>
+{{end}}
 {{end}}

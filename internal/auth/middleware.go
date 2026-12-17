@@ -66,6 +66,19 @@ func RequireAdmin(next http.Handler) http.Handler {
 	})
 }
 
+// RequireAdviser lets through admins and Consortium's advisers (users.
+// is_adviser), who may make clients' risk profile links and nothing else.
+func RequireAdviser(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		user := UserFromContext(r.Context())
+		if user == nil || (user.IsAdmin == 0 && user.IsAdviser == 0) {
+			http.Error(w, "Forbidden", http.StatusForbidden)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 // OptionalAuth sets the user in context if a valid session exists, but does not
 // redirect when there is no session. Use for public pages that show extra info
 // when the visitor happens to be logged in.

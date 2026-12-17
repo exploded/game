@@ -26,7 +26,7 @@
       "minYears": 5
     },
     {
-      "key": "aggressive",
+      "key": "high-growth",
       "growth": 92,
       "minYears": 7
     }
@@ -131,19 +131,19 @@
       "pic": "inflation",
       "o": [
         {
-          "t": "Keeping the $100,000 safe matters most to me",
+          "t": "Protecting my money matters most, even if inflation reduces its value",
           "v": 1
         },
         {
-          "t": "I'd like some growth, but not big ups and downs",
-          "v": 3
+          "t": "I'd like to keep up with inflation, with minimal risk",
+          "v": 2.5
         },
         {
-          "t": "My money needs to grow to keep up with rising prices",
-          "v": 4.5
+          "t": "I'd accept some ups and downs to grow my money above inflation",
+          "v": 4
         },
         {
-          "t": "I'll accept ups and downs to aim for more growth over time",
+          "t": "I'd accept large ups and downs for stronger long-term growth",
           "v": 6
         }
       ],
@@ -177,7 +177,7 @@
         {
           "t": "The most growth over time, accepting large falls",
           "v": 6,
-          "show": "aggressive"
+          "show": "high-growth"
         }
       ],
       "unsure": 3
@@ -209,83 +209,6 @@
       ],
       "unsure": 4,
       "unsureNote": "You weren't sure whether you could cover your living costs through a fall, so the tool took the cautious answer. The Budget Planner can help you work it out."
-    },
-    {
-      "id": "r07",
-      "area": "reward",
-      "kind": "goal",
-      "q": "What matters most to you when you invest?",
-      "why": "Your goal shapes the mix, but it isn't the only thing. A goal of growth still has to fit when you need the money and how you'd handle a fall.",
-      "explain": "Short-term falls are drops in value that may later come back. Long-term growth means the value rising over many years, with falls along the way.",
-      "o": [
-        {
-          "t": "Protecting my money from short-term falls",
-          "v": 1
-        },
-        {
-          "t": "A balance between steadiness and growth",
-          "v": 4
-        },
-        {
-          "t": "Growing my wealth over the longer term",
-          "v": 5
-        },
-        {
-          "t": "The most long-term growth, even with large ups and downs",
-          "v": 6
-        }
-      ],
-      "unsure": 3
-    },
-    {
-      "id": "r08",
-      "area": "swings",
-      "kind": "tol",
-      "q": "How would you feel if your investments were worth less than you put in for two years in a row?",
-      "why": "Markets don't always recover quickly. After some falls it has taken several years to get back to where things were.",
-      "explain": "This is different from a sudden fall: it's a long stretch of seeing a number lower than what you put in, while you wait to see whether it comes back.",
-      "o": [
-        {
-          "t": "Very uncomfortable. I'd probably sell",
-          "v": 1
-        },
-        {
-          "t": "Worried, and likely to rethink my investments",
-          "v": 2.5
-        },
-        {
-          "t": "Disappointed, but prepared to wait",
-          "v": 4
-        },
-        {
-          "t": "Fine staying invested, if my long-term plan still made sense",
-          "v": 5.5
-        }
-      ],
-      "unsure": 3
-    },
-    {
-      "id": "r11",
-      "area": "reward",
-      "kind": "tol",
-      "q": "How do you feel about taking risk with your investments?",
-      "why": "A mix only works if you can stick with it. How you feel about risk matters as much as what the numbers say.",
-      "explain": "Risk here means the chance that your investments fall in value, at least for a while. Taking less risk usually means steadier but slower growth. Taking more means more growth on average, with bigger falls along the way.",
-      "o": [
-        {
-          "t": "Losing money worries me, so I'd rather take less risk, even if my money grows more slowly",
-          "v": 1
-        },
-        {
-          "t": "I know that avoiding risk can mean missing out on growth",
-          "v": 3.5
-        },
-        {
-          "t": "I accept that aiming for the most growth means some losses along the way",
-          "v": 6
-        }
-      ],
-      "unsure": 3
     },
     {
       "id": "r10",

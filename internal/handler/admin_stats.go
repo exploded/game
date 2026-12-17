@@ -74,6 +74,7 @@ var statMonthRows = []statCol{
 	{"Risk profiles started", []string{stats.RiskStart}},
 	{"Risk profiles finished", []string{stats.RiskFinish}},
 	{"Risk profiles emailed", []string{stats.RiskEmail}},
+	{"Client risk profiles sent to Consortium", []string{stats.RiskClientSend}},
 	{"Scam checks started", []string{stats.ScamCheckStart}},
 	{"Scam checks finished", []string{stats.ScamCheckFinish}},
 	{"Scam Smart trainings started", []string{stats.ScamTrainStart}},

@@ -53,6 +53,7 @@ worked out but aren't written yet.
 | A4 | Invite from a friend | A player enters a friend's email under **Invite a friend** on a game's home page | Built |
 | A5 | New listing at S&P 500 size (admins only) | `market.CheckListings` finds a new NYSE or Nasdaq listing that has traded at a market cap of US$20 billion or more | Built |
 | A6 | Risk profile summary | A member presses **Email it to me** at the end of `/risk-profile` | Built |
+| A7 | Client's risk profile, to Consortium | A client presses **Send to Consortium Private Wealth** at the end of their private link (`/risk-profile/client/{token}`) | Built |
 
 - **A1** has a link and a 6-digit code. The link suits someone reading on the
   same device. The code suits someone who reads email on their phone but plays
@@ -68,6 +69,16 @@ worked out but aren't written yet.
   Account email because they asked for it, so it goes even if they've turned
   other email off. The answers exist only in this email: nothing else is
   stored. Limited to 3 an hour from one address.
+- **A7** (`risk_client`) goes to Consortium's shared address
+  (`RISK_CLIENT_EMAIL`), not to the client, for their file: the client's
+  names (as the adviser typed them when making the link), when it was sent,
+  the question version (`riskVersion`), who made the link and when, the
+  profile they chose (and the suggested one), its mix, anything the tool
+  pointed out, their answers and the general advice warning they accepted.
+  Rob asked for the answers, the date and the names. It's queued with
+  `ToAddress` and Reply-To `MAIL_REPLY_TO`. Its subject and body are cleared
+  from the outbox once sent (kept if it failed). A link sends at most 5, and
+  each IP 10 an hour.
 - **A4** goes to someone who isn't a user yet, so it has no settings
   unsubscribe link. It's sent once per address per game, only to addresses
   with no account, and each player can send one per game. It says who entered

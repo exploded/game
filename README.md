@@ -41,6 +41,7 @@ All settings come from `.env` (or the environment, which takes priority):
 | `MAIL_FROM` | Sender, such as `The Investor Project <hello@thewealthlab.au>`. Must be an SES identity. |
 | `MAIL_REPLY_TO` | Reply-To on every email, such as `info@consortiumpw.com.au`, so replies reach Consortium |
 | `NEWS_SENDER` | Sender name and postal address for the newsletter footer. Newsletters can't be sent without it (Spam Act). |
+| `RISK_CLIENT_EMAIL` | Consortium's shared address for clients' risk profiles from `/adviser/clients` links: `Consortium Private Wealth <info@consortiumpw.com.au>` in production. Without it (or if it isn't a valid address) clients can answer but not send. |
 | `ADMIN_EMAIL` | Comma-separated emails that get the admin pages |
 | `PORT` | Listen port. Default `8888`. |
 | `PROD` | `1` in production: HSTS, and listens on `127.0.0.1` only |

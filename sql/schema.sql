@@ -33,7 +33,8 @@ CREATE TABLE IF NOT EXISTS users (
     last_game_id INTEGER REFERENCES games(id) ON DELETE SET NULL, -- the game the game bar last showed
     email_token TEXT    NOT NULL UNIQUE,                    -- random; identifies the user in unsubscribe links
     blocked_at  TEXT,                                       -- NULL = can sign in; set = an admin blocked them
-    age_confirmed_at TEXT                                   -- when they ticked "I'm 18 or older" on /welcome; NULL = signed up before 1 Nov 2026 or skipped it
+    age_confirmed_at TEXT,                                  -- when they ticked "I'm 18 or older" on /welcome; NULL = signed up before 1 Nov 2026 or skipped it
+    is_adviser  INTEGER NOT NULL DEFAULT 0                  -- 1 = one of Consortium's advisers: can make client risk profile links (risk_client.go), nothing else
 );
 
 --------------------------------------------------------------------------------
@@ -849,6 +850,21 @@ CREATE TABLE IF NOT EXISTS push_prefs (
     enabled    INTEGER NOT NULL,
     updated_at TEXT    NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (user_id, category)
+);
+
+-- Private links to the Investment Risk Profile for Consortium Private Wealth's
+-- clients (risk_client.go). An adviser (users.is_adviser) or admin makes one
+-- per client at /adviser/clients; the client's result is emailed to Consortium's shared
+-- address, never stored here. A row is deleted 30 days after it expires.
+CREATE TABLE IF NOT EXISTS risk_clients (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    token      TEXT    NOT NULL UNIQUE,              -- the link's /risk-profile/client/{token}
+    names      TEXT    NOT NULL,                     -- the client's names, as the adviser typed them
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at TEXT    NOT NULL DEFAULT (datetime('now')),
+    expires_at TEXT    NOT NULL,
+    sends      INTEGER NOT NULL DEFAULT 0,           -- results sent from it
+    sent_at    TEXT                                  -- the last one
 );
 
 -- Server secrets that must survive a restart (the CSRF token key).

@@ -393,6 +393,17 @@ type ReferralBonuse struct {
 	CreatedAt   string
 }
 
+type RiskClient struct {
+	ID        int64
+	Token     string
+	Names     string
+	CreatedBy sql.NullInt64
+	CreatedAt string
+	ExpiresAt string
+	Sends     int64
+	SentAt    sql.NullString
+}
+
 type Session struct {
 	ID        string
 	UserID    int64
@@ -587,6 +598,7 @@ type User struct {
 	EmailToken     string
 	BlockedAt      sql.NullString
 	AgeConfirmedAt sql.NullString
+	IsAdviser      int64
 }
 
 type UserAchievement struct {

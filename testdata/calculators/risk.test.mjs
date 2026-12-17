@@ -60,14 +60,14 @@ test("not being able to afford a fall caps the result", () => {
 });
 
 test("knowledge never moves the result", () => {
-    for (const base of [{}, { r02: 0, r08: 0, r10: 0, r11: 0 }, { r04: 1, r05: 1, r07: 1 }, { r01: 1 }]) {
+    for (const base of [{}, { r02: 0, r10: 0 }, { r04: 1, r05: 1 }, { r01: 1 }]) {
         const levels = QS[at.r03].o.map((_, i) => run(answers({ ...base, r03: i }), "protect").level);
         assert.equal(new Set(levels).size, 1, JSON.stringify(base));
     }
 });
 
 test("Rob's example (maximum growth, but sell after a fall) is a conflict to settle, not a profile", () => {
-    const a = answers({ r02: 0, r08: 0, r10: 0, r11: 0 });
+    const a = answers({ r02: 0, r10: 0 });
     const s = risk.score(QS, PS, a);
     assert.ok(s.conflicts.includes("goals-falls"));
     // Going with the falls answers stays with tolerance; going with the
@@ -76,33 +76,25 @@ test("Rob's example (maximum growth, but sell after a fall) is a conflict to set
     assert.equal(risk.suggest(s, N, "grow").level, risk.roundCautious((s.T + s.G) / 2, N));
     assert.ok(risk.suggest(s, N, "grow").level < N);
     // Goals one level above tolerance is no conflict.
-    assert.ok(!run(answers({ r02: 2, r08: 2, r10: 1, r11: 1, r04: 2, r05: 1, r07: 1 })).conflicts.includes("goals-falls"));
+    assert.ok(!run(answers({ r02: 2, r10: 1, r04: 2, r05: 1 })).conflicts.includes("goals-falls"));
 });
 
-test("calm after a sharp fall but not a long one is pointed out", () => {
-    assert.ok(run(answers({ r02: 2, r08: 1 })).conflicts.includes("fall-wait"));
-    assert.ok(run(answers({ r02: 2, r08: 0 })).conflicts.includes("fall-wait"));
-    assert.ok(!run(answers({ r02: 2, r08: 2 })).conflicts.includes("fall-wait"));
-    assert.ok(!run(answers({ r02: 1, r08: 0 })).conflicts.includes("fall-wait"));
-});
-
-test("protecting the $100,000 and maximising growth together is pointed out", () => {
-    assert.ok(run(answers({ r04: 0 })).conflicts.includes("protect-max"));
-    assert.ok(run(answers({ r04: 0, r07: 0 })).conflicts.includes("protect-max")); // r05 still at the top
-    assert.ok(!run(answers({ r04: 0, r05: 2, r07: 2 })).conflicts.includes("protect-max"));
+test("protecting your money and the most growth together is pointed out", () => {
+    assert.ok(run(answers({ r04: 0 })).conflicts.includes("protect-max")); // r05 still at the top
+    assert.ok(!run(answers({ r04: 0, r05: 2 })).conflicts.includes("protect-max"));
     assert.ok(!run(answers({ r04: 1 })).conflicts.includes("protect-max"));
 });
 
 test("an answer that counts for nothing leaves the rest alone", () => {
     const skip = QS[at.r10].o.findIndex(o => o.skip);
     const s = risk.score(QS, PS, answers({ r10: skip }));
-    assert.equal(s.T, (QS[at.r02].o[top[at.r02]].v + QS[at.r08].o[top[at.r08]].v + QS[at.r11].o[top[at.r11]].v) / 3);
+    assert.equal(s.T, QS[at.r02].o[top[at.r02]].v);
 });
 
 test("levels are six equal bands, a boundary going to the lower one", () => {
     // Every answer at one level gives that level.
     for (let level = 1; level <= N; level++) assert.equal(risk.roundCautious(level, N), level);
-    // The bands are 5/6 wide: Defensive up to 1.83, Aggressive from 5.17.
+    // The bands are 5/6 wide: Defensive up to 1.83, High Growth from 5.17.
     assert.equal(risk.roundCautious(1 + 5 / 6, N), 1);
     assert.equal(risk.roundCautious(1.84, N), 2);
     assert.equal(risk.roundCautious(1 + 25 / 6, N), 5);
@@ -120,7 +112,7 @@ test("levels are six equal bands, a boundary going to the lower one", () => {
 // Defensive came out in 23 of its 9,600 answer sets (0.24%), and money needed
 // within a year could still come out Growth.
 test("every profile is reachable, and money needed soon never goes above the first", () => {
-    const ids = ["r01", "r02", "r04", "r05", "r06", "r07", "r08", "r11", "r10"];
+    const ids = ["r01", "r02", "r04", "r05", "r06", "r10"];
     const all = Array(N + 1).fill(0), free = Array(N + 1).fill(0);
     let soonAbove = 0, calm = 0;
     const a = answers({ r03: 0 });

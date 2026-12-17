@@ -215,6 +215,7 @@ func run(ctx context.Context, q *db.Queries, rawDB *sql.DB, loc *time.Location, 
 	jobs.Run("clean sessions", func() {
 		q.DeleteExpiredSessions(ctx)
 		q.DeleteOldLoginRequests(ctx)
+		q.DeleteOldRiskClients(ctx) // client risk profile links, 30 days after they expire
 	})
 
 	// 8. Usage counts (/admin/stats): write the minute's counts, and once a

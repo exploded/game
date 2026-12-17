@@ -41,6 +41,7 @@ const (
 	RiskStart       = "risk_start"        // the Investment Risk Profile started (/risk-profile)
 	RiskFinish      = "risk_finish"       // and reached its results
 	RiskEmail       = "risk_email"        // a member emailed themselves the result
+	RiskClientSend  = "risk_client_send"  // a client's result sent to Consortium from a private link
 	ScamCheckStart  = "scam_check_start"  // the scam check started (/scams/check)
 	ScamCheckFinish = "scam_check_finish" // and reached its result
 	ScamTrainStart  = "scam_train_start"  // the Scam Smart training started (/scams/training)

@@ -1,10 +1,12 @@
 // The Investment Risk Profile (/risk-profile). A general advice warning to
-// accept, then ten questions, one at a time, from #risk-data (RiskProfile in
+// accept, then seven questions, one at a time, from #risk-data (RiskProfile in
 // internal/handler/risk.go), then a suggested
 // profile, a check of what a bad year would mean, and the results: what the
 // mix has done in dollars, every profile compared and a small calculator.
 // The answers stay in this browser: nothing is saved, and they're sent only
-// when a member asks for the summary by email. /stats/play counts starts and
+// when a member asks for the summary by email, or when a client of
+// Consortium's, on their private link (D.client, risk_client.go), sends it
+// to Consortium. /stats/play counts starts and
 // finishes, nothing else. The scoring rules are explained in risk.go.
 (function () {
     "use strict";
@@ -62,10 +64,7 @@
         s.meansCap = means.length ? Math.min.apply(null, means) : n;
         s.conflicts = [];
         if (s.G - s.T >= 2) s.conflicts.push("goals-falls");
-        var fall = byID(questions, answers, "r02"), wait = byID(questions, answers, "r08");
-        if (fall !== null && wait !== null && fall >= 4 && wait <= 2.5) s.conflicts.push("fall-wait");
-        var protect = byID(questions, answers, "r04"), most = Math.max(byID(questions, answers, "r05") || 0, byID(questions, answers, "r07") || 0);
-        if (protect === 1 && most === 6) s.conflicts.push("protect-max");
+        if (byID(questions, answers, "r04") === 1 && byID(questions, answers, "r05") === 6) s.conflicts.push("protect-max");
         return s;
     }
     // comfort is the level the player's feelings and goals point to. choice
@@ -102,6 +101,7 @@
     var view = root.querySelector("[data-risk-view]");
     var printEl = root.querySelector("[data-risk-print]");
     var QS = D.questions, PS = D.profiles, N = PS.length, AREAS = {}, CONFLICTS = {}, PBYKEY = {};
+    var CLIENT = D.client || null; // { names, send } on a client's private link
     D.areas.forEach(function (a) { AREAS[a.key] = a.name; });
     D.conflicts.forEach(function (c) { CONFLICTS[c.id] = c; });
     PS.forEach(function (p, i) { PBYKEY[p.key] = i; });
@@ -191,13 +191,14 @@
 
     function renderIntro() {
         view.innerHTML = '<section class="card hero">' + RINGS +
-            '<div class="eyebrow">Investment risk profile</div><h1>What kind of investor are you?</h1>' +
+            '<div class="eyebrow">Investment risk profile' + (CLIENT ? ' for ' + esc(CLIENT.names) : '') + '</div><h1>What kind of investor are you?</h1>' +
+            (CLIENT ? '<p>Consortium Private Wealth has asked you to fill this in. At the end you can send your answers and your result to them.</p>' : '') +
             '<p class="muted">' + QS.length + ' everyday questions about your money, your plans and how you feel when markets move. Each one explains why it matters. At the end you\'ll see which of ' + N + ' investment mixes may suit you, and what that mix has done to real dollars in good years and bad.</p>' +
             '<p><b>Before you start, pick the money you want to think about:</b> savings you\'ve invested or might invest, such as a lump sum or what you\'re putting aside each month. Every question is about that money.</p>' +
-            '<div class="facts"><span class="fact">About 5 to 7 minutes</span><span class="fact">No sign-up</span><span class="fact">Your answers stay on this device</span></div>' +
+            '<div class="facts"><span class="fact">About 5 minutes</span><span class="fact">No sign-up</span><span class="fact">' + (CLIENT ? "Nothing is sent until you choose" : "Your answers stay on this device") + '</span></div>' +
             '<div class="row"><button type="button" class="btn light" data-act="start">Start</button></div></section>' +
             '<section class="card"><h3>What you\'ll find out</h3><ul class="rp-list">' +
-            '<li><b>What type of investor you may be</b>, from Defensive to Aggressive.</li>' +
+            '<li><b>What type of investor you may be</b>, from Defensive to High Growth.</li>' +
             '<li><b>What might happen to your money</b> with that mix, in dollars, in an ordinary year and a bad one.</li>' +
             '<li><b>Whether you\'re comfortable with that</b>: you can look at every other mix and change your mind.</li></ul>' +
             '<p class="small muted">There are no right answers, and more risk isn\'t better. If a question doesn\'t make sense, tap &ldquo;I\'m not sure what this means&rdquo;.</p></section>' +
@@ -376,14 +377,24 @@
             notesHTML(S.sug.conflicts) + '</section>' +
             '<section class="card"><h2>Important to know</h2><ul class="rp-list">' + D.risks.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join("") + '</ul></section>' +
             (links.length ? '<section class="card"><h3>Learn more</h3>' + chips(links) + '</section>' : "") +
-            '<section class="card"><h3>Keep a copy</h3><div class="row">' +
+            (CLIENT ? sendSection() : '<section class="card"><h3>Keep a copy</h3><div class="row">' +
             '<button type="button" class="btn ghost rp-no-app" data-act="print">Print or save as PDF</button>' +
             (D.member ? '<button type="button" class="btn ghost" data-act="email"' + (S.sent === "sending" || S.sent === "sent" ? " disabled" : "") + '>' + (S.sent === "sent" ? "Emailed to you" : "Email it to me") + '</button>'
                 : '<a class="btn ghost" href="/login?next=%2Frisk-profile">Sign in to email it</a>') + '</div>' +
-            '<p class="small muted" data-out="sent">' + (D.member ? "The email goes only to your own address." : "Signing in starts the questions again: your answers aren\'t kept.") + '</p></section>' +
+            '<p class="small muted" data-out="sent">' + (D.member ? "The email goes only to your own address." : "Signing in starts the questions again: your answers aren\'t kept.") + '</p></section>') +
             '<div class="row"><button type="button" class="btn ghost" data-act="restart">Start again</button></div>' +
             '<p class="disclaimer">Figures: ' + esc(D.source) + '. ' + esc(D.disclaimer) + '</p>';
         updateFigures();
+    }
+
+    // sendSection is a client's "Send to Consortium" in place of "Keep a copy".
+    function sendSection() {
+        var busy = S.sent === "sending" || S.sent === "sent";
+        return '<section class="card"><h3>Send to Consortium Private Wealth</h3>' +
+            '<p>This sends your names (' + esc(CLIENT.names) + '), today\'s date, your answers and your result to Consortium Private Wealth for your file. The Investor Project doesn\'t keep a copy.</p>' +
+            '<div class="row"><button type="button" class="btn" data-act="email"' + (busy ? " disabled" : "") + '>' + (S.sent === "sent" ? "Sent to Consortium" : "Send to Consortium Private Wealth") + '</button>' +
+            '<button type="button" class="btn ghost rp-no-app" data-act="print">Print or save as PDF</button></div>' +
+            '<p class="small muted" data-out="sent">' + (S.sent === "sent" ? "Sent. Your adviser will have it shortly." : "If you change your answers afterwards, you can send them again.") + '</p></section>';
     }
 
     function updateFigures() {
@@ -442,6 +453,7 @@
         }
         var p = profile(S.chosen), st = p.stats, A = S.amount;
         printEl.appendChild(el("h1", "My indicative investment risk profile: " + p.name));
+        if (CLIENT) printEl.appendChild(el("p", "For " + CLIENT.names));
         printEl.appendChild(el("p", "The Investor Project · " + new Date().toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })));
         printEl.appendChild(el("p", p.growth + "% growth investments, " + (100 - p.growth) + "% defensive investments." +
             (S.chosen !== S.sug.level ? " (My answers suggested " + profile(S.sug.level).name + "; I chose " + p.name + ".)" : "")));
@@ -479,12 +491,15 @@
     }
     window.addEventListener("beforeprint", fillPrint);
 
+    // sendEmail emails a member their summary, or sends a client's result to
+    // Consortium from their private link (no session there, so no CSRF
+    // token: the link is the permission).
     function sendEmail() {
         var csrf = "";
         try { csrf = JSON.parse(document.body.getAttribute("hx-headers:inherited") || "{}")["X-CSRF-Token"] || ""; } catch (e) { /* none */ }
         S.sent = "sending";
         renderResults();
-        fetch("/risk-profile/email", {
+        fetch(CLIENT ? CLIENT.send : "/risk-profile/email", {
             method: "POST",
             credentials: "same-origin",
             redirect: "manual", // signed out: RequireAuth redirects to /login, which mustn't read as sent
@@ -497,11 +512,11 @@
                 conflicts: S.sug.conflicts.join(",")
             })
         }).then(function (r) {
-            if (r.status === 204) { S.sent = "sent"; renderResults(); say("Sent. Check your inbox in a minute or two."); return; }
-            if (r.type === "opaqueredirect" || r.status === 401 || r.status === 403) {
+            if (r.status === 204) { S.sent = "sent"; renderResults(); if (!CLIENT) say("Sent. Check your inbox in a minute or two."); return; }
+            if (!CLIENT && (r.type === "opaqueredirect" || r.status === 401 || r.status === 403)) {
                 S.sent = ""; renderResults(); say("You've been signed out. Print or save it as a PDF instead, or sign in and go through the questions again."); return;
             }
-            if (r.status === 429) { S.sent = ""; renderResults(); say("That's the most emails for now. Try again later."); return; }
+            if (r.status === 429) { S.sent = ""; renderResults(); say(CLIENT ? "That's the most sends for now. Try again later, or print or save it as a PDF." : "That's the most emails for now. Try again later."); return; }
             // RiskEmail's refusals are plain text; anything else (a busy
             // page, a server error) gets a fixed message, never its markup.
             var plain = (r.headers.get("Content-Type") || "").indexOf("text/plain") === 0;

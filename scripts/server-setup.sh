@@ -30,6 +30,7 @@ SES_REGION=ap-southeast-2
 MAIL_FROM=The Investor Project <hello@investorproject.au>
 MAIL_REPLY_TO=info@consortiumpw.com.au
 NEWS_SENDER=
+RISK_CLIENT_EMAIL=Consortium Private Wealth <info@consortiumpw.com.au>
 ADMIN_EMAIL=
 PORT=8888
 PROD=1

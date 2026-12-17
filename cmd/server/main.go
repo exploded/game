@@ -149,6 +149,8 @@ func main() {
 		log.Fatalf("email templates: %v", err)
 	}
 	h.SetMailer(mailer)
+	// Where clients' risk profiles go: Consortium's shared address.
+	h.SetRiskClientEmail(os.Getenv("RISK_CLIENT_EMAIL"))
 	jobs.Go("email worker", func() { mailer.Run(ctx) })
 
 	// The phone apps: the IDs for the files that let links open the app, and

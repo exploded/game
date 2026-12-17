@@ -121,6 +121,7 @@ var addedColumns = []struct{ table, column, ddl string }{
 	{"stocks", "listing", "TEXT NOT NULL DEFAULT 'sp500'"},
 	{"videos", "classify_attempts", "INTEGER NOT NULL DEFAULT 0"},
 	{"video_stocks", "source", "TEXT NOT NULL DEFAULT 'claude'"},
+	{"users", "is_adviser", "INTEGER NOT NULL DEFAULT 0"},
 }
 
 // onceMigrations run exactly once per database, in order. Each is recorded in

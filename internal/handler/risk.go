@@ -15,7 +15,7 @@ import (
 )
 
 // The Investment Risk Profile tool (/risk-profile), from Rob's brief of
-// 14 December 2026. Ten plain-English questions, one at a time, after a
+// 14 December 2026. Seven plain-English questions, one at a time, after a
 // general advice warning the player accepts (Rob, 15 December 2026). They
 // teach as they go and end in one of Consortium's profiles, then what that mix has done
 // in dollars, a comparison of every profile and a small calculator. It's
@@ -29,7 +29,7 @@ import (
 // scored into the profile; contradictory answers were averaged away; and
 // Defensive came out in only 23 of the 9,600 possible answer sets. Here:
 //
-//   - each answer is a level from 1 (Defensive) to 6 (Aggressive);
+//   - each answer is a level from 1 (Defensive) to 6 (High Growth);
 //   - comfort is 60% tolerance for falls (questions of Kind "tol") and 40%
 //     goals ("goal"), turned into a level by cutting 1 to 6 into six equal
 //     bands, a boundary going to the lower level (roundCautious in risk.js:
@@ -48,7 +48,7 @@ import (
 
 // riskVersion goes with an emailed summary. Change it whenever a question, an
 // option or its level changes.
-const riskVersion = "risk-v3"
+const riskVersion = "risk-v4"
 
 // riskProfile is one of Consortium's investment profiles.
 type riskProfile struct {
@@ -71,8 +71,12 @@ type riskProfile struct {
 // split across the asset classes in the proportions of the PDF's nearest
 // profile (rounded to 0.5%), and the minimum timeframes follow the PDF's,
 // except Balanced's: Rob said money needed in 3 to 5 years should go no
-// further than Moderate, so Balanced needs 5 years. Everything else reads
-// this table, so swapping it is the whole change.
+// further than Moderate, so Balanced needs 5 years. On 17 December 2026 he
+// renamed Aggressive to High Growth and listed "Minimum of seven years"
+// against all six; that isn't applied, because MinYears is the timeframe
+// cap and seven for all would leave anyone needing the money sooner at
+// Defensive (asked of Rob). Everything else reads this table, so swapping it
+// is the whole change.
 var riskProfiles = []riskProfile{
 	{Key: "defensive", Name: "Defensive", Growth: 10, Mix: [6]float64{4.5, 3, 2.5, 51.5, 14, 24.5}, MinYears: 0,
 		About: "A Defensive mix puts protecting what you have ahead of growth. It's mostly cash and fixed interest, with a little in shares and property. Its value usually moves only a little, but over long periods it grows slowly, and some years it may not keep up with rising prices."},
@@ -84,8 +88,8 @@ var riskProfiles = []riskProfile{
 		About: "A Balanced mix seeks a balance between growing your money over time and reducing the impact of market ups and downs. It generally combines shares, property, fixed interest and cash. Markets will move, including periods when it loses value. The important question is whether you're comfortable going through those while you work towards longer-term goals."},
 	{Key: "growth", Name: "Growth", Growth: 75, Mix: [6]float64{38.5, 27.5, 9, 17.5, 2.5, 5}, MinYears: 5,
 		About: "A Growth mix puts growing your money over the long term ahead of a smooth ride. Most of it is in shares and property. Losing years come more often than with the mixes above, and bad ones are deeper, so it's generally for money you won't need for some years."},
-	{Key: "aggressive", Name: "Aggressive", Growth: 92, Mix: [6]float64{46, 37, 9, 5.5, 1, 1.5}, MinYears: 7,
-		About: "An Aggressive mix is almost all shares and property, aiming for the most growth over the long term. Its value can fall sharply and take years to recover. It's generally for money you won't need for a long time, held by someone who can sit through large falls without selling."},
+	{Key: "high-growth", Name: "High Growth", Growth: 92, Mix: [6]float64{46, 37, 9, 5.5, 1, 1.5}, MinYears: 7,
+		About: "A High Growth mix is almost all shares and property, aiming for the most growth over the long term. Its value can fall sharply and take years to recover. It's generally for money you won't need for a long time, held by someone who can sit through large falls without selling."},
 }
 
 func init() {
@@ -112,7 +116,7 @@ var riskAreas = []riskArea{
 }
 
 // riskOpt is one answer. V depends on the question's Kind: a level from 1
-// (Defensive) to 6 (Aggressive) for "tol" and "goal", the most risky level the
+// (Defensive) to 6 (High Growth) for "tol" and "goal", the most risky level the
 // answer allows for "means", the years until the money is needed for "time",
 // and 1 to 5 for "know".
 type riskOpt struct {
@@ -182,10 +186,10 @@ var riskQuestions = []riskQuestion{
 		Why:     "Avoiding losses doesn't mean avoiding risk. Money that grows more slowly than prices buys less each year, even though the dollar amount never falls.",
 		Explain: "Inflation is prices rising over time. With inflation of 3% a year, something that costs $100,000 today would cost about $134,400 in 10 years. Money earning less than that would buy less at the end than it did at the start.",
 		Opts: []riskOpt{
-			{Text: "Keeping the $100,000 safe matters most to me", V: 1},
-			{Text: "I'd like some growth, but not big ups and downs", V: 3},
-			{Text: "My money needs to grow to keep up with rising prices", V: 4.5},
-			{Text: "I'll accept ups and downs to aim for more growth over time", V: 6},
+			{Text: "Protecting my money matters most, even if inflation reduces its value", V: 1},
+			{Text: "I'd like to keep up with inflation, with minimal risk", V: 2.5},
+			{Text: "I'd accept some ups and downs to grow my money above inflation", V: 4},
+			{Text: "I'd accept large ups and downs for stronger long-term growth", V: 6},
 		},
 		Unsure: 3, UnsureNote: "You weren't sure how inflation affects savings. Our compound interest calculator shows how growth and rising prices add up over time."},
 	{ID: "r05", Area: "reward", Kind: "goal", Pic: "approaches",
@@ -196,7 +200,7 @@ var riskQuestions = []riskQuestion{
 			{Text: "Lower returns, with fairly small ups and downs", V: 1, Show: "defensive"},
 			{Text: "A balance between growth and steadiness", V: 4, Show: "balanced"},
 			{Text: "More growth, with bigger ups and downs", V: 5, Show: "growth"},
-			{Text: "The most growth over time, accepting large falls", V: 6, Show: "aggressive"},
+			{Text: "The most growth over time, accepting large falls", V: 6, Show: "high-growth"},
 		},
 		Unsure: 3},
 	{ID: "r06", Area: "means", Kind: "means",
@@ -210,41 +214,6 @@ var riskQuestions = []riskQuestion{
 			{Text: "Yes, I have enough income or other savings", V: 6},
 		},
 		Unsure: 4, UnsureNote: "You weren't sure whether you could cover your living costs through a fall, so the tool took the cautious answer. The Budget Planner can help you work it out."},
-	{ID: "r07", Area: "reward", Kind: "goal",
-		Q:       "What matters most to you when you invest?",
-		Why:     "Your goal shapes the mix, but it isn't the only thing. A goal of growth still has to fit when you need the money and how you'd handle a fall.",
-		Explain: "Short-term falls are drops in value that may later come back. Long-term growth means the value rising over many years, with falls along the way.",
-		Opts: []riskOpt{
-			{Text: "Protecting my money from short-term falls", V: 1},
-			{Text: "A balance between steadiness and growth", V: 4},
-			{Text: "Growing my wealth over the longer term", V: 5},
-			{Text: "The most long-term growth, even with large ups and downs", V: 6},
-		},
-		Unsure: 3},
-	{ID: "r08", Area: "swings", Kind: "tol",
-		Q:       "How would you feel if your investments were worth less than you put in for two years in a row?",
-		Why:     "Markets don't always recover quickly. After some falls it has taken several years to get back to where things were.",
-		Explain: "This is different from a sudden fall: it's a long stretch of seeing a number lower than what you put in, while you wait to see whether it comes back.",
-		Opts: []riskOpt{
-			{Text: "Very uncomfortable. I'd probably sell", V: 1},
-			{Text: "Worried, and likely to rethink my investments", V: 2.5},
-			{Text: "Disappointed, but prepared to wait", V: 4},
-			{Text: "Fine staying invested, if my long-term plan still made sense", V: 5.5},
-		},
-		Unsure: 3},
-	// r11 replaced r09 (how much of your savings this money is) at Rob's
-	// request of 15 December 2026, after the wording of Vanguard's investor
-	// style quiz, which he liked.
-	{ID: "r11", Area: "reward", Kind: "tol",
-		Q:       "How do you feel about taking risk with your investments?",
-		Why:     "A mix only works if you can stick with it. How you feel about risk matters as much as what the numbers say.",
-		Explain: "Risk here means the chance that your investments fall in value, at least for a while. Taking less risk usually means steadier but slower growth. Taking more means more growth on average, with bigger falls along the way.",
-		Opts: []riskOpt{
-			{Text: "Losing money worries me, so I'd rather take less risk, even if my money grows more slowly", V: 1},
-			{Text: "I know that avoiding risk can mean missing out on growth", V: 3.5},
-			{Text: "I accept that aiming for the most growth means some losses along the way", V: 6},
-		},
-		Unsure: 3},
 	{ID: "r10", Area: "swings", Kind: "tol",
 		Q:       "Have you had money invested when markets fell sharply, for example in 2008 or early 2020? What did you do?",
 		Why:     "What people actually did in a real fall is often a better guide than what they think they'd do.",
@@ -273,10 +242,8 @@ var riskConflicts = []riskConflict{
 		"You're comfortable with more ups and downs than this mix has, but money you'll need soon has less time to recover from a fall. A mix with more growth assets could leave you selling at a low."},
 	{"means-cap", "What you could afford to lose limits the mix",
 		"You're comfortable with more ups and downs than this mix has, but if a fall meant selling investments to pay your living costs, a temporary fall would become a permanent loss."},
-	{"fall-wait", "A quick fall and a long one feel different",
-		"You'd sit tight through a 20% fall, but you'd think about selling if your investments stayed down for two years. Markets don't always recover quickly, so it's worth being ready for a long wait as well as a sharp fall."},
-	{"protect-max", "Protecting the $100,000, and maximising growth",
-		"You said protecting your original money is your main priority, and also that maximising growth matters most. Both can't come first: the mixes that have grown most are the ones that fell furthest along the way."},
+	{"protect-max", "Protecting your money, and the most growth",
+		"You said protecting your money matters most, and also that you'd choose the most growth over time, accepting large falls. Both can't come first: the mixes that have grown most are the ones that fell furthest along the way."},
 }
 
 // riskWarning is the general advice warning the player accepts before the
@@ -314,13 +281,21 @@ func riskSource() string {
 
 // RiskProfile is the Investment Risk Profile tool (GET /risk-profile).
 func (h *Handler) RiskProfile(w http.ResponseWriter, r *http.Request) {
+	h.render(w, r, "risk/index", "", PageData{
+		Title: "Investment Risk Profile",
+		Extra: map[string]any{"Data": jsonForScript(h.riskPageData(r))},
+	})
+}
+
+// riskPageData is everything risk.js needs, as the page's #risk-data.
+func (h *Handler) riskPageData(r *http.Request) map[string]any {
 	user := auth.UserFromContext(r.Context())
 	courses, gameURL := h.learnLinkData(r.Context(), user)
 	links := map[string][]learnLink{}
 	for k, keys := range riskLinkKeys {
 		links[k] = resolveLinks(keys, courses, gameURL)
 	}
-	data := map[string]any{
+	return map[string]any{
 		"version":    riskVersion,
 		"member":     user != nil,
 		"assets":     riskAssets,
@@ -334,10 +309,6 @@ func (h *Handler) RiskProfile(w http.ResponseWriter, r *http.Request) {
 		"source":     riskSource(),
 		"disclaimer": learnDisclaimer(),
 	}
-	h.render(w, r, "risk/index", "", PageData{
-		Title: "Investment Risk Profile",
-		Extra: map[string]any{"Data": jsonForScript(data)},
-	})
 }
 
 // riskEmail is the data of the risk_profile email.
@@ -358,16 +329,37 @@ type riskEmail struct {
 type riskEmailLine struct{ Label, Value string }
 
 // RiskEmail emails a member the summary of their result (POST
-// /risk-profile/email). risk.js sends the answers (option indexes, -1 for
-// "still not sure"), the suggested and chosen profiles and the conflicts it
-// found. They're checked against the bank, written into the email and not
-// kept anywhere else: the email goes only to the member's own address.
+// /risk-profile/email). The email goes only to the member's own address.
 func (h *Handler) RiskEmail(w http.ResponseWriter, r *http.Request) {
 	user := auth.UserFromContext(r.Context())
-	bad := func(msg string) { http.Error(w, msg, http.StatusBadRequest) }
-	if r.FormValue("version") != riskVersion {
-		bad("The questions were updated while you had this page open, so this result can't be emailed. Print or save it as a PDF instead, or reload and answer again.")
+	data, msg := readRiskResult(r)
+	if msg != "" {
+		http.Error(w, msg, http.StatusBadRequest)
 		return
+	}
+	data.Figures = riskFigures(data.Profile.Stats)
+	if _, err := h.mailer.ToUser(r.Context(), user.ID, mail.Account, "risk_profile", data); err != nil {
+		slog.Error("risk profile email", "error", err)
+		http.Error(w, "Couldn't send the email. Please try again.", http.StatusInternalServerError)
+		return
+	}
+	stats.Add(stats.RiskEmail, "")
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// riskStaleVersion is the refusal when the questions changed while the page
+// was open.
+const riskStaleVersion = "The questions were updated while you had this page open, so this result can't be sent. Print or save it as a PDF instead, or reload and answer again."
+
+// readRiskResult reads a finished profile as risk.js sends it (sendResult):
+// the answers (option indexes, -1 for "still not sure"), the suggested and
+// chosen profiles and the conflicts it found. They're checked against the
+// bank and turned into an email's data; msg is a refusal for the player
+// otherwise. Nothing is kept.
+func readRiskResult(r *http.Request) (data riskEmail, msg string) {
+	const bad = "Bad request"
+	if r.FormValue("version") != riskVersion {
+		return data, riskStaleVersion
 	}
 	profile := func(key string) (riskProfile, bool) {
 		i := slices.IndexFunc(riskProfiles, func(p riskProfile) bool { return p.Key == key })
@@ -380,10 +372,9 @@ func (h *Handler) RiskEmail(w http.ResponseWriter, r *http.Request) {
 	suggested, ok2 := profile(r.FormValue("suggested"))
 	parts := strings.Split(r.FormValue("answers"), ",")
 	if !ok1 || !ok2 || len(parts) != len(riskQuestions) {
-		bad("Bad request")
-		return
+		return data, bad
 	}
-	data := riskEmail{
+	data = riskEmail{
 		Profile: chosen, Defensive: 100 - chosen.Growth,
 		Risks: riskRisks, Source: riskSource(), Disclaimer: learnDisclaimer(),
 	}
@@ -394,8 +385,7 @@ func (h *Handler) RiskEmail(w http.ResponseWriter, r *http.Request) {
 		a, err := strconv.Atoi(p)
 		q := riskQuestions[i]
 		if err != nil || a < -1 || a >= len(q.Opts) || (a == -1 && q.NoUnsure) {
-			bad("Bad request")
-			return
+			return data, bad
 		}
 		answer := "I'm not sure"
 		if a >= 0 {
@@ -406,15 +396,13 @@ func (h *Handler) RiskEmail(w http.ResponseWriter, r *http.Request) {
 	if c := r.FormValue("conflicts"); c != "" {
 		ids := strings.Split(c, ",")
 		if len(ids) > len(riskConflicts) {
-			bad("Bad request")
-			return
+			return data, bad
 		}
 		seen := map[string]bool{}
 		for _, id := range ids {
 			i := slices.IndexFunc(riskConflicts, func(rc riskConflict) bool { return rc.ID == id })
 			if i < 0 || seen[id] {
-				bad("Bad request")
-				return
+				return data, bad
 			}
 			seen[id] = true
 			data.Notes = append(data.Notes, riskConflicts[i])
@@ -425,14 +413,7 @@ func (h *Handler) RiskEmail(w http.ResponseWriter, r *http.Request) {
 			data.Mix = append(data.Mix, riskEmailLine{riskAssets[a].Name, strconv.FormatFloat(pct, 'f', -1, 64) + "%"})
 		}
 	}
-	data.Figures = riskFigures(chosen.Stats)
-	if _, err := h.mailer.ToUser(r.Context(), user.ID, mail.Account, "risk_profile", data); err != nil {
-		slog.Error("risk profile email", "error", err)
-		http.Error(w, "Couldn't send the email. Please try again.", http.StatusInternalServerError)
-		return
-	}
-	stats.Add(stats.RiskEmail, "")
-	w.WriteHeader(http.StatusNoContent)
+	return data, ""
 }
 
 // riskFigures are a profile's history in words and dollars on $100,000, for

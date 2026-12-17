@@ -34,6 +34,7 @@
                     <div style="min-width:0">
                         <strong>{{.Name}}</strong>
                         {{if .IsAdmin}}<span class="badge badge-active">Admin</span>{{end}}
+                        {{if .IsAdviser}}<span class="badge badge-active">Adviser</span>{{end}}
                         {{if .BlockedAt.Valid}}<span class="badge badge-cancelled">Blocked {{day .BlockedAt}}</span>{{end}}
                         {{if .DeletedAt.Valid}}<span class="badge badge-finished">Deleted</span>{{end}}
                         <span class="c-sub">{{.Email}}</span>
@@ -48,6 +49,9 @@
                 {{if not .DeletedAt.Valid}}
                 <form method="POST" action="/admin/users/{{.ID}}/admin">
                     <button type="submit" class="btn btn-sm">{{if .IsAdmin}}Remove admin{{else}}Make admin{{end}}</button>
+                </form>
+                <form method="POST" action="/admin/users/{{.ID}}/adviser">
+                    <button type="submit" class="btn btn-sm"{{if not .IsAdviser}} data-confirm="Make {{.Name}} an adviser? They'll be able to make client risk profile links and see every client's link." data-confirm-ok="Make adviser"{{end}}>{{if .IsAdviser}}Remove adviser{{else}}Make adviser{{end}}</button>
                 </form>
                 <form method="POST" action="/admin/users/{{.ID}}/block">
                     <input type="hidden" name="sort" value="{{$.Extra.Sort}}">

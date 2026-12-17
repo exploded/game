@@ -28,6 +28,7 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 	// Rate limiters for public/chat endpoints.
 	contactLimiter := NewRateLimiter(5, time.Minute)
 	riskEmailLimiter := NewRateLimiter(3, time.Hour)
+	riskClientLimiter := NewRateLimiter(10, time.Hour)
 	feedbackLimiter := NewRateLimiter(5, time.Minute)
 	chatLimiter := NewRateLimiter(30, time.Minute)
 
@@ -96,6 +97,11 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 	// The invite email's "stop invitations" link, for someone with no account.
 	r.Get("/invite/{code}/stop", h.InviteStopPage)
 	r.Post("/invite/{code}/stop", h.InviteStop)
+	// A client of Consortium's sending their risk profile from their private
+	// link (risk_client.go). They needn't have an account, so there's no
+	// session or CSRF token: the link is the permission, and the cross-origin
+	// check and the limit keep other sites and scripts out.
+	r.With(crossOrigin.Handler, riskClientLimiter.Middleware).Post("/risk-profile/client/{token}/send", h.RiskClientSend)
 
 	// Public pages (with optional auth for / to send a signed-in user to the
 	// dashboard). Nothing here takes a POST, but a member's page still needs
@@ -131,6 +137,8 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 		// It's in this group for the CSRF token its members' email button
 		// needs.
 		r.Get("/risk-profile", h.RiskProfile)
+		// A client's private link to it (risk_client.go), not in the sitemap.
+		r.Get("/risk-profile/client/{token}", h.RiskClient)
 		// The Scam Awareness Centre (scam.go): public, like the risk profile.
 		r.Get("/scams", h.ScamHome)
 		r.Get("/scams/check", h.ScamCheck)
@@ -285,6 +293,15 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 		r.Post("/settings/delete", h.AccountDelete)
 		r.Get("/settings/export", h.ExportPersonalData)
 
+		// Consortium's advisers (and admins): clients' risk profile links
+		// (risk_client.go).
+		r.Route("/adviser", func(r chi.Router) {
+			r.Use(auth.RequireAdviser)
+			r.Get("/clients", h.RiskClients)
+			r.Post("/clients", h.RiskClientCreate)
+			r.Post("/clients/{id}/delete", h.RiskClientDelete)
+		})
+
 		// Admin
 		r.Route("/admin", func(r chi.Router) {
 			r.Use(func(next http.Handler) http.Handler {
@@ -299,6 +316,7 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 			r.Post("/games/{gid}/cancel", h.AdminGameCancel)
 			r.Get("/users", h.AdminUsers)
 			r.Post("/users/{id}/admin", h.AdminToggle)
+			r.Post("/users/{id}/adviser", h.AdviserToggle)
 			r.Post("/users/{id}/block", h.AdminBlockToggle)
 			r.Get("/prices", h.AdminPrices)
 			r.Get("/stocks", h.AdminStocks)

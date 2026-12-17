@@ -1314,6 +1314,44 @@ func (q *Queries) CreateQuestion(ctx context.Context, arg CreateQuestionParams) 
 	return id, err
 }
 
+const createRiskClient = `-- name: CreateRiskClient :one
+
+INSERT INTO risk_clients (token, names, created_by, expires_at)
+VALUES (?, ?, ?, datetime('now', '+' || CAST(?4 AS INTEGER) || ' days'))
+RETURNING id, token, names, created_by, created_at, expires_at, sends, sent_at
+`
+
+type CreateRiskClientParams struct {
+	Token     string
+	Names     string
+	CreatedBy sql.NullInt64
+	Days      int64
+}
+
+// =============================================================================
+// Risk profile links for Consortium's clients (risk_client.go)
+// =============================================================================
+func (q *Queries) CreateRiskClient(ctx context.Context, arg CreateRiskClientParams) (RiskClient, error) {
+	row := q.db.QueryRowContext(ctx, createRiskClient,
+		arg.Token,
+		arg.Names,
+		arg.CreatedBy,
+		arg.Days,
+	)
+	var i RiskClient
+	err := row.Scan(
+		&i.ID,
+		&i.Token,
+		&i.Names,
+		&i.CreatedBy,
+		&i.CreatedAt,
+		&i.ExpiresAt,
+		&i.Sends,
+		&i.SentAt,
+	)
+	return i, err
+}
+
 const createSession = `-- name: CreateSession :one
 
 INSERT INTO sessions (id, user_id, expires_at)
@@ -1362,7 +1400,7 @@ const createUser = `-- name: CreateUser :one
 
 INSERT INTO users (email, name, email_token)
 VALUES (?, ?, ?)
-RETURNING id, email, name, is_admin, avatar_id, created_at, last_login, last_seen, deleted_at, last_game_id, email_token, blocked_at, age_confirmed_at
+RETURNING id, email, name, is_admin, avatar_id, created_at, last_login, last_seen, deleted_at, last_game_id, email_token, blocked_at, age_confirmed_at, is_adviser
 `
 
 type CreateUserParams struct {
@@ -1391,6 +1429,7 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.EmailToken,
 		&i.BlockedAt,
 		&i.AgeConfirmedAt,
+		&i.IsAdviser,
 	)
 	return i, err
 }
@@ -1614,6 +1653,15 @@ func (q *Queries) DeleteOldLoginRequests(ctx context.Context) error {
 	return err
 }
 
+const deleteOldRiskClients = `-- name: DeleteOldRiskClients :exec
+DELETE FROM risk_clients WHERE expires_at < datetime('now', '-30 days')
+`
+
+func (q *Queries) DeleteOldRiskClients(ctx context.Context) error {
+	_, err := q.db.ExecContext(ctx, deleteOldRiskClients)
+	return err
+}
+
 const deleteOwnQuestion = `-- name: DeleteOwnQuestion :execrows
 DELETE FROM questions WHERE id = ? AND user_id = ? AND answer = ''
 `
@@ -1652,6 +1700,15 @@ DELETE FROM push_devices WHERE token = ?
 // A token APNs or FCM says is no longer valid.
 func (q *Queries) DeletePushToken(ctx context.Context, token string) error {
 	_, err := q.db.ExecContext(ctx, deletePushToken, token)
+	return err
+}
+
+const deleteRiskClient = `-- name: DeleteRiskClient :exec
+DELETE FROM risk_clients WHERE id = ?
+`
+
+func (q *Queries) DeleteRiskClient(ctx context.Context, id int64) error {
+	_, err := q.db.ExecContext(ctx, deleteRiskClient, id)
 	return err
 }
 
@@ -2906,6 +2963,26 @@ func (q *Queries) GetQuestion(ctx context.Context, arg GetQuestionParams) (GetQu
 	return i, err
 }
 
+const getRiskClient = `-- name: GetRiskClient :one
+SELECT id, token, names, created_by, created_at, expires_at, sends, sent_at FROM risk_clients WHERE token = ?
+`
+
+func (q *Queries) GetRiskClient(ctx context.Context, token string) (RiskClient, error) {
+	row := q.db.QueryRowContext(ctx, getRiskClient, token)
+	var i RiskClient
+	err := row.Scan(
+		&i.ID,
+		&i.Token,
+		&i.Names,
+		&i.CreatedBy,
+		&i.CreatedAt,
+		&i.ExpiresAt,
+		&i.Sends,
+		&i.SentAt,
+	)
+	return i, err
+}
+
 const getSession = `-- name: GetSession :one
 SELECT id, user_id, expires_at, created_at FROM sessions
 WHERE id = ? AND expires_at > datetime('now')
@@ -3082,7 +3159,7 @@ func (q *Queries) GetTopicBySlug(ctx context.Context, slug string) (Topic, error
 }
 
 const getUser = `-- name: GetUser :one
-SELECT id, email, name, is_admin, avatar_id, created_at, last_login, last_seen, deleted_at, last_game_id, email_token, blocked_at, age_confirmed_at FROM users WHERE id = ?
+SELECT id, email, name, is_admin, avatar_id, created_at, last_login, last_seen, deleted_at, last_game_id, email_token, blocked_at, age_confirmed_at, is_adviser FROM users WHERE id = ?
 `
 
 func (q *Queries) GetUser(ctx context.Context, id int64) (User, error) {
@@ -3102,6 +3179,7 @@ func (q *Queries) GetUser(ctx context.Context, id int64) (User, error) {
 		&i.EmailToken,
 		&i.BlockedAt,
 		&i.AgeConfirmedAt,
+		&i.IsAdviser,
 	)
 	return i, err
 }
@@ -3121,7 +3199,7 @@ func (q *Queries) GetUserAvatarPath(ctx context.Context, id int64) (string, erro
 }
 
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, email, name, is_admin, avatar_id, created_at, last_login, last_seen, deleted_at, last_game_id, email_token, blocked_at, age_confirmed_at FROM users WHERE email = ?
+SELECT id, email, name, is_admin, avatar_id, created_at, last_login, last_seen, deleted_at, last_game_id, email_token, blocked_at, age_confirmed_at, is_adviser FROM users WHERE email = ?
 `
 
 func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
@@ -3141,12 +3219,13 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 		&i.EmailToken,
 		&i.BlockedAt,
 		&i.AgeConfirmedAt,
+		&i.IsAdviser,
 	)
 	return i, err
 }
 
 const getUserByEmailToken = `-- name: GetUserByEmailToken :one
-SELECT id, email, name, is_admin, avatar_id, created_at, last_login, last_seen, deleted_at, last_game_id, email_token, blocked_at, age_confirmed_at FROM users WHERE email_token = ? AND deleted_at IS NULL
+SELECT id, email, name, is_admin, avatar_id, created_at, last_login, last_seen, deleted_at, last_game_id, email_token, blocked_at, age_confirmed_at, is_adviser FROM users WHERE email_token = ? AND deleted_at IS NULL
 `
 
 func (q *Queries) GetUserByEmailToken(ctx context.Context, emailToken string) (User, error) {
@@ -3166,6 +3245,7 @@ func (q *Queries) GetUserByEmailToken(ctx context.Context, emailToken string) (U
 		&i.EmailToken,
 		&i.BlockedAt,
 		&i.AgeConfirmedAt,
+		&i.IsAdviser,
 	)
 	return i, err
 }
@@ -6937,6 +7017,59 @@ func (q *Queries) ListRelatedVideos(ctx context.Context, id int64) ([]ListRelate
 	return items, nil
 }
 
+const listRiskClients = `-- name: ListRiskClients :many
+SELECT rc.id, rc.token, rc.names, rc.created_at, rc.expires_at, rc.sends, rc.sent_at,
+       COALESCE(u.name, '') AS created_by_name,
+       rc.expires_at > datetime('now') AS live
+FROM risk_clients rc LEFT JOIN users u ON u.id = rc.created_by
+ORDER BY rc.id DESC LIMIT 200
+`
+
+type ListRiskClientsRow struct {
+	ID            int64
+	Token         string
+	Names         string
+	CreatedAt     string
+	ExpiresAt     string
+	Sends         int64
+	SentAt        sql.NullString
+	CreatedByName string
+	Live          bool
+}
+
+func (q *Queries) ListRiskClients(ctx context.Context) ([]ListRiskClientsRow, error) {
+	rows, err := q.db.QueryContext(ctx, listRiskClients)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []ListRiskClientsRow
+	for rows.Next() {
+		var i ListRiskClientsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.Token,
+			&i.Names,
+			&i.CreatedAt,
+			&i.ExpiresAt,
+			&i.Sends,
+			&i.SentAt,
+			&i.CreatedByName,
+			&i.Live,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listRunningHoldings = `-- name: ListRunningHoldings :many
 SELECT h.id, h.participant_id, h.stock_id, h.quantity, h.avg_cost, h.current_value, h.updated_at, h.cost_basis, p.user_id, p.game_id, g.base_currency
 FROM holdings h
@@ -8146,7 +8279,7 @@ func (q *Queries) ListUserPushDevices(ctx context.Context, userID int64) ([]List
 }
 
 const listUsers = `-- name: ListUsers :many
-SELECT id, email, name, is_admin, avatar_id, created_at, last_login, last_seen, deleted_at, last_game_id, email_token, blocked_at, age_confirmed_at FROM users ORDER BY created_at DESC
+SELECT id, email, name, is_admin, avatar_id, created_at, last_login, last_seen, deleted_at, last_game_id, email_token, blocked_at, age_confirmed_at, is_adviser FROM users ORDER BY created_at DESC
 `
 
 func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
@@ -8172,6 +8305,7 @@ func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
 			&i.EmailToken,
 			&i.BlockedAt,
 			&i.AgeConfirmedAt,
+			&i.IsAdviser,
 		); err != nil {
 			return nil, err
 		}
@@ -8187,7 +8321,7 @@ func (q *Queries) ListUsers(ctx context.Context) ([]User, error) {
 }
 
 const listUsersWithActivity = `-- name: ListUsersWithActivity :many
-SELECT u.id, u.name, u.email, u.avatar_id, u.is_admin,
+SELECT u.id, u.name, u.email, u.avatar_id, u.is_admin, u.is_adviser,
     u.created_at, u.last_seen, u.deleted_at, u.blocked_at,
     (SELECT COUNT(*) FROM participants p WHERE p.user_id = u.id) AS game_count,
     (SELECT COUNT(*) FROM transactions t JOIN participants p ON p.id = t.participant_id WHERE p.user_id = u.id) AS trade_count
@@ -8201,6 +8335,7 @@ type ListUsersWithActivityRow struct {
 	Email      string
 	AvatarID   sql.NullInt64
 	IsAdmin    int64
+	IsAdviser  int64
 	CreatedAt  string
 	LastSeen   sql.NullString
 	DeletedAt  sql.NullString
@@ -8225,6 +8360,7 @@ func (q *Queries) ListUsersWithActivity(ctx context.Context) ([]ListUsersWithAct
 			&i.Email,
 			&i.AvatarID,
 			&i.IsAdmin,
+			&i.IsAdviser,
 			&i.CreatedAt,
 			&i.LastSeen,
 			&i.DeletedAt,
@@ -8719,12 +8855,17 @@ func (q *Queries) PickVideos(ctx context.Context, q_ string) ([]PickVideosRow, e
 }
 
 const pruneEmailOutbox = `-- name: PruneEmailOutbox :exec
-UPDATE email_outbox SET text_body = '', html_body = ''
-WHERE template = 'login' AND status != 'pending' AND text_body != ''
+UPDATE email_outbox SET text_body = '', html_body = '',
+    subject = CASE WHEN template = 'risk_client' THEN '' ELSE subject END
+WHERE text_body != ''
+  AND ((template = 'login' AND status != 'pending') OR (template = 'risk_client' AND status = 'sent'))
 `
 
 // Sign-in emails hold a live link and code, so their bodies are cleared once
-// sent. Other sent mail is kept for 90 days.
+// sent. A client's risk profile (risk_client) holds their names and answers,
+// which Consortium now has, so its body and subject go once it's sent; one
+// that failed is kept, so the answers aren't lost. Other sent mail is kept
+// for 90 days.
 func (q *Queries) PruneEmailOutbox(ctx context.Context) error {
 	_, err := q.db.ExecContext(ctx, pruneEmailOutbox)
 	return err
@@ -8809,6 +8950,25 @@ func (q *Queries) QueueEmail(ctx context.Context, arg QueueEmailParams) error {
 		arg.UnsubscribeUrl,
 	)
 	return err
+}
+
+const recordRiskClientSend = `-- name: RecordRiskClientSend :execrows
+UPDATE risk_clients SET sends = sends + 1, sent_at = datetime('now')
+WHERE id = ? AND sends < ?2 AND expires_at > datetime('now')
+`
+
+type RecordRiskClientSendParams struct {
+	ID       int64
+	MaxSends int64
+}
+
+// One more result sent from a link, if it's still live and has sends left.
+func (q *Queries) RecordRiskClientSend(ctx context.Context, arg RecordRiskClientSendParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, recordRiskClientSend, arg.ID, arg.MaxSends)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
 const recordStockDividend = `-- name: RecordStockDividend :execrows
@@ -9128,6 +9288,20 @@ type SetAdminParams struct {
 
 func (q *Queries) SetAdmin(ctx context.Context, arg SetAdminParams) error {
 	_, err := q.db.ExecContext(ctx, setAdmin, arg.IsAdmin, arg.ID)
+	return err
+}
+
+const setAdviser = `-- name: SetAdviser :exec
+UPDATE users SET is_adviser = ? WHERE id = ?
+`
+
+type SetAdviserParams struct {
+	IsAdviser int64
+	ID        int64
+}
+
+func (q *Queries) SetAdviser(ctx context.Context, arg SetAdviserParams) error {
+	_, err := q.db.ExecContext(ctx, setAdviser, arg.IsAdviser, arg.ID)
 	return err
 }
 

@@ -38,6 +38,9 @@ SELECT * FROM users WHERE email = ?;
 -- name: SetAdmin :exec
 UPDATE users SET is_admin = ? WHERE id = ?;
 
+-- name: SetAdviser :exec
+UPDATE users SET is_adviser = ? WHERE id = ?;
+
 -- name: SetLastGame :exec
 UPDATE users SET last_game_id = ? WHERE id = ?;
 
@@ -49,7 +52,7 @@ SELECT COUNT(*) FROM users;
 
 -- Every user with how much they've played, for /admin/users.
 -- name: ListUsersWithActivity :many
-SELECT u.id, u.name, u.email, u.avatar_id, u.is_admin,
+SELECT u.id, u.name, u.email, u.avatar_id, u.is_admin, u.is_adviser,
     u.created_at, u.last_seen, u.deleted_at, u.blocked_at,
     (SELECT COUNT(*) FROM participants p WHERE p.user_id = u.id) AS game_count,
     (SELECT COUNT(*) FROM transactions t JOIN participants p ON p.id = t.participant_id WHERE p.user_id = u.id) AS trade_count
@@ -266,10 +269,15 @@ UPDATE email_outbox SET status = 'failed', attempts = attempts + 1, last_error =
 WHERE id = ?;
 
 -- Sign-in emails hold a live link and code, so their bodies are cleared once
--- sent. Other sent mail is kept for 90 days.
+-- sent. A client's risk profile (risk_client) holds their names and answers,
+-- which Consortium now has, so its body and subject go once it's sent; one
+-- that failed is kept, so the answers aren't lost. Other sent mail is kept
+-- for 90 days.
 -- name: PruneEmailOutbox :exec
-UPDATE email_outbox SET text_body = '', html_body = ''
-WHERE template = 'login' AND status != 'pending' AND text_body != '';
+UPDATE email_outbox SET text_body = '', html_body = '',
+    subject = CASE WHEN template = 'risk_client' THEN '' ELSE subject END
+WHERE text_body != ''
+  AND ((template = 'login' AND status != 'pending') OR (template = 'risk_client' AND status = 'sent'));
 
 -- name: DeleteOldEmails :exec
 DELETE FROM email_outbox WHERE status != 'pending' AND created_at < datetime('now', '-90 days');
@@ -2170,3 +2178,33 @@ FROM quiz_responses WHERE version = ? ORDER BY id;
 -- name: CountOtherQuizResponses :one
 -- Rows from earlier versions of the quiz, left out of /admin/quiz.
 SELECT COUNT(*) FROM quiz_responses WHERE version <> ?;
+
+-- =============================================================================
+-- Risk profile links for Consortium's clients (risk_client.go)
+-- =============================================================================
+
+-- name: CreateRiskClient :one
+INSERT INTO risk_clients (token, names, created_by, expires_at)
+VALUES (?, ?, ?, datetime('now', '+' || CAST(sqlc.arg(days) AS INTEGER) || ' days'))
+RETURNING *;
+
+-- name: GetRiskClient :one
+SELECT * FROM risk_clients WHERE token = ?;
+
+-- name: ListRiskClients :many
+SELECT rc.id, rc.token, rc.names, rc.created_at, rc.expires_at, rc.sends, rc.sent_at,
+       COALESCE(u.name, '') AS created_by_name,
+       rc.expires_at > datetime('now') AS live
+FROM risk_clients rc LEFT JOIN users u ON u.id = rc.created_by
+ORDER BY rc.id DESC LIMIT 200;
+
+-- name: RecordRiskClientSend :execrows
+-- One more result sent from a link, if it's still live and has sends left.
+UPDATE risk_clients SET sends = sends + 1, sent_at = datetime('now')
+WHERE id = ? AND sends < sqlc.arg(max_sends) AND expires_at > datetime('now');
+
+-- name: DeleteRiskClient :exec
+DELETE FROM risk_clients WHERE id = ?;
+
+-- name: DeleteOldRiskClients :exec
+DELETE FROM risk_clients WHERE expires_at < datetime('now', '-30 days');

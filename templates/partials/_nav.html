@@ -32,6 +32,7 @@ game's cash, the bell and the account menu. .Nav is set by render
                     <hr>
                     <a href="/settings">Settings and avatar</a>
                     <a href="/help">Help</a>
+                    {{if or $.User.IsAdmin $.User.IsAdviser}}<a href="/adviser/clients">Client risk profiles</a>{{end}}
                     {{if $.User.IsAdmin}}<a href="/admin">Admin</a>{{end}}
                     <form method="POST" action="/logout"><button type="submit">Sign out</button></form>
                 </div>

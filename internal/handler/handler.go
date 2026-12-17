@@ -36,6 +36,9 @@ type Handler struct {
 	heartbeat  heartbeatSource  // the scheduler's last tick, for /health (health.go)
 	app        AppConfig        // the phone apps' IDs and the reviewer's sign-in (app.go)
 	push       *push.Service    // pushes to the phone apps; nil or keyless when off (push.go)
+	// riskClientTo is Consortium's shared address for clients' risk profiles
+	// (RISK_CLIENT_EMAIL, risk_client.go).
+	riskClientTo string
 }
 
 func New(q *db.Queries, rawDB *sql.DB, pages PageTemplates, production bool, loc *time.Location) *Handler {
@@ -193,8 +196,12 @@ func (h *Handler) render(w http.ResponseWriter, r *http.Request, pageName, fragm
 }
 
 // adminTab is the admin section a path is in ("games" for /admin/games/3),
-// "home" for /admin itself, or "" outside /admin.
+// "home" for /admin itself, "adviser" for the advisers' pages (which an
+// admin reaches from the admin links too), or "" elsewhere.
 func adminTab(path string) string {
+	if path == "/adviser" || strings.HasPrefix(path, "/adviser/") {
+		return "adviser"
+	}
 	rest, ok := strings.CutPrefix(path, "/admin")
 	if !ok || (rest != "" && rest[0] != '/') {
 		return ""

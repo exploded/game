@@ -502,6 +502,18 @@ document.addEventListener("play", function(e) {
     }
 }, true);
 
+// data-copy: a button that copies its value, such as a client's risk profile
+// link on /adviser/clients.
+document.addEventListener("click", function(e) {
+    const btn = e.target.closest("[data-copy]");
+    if (!btn) return;
+    const failed = function() { showToast("Couldn't copy. Use Open and copy the address instead.", "error"); };
+    if (!navigator.clipboard) { failed(); return; }
+    navigator.clipboard.writeText(btn.getAttribute("data-copy")).then(function() {
+        showToast("Link copied.", "success");
+    }, failed);
+});
+
 // data-share: the "Share my result" button on a game's home page. Where the
 // browser can share (phones, mostly) it opens the share sheet; elsewhere the
 // text and link are copied, to paste into a post.
