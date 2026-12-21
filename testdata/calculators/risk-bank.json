@@ -3,17 +3,17 @@
     {
       "key": "defensive",
       "growth": 10,
-      "minYears": 0
+      "minYears": 1
     },
     {
       "key": "conservative",
       "growth": 29,
-      "minYears": 1
+      "minYears": 2
     },
     {
       "key": "moderate",
       "growth": 40,
-      "minYears": 2
+      "minYears": 4
     },
     {
       "key": "balanced",
@@ -23,12 +23,12 @@
     {
       "key": "growth",
       "growth": 75,
-      "minYears": 5
+      "minYears": 7
     },
     {
       "key": "high-growth",
       "growth": 92,
-      "minYears": 7
+      "minYears": 10
     }
   ],
   "questions": [
@@ -41,14 +41,14 @@
       "explain": "This is about when you'll want to spend the money: a house deposit, a car, or living costs in retirement, for example. If different parts of it are for different things, answer for the part you'll need soonest.",
       "o": [
         {
-          "t": "Within the next 12 months",
+          "t": "Within the next 2 years",
           "v": 0,
-          "when": "within the next 12 months"
+          "when": "within the next 2 years"
         },
         {
-          "t": "In about 1 to 5 years",
-          "v": 1,
-          "when": "in about 1 to 5 years"
+          "t": "In about 2 to 5 years",
+          "v": 2,
+          "when": "in about 2 to 5 years"
         },
         {
           "t": "In about 5 to 10 years",
@@ -61,8 +61,8 @@
           "when": "in 10 years or more"
         }
       ],
-      "unsure": 1,
-      "unsureNote": "You weren't sure when you'd need the money, so the tool assumed it could be within 5 years. Working that out is a good first step."
+      "unsure": 2,
+      "unsureNote": "You weren't sure when you'd need the money, so the tool assumed it could be in about 2 to 5 years. Working that out is a good first step."
     },
     {
       "id": "r02",

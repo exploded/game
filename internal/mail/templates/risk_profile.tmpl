@@ -6,6 +6,7 @@ which they asked to have emailed (A6 in docs/emails.md). */}}
 
 YOUR INDICATIVE PROFILE: {{.D.Profile.Name}}
 {{.D.Profile.Growth}}% growth investments, {{.D.Defensive}}% defensive investments.
+Generally for money not needed for at least {{.D.Profile.MinYears}} year{{if ne .D.Profile.MinYears 1}}s{{end}}.
 {{if .D.Suggested}}(Your answers suggested {{.D.Suggested}}. You chose {{.D.Profile.Name}} after looking at what a bad year could mean.)
 {{end}}
 {{.D.Profile.About}}
@@ -36,7 +37,7 @@ See it again or try other answers: {{.BaseURL}}/risk-profile{{end}}
 <div style="margin:0 0 20px;padding:16px;border-radius:8px;background:#f6f8fa;">
 <p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#199ce4;">Your indicative profile</p>
 <p style="margin:0 0 6px;font-size:22px;font-weight:700;color:#002664;">{{.D.Profile.Name}}</p>
-<p style="margin:0;">{{.D.Profile.Growth}}% growth investments, {{.D.Defensive}}% defensive investments.</p>
+<p style="margin:0;">{{.D.Profile.Growth}}% growth investments, {{.D.Defensive}}% defensive investments.<br>Generally for money not needed for at least {{.D.Profile.MinYears}} year{{if ne .D.Profile.MinYears 1}}s{{end}}.</p>
 {{if .D.Suggested}}<p style="margin:8px 0 0;color:#6b7385;">Your answers suggested {{.D.Suggested}}. You chose {{.D.Profile.Name}} after looking at what a bad year could mean.</p>{{end}}
 </div>
 <p style="margin:0 0 16px;">{{.D.Profile.About}}</p>

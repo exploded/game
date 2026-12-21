@@ -86,11 +86,13 @@
         return { level: level, comfort: c, by: by, conflicts: conflicts };
     }
     function stepDown(level) { return Math.max(1, level - 1); }
+    // yrs is a number of years in words: "1 year", "4 years".
+    function yrs(n) { return n + (n === 1 ? " year" : " years"); }
     // fy names a financial year the Australian way: 2009 is "2008–09".
     function fy(y) { return (y - 1) + "–" + String(y % 100).padStart(2, "0"); }
 
     if (typeof module !== "undefined") {
-        module.exports = { roundCautious: roundCautious, capForYears: capForYears, score: score, comfort: comfort, suggest: suggest, stepDown: stepDown, fy: fy };
+        module.exports = { roundCautious: roundCautious, capForYears: capForYears, score: score, comfort: comfort, suggest: suggest, stepDown: stepDown, fy: fy, yrs: yrs };
         return;
     }
 
@@ -139,6 +141,10 @@
         return '<div class="rp-mix" role="img" aria-label="' + p.growth + '% growth, ' + (100 - p.growth) + '% defensive">' +
             '<i class="g" style="width:' + p.growth + '%"></i><i class="d" style="width:' + (100 - p.growth) + '%"></i></div>' +
             '<div class="rp-mix-lbl"><span><b>' + p.growth + '%</b> growth</span><span><b>' + (100 - p.growth) + '%</b> defensive</span></div>';
+    }
+    // minLine is a profile's minimum timeframe, under its mix.
+    function minLine(p) {
+        return '<p class="small muted">Generally for money you won\'t need for at least <b>' + yrs(p.minYears) + '</b>.</p>';
     }
     function mixTable(p) {
         return '<div class="rp-assets">' + D.assets.map(function (a, i) {
@@ -266,7 +272,12 @@
         var p = profile(sug.level);
         if (sug.by === "time") {
             var q = QS[0], a = S.answers[0];
-            var when = a === -1 ? "within about 5 years (you weren't sure, so the tool took the cautious answer)" : q.o[a].when;
+            var when = a === -1 ? "within about 2 to 5 years (you weren't sure, so the tool took the cautious answer)" : q.o[a].when;
+            // Sooner than even the steadiest mix's minimum (Rob: Defensive
+            // is for at least a year).
+            if (sug.level === 1 && S.sc.years < p.minYears) {
+                return "Your timeframe set this: you may need the money " + esc(when) + ". " + esc(p.name) + " is the steadiest mix, and even it is generally for money you won't need for at least " + yrs(p.minYears) + ". Money needed sooner is often kept in a bank account or term deposit, which don't fall in value.";
+            }
             return "Your timeframe set this: you may need the money " + esc(when) + ", and a " + esc(p.name) + " mix is the most growth-focused one generally used for money needed that soon.";
         }
         if (sug.by === "means") return "What you could afford to lose set this: your answer about paying your living costs in a fall points to a mix no more growth-focused than " + esc(p.name) + ".";
@@ -288,7 +299,7 @@
 
     function renderSuggest() {
         var p = profile(S.sug.level);
-        view.innerHTML = '<section class="card"><div class="eyebrow">Your suggested profile</div><h2 class="rp-name">' + esc(p.name) + '</h2>' + mixBar(p) +
+        view.innerHTML = '<section class="card"><div class="eyebrow">Your suggested profile</div><h2 class="rp-name">' + esc(p.name) + '</h2>' + mixBar(p) + minLine(p) +
             '<p>' + esc(p.about) + '</p><p class="small muted">' + why(S.sug) + '</p>' + notesHTML(S.sug.conflicts) +
             '<div class="row"><button type="button" class="btn" data-act="check">Next: what could a bad year look like?</button></div>' +
             '<div class="row"><button type="button" class="btn ghost" data-act="edit">Change my answers</button></div></section>';
@@ -351,7 +362,7 @@
         links = links.filter(function (l) { if (seen[l.url]) return false; seen[l.url] = 1; return true; });
         var amounts = [10000, 50000, 100000];
         view.innerHTML =
-            '<section class="card"><div class="eyebrow">Your indicative risk profile</div><h1 class="rp-name">' + esc(p.name) + '</h1>' + mixBar(p) +
+            '<section class="card"><div class="eyebrow">Your indicative risk profile</div><h1 class="rp-name">' + esc(p.name) + '</h1>' + mixBar(p) + minLine(p) +
             '<p>' + esc(p.about) + '</p>' + mixTable(p) +
             (changed ? '<p class="small muted">Your answers suggested ' + esc(profile(S.sug.level).name) + '. You chose ' + esc(p.name) + ' after looking at what a bad year could mean.</p>' : '<p class="small muted">' + why(S.sug) + '</p>') +
             '</section>' +
@@ -456,6 +467,7 @@
         if (CLIENT) printEl.appendChild(el("p", "For " + CLIENT.names));
         printEl.appendChild(el("p", "The Investor Project · " + new Date().toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })));
         printEl.appendChild(el("p", p.growth + "% growth investments, " + (100 - p.growth) + "% defensive investments." +
+            " Generally for money not needed for at least " + yrs(p.minYears) + "." +
             (S.chosen !== S.sug.level ? " (My answers suggested " + profile(S.sug.level).name + "; I chose " + p.name + ".)" : "")));
         printEl.appendChild(el("p", p.about));
         var t = el("table");

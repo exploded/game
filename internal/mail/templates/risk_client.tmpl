@@ -12,6 +12,7 @@ LINK: made {{.D.LinkMade}}{{with .D.LinkBy}} by {{.}}{{end}}
 
 INDICATIVE PROFILE: {{.D.Profile.Name}}
 {{.D.Profile.Growth}}% growth investments, {{.D.Defensive}}% defensive investments.
+Generally for money not needed for at least {{.D.Profile.MinYears}} year{{if ne .D.Profile.MinYears 1}}s{{end}}.
 {{if .D.Suggested}}(Their answers suggested {{.D.Suggested}}. They chose {{.D.Profile.Name}} after looking at what a bad year could mean.)
 {{end}}
 The mix:
@@ -40,7 +41,7 @@ This email is the only copy of their answers: The Investor Project doesn't keep 
 <div style="margin:0 0 20px;padding:16px;border-radius:8px;background:#f6f8fa;">
 <p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#199ce4;">Indicative profile</p>
 <p style="margin:0 0 6px;font-size:22px;font-weight:700;color:#002664;">{{.D.Profile.Name}}</p>
-<p style="margin:0;">{{.D.Profile.Growth}}% growth investments, {{.D.Defensive}}% defensive investments.</p>
+<p style="margin:0;">{{.D.Profile.Growth}}% growth investments, {{.D.Defensive}}% defensive investments.<br>Generally for money not needed for at least {{.D.Profile.MinYears}} year{{if ne .D.Profile.MinYears 1}}s{{end}}.</p>
 {{if .D.Suggested}}<p style="margin:8px 0 0;color:#6b7385;">Their answers suggested {{.D.Suggested}}. They chose {{.D.Profile.Name}} after looking at what a bad year could mean.</p>{{end}}
 </div>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 20px;width:100%;border-collapse:collapse;font-size:14px;">

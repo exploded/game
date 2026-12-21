@@ -34,7 +34,7 @@ test("the top answer to everything is the last profile, with nothing to explain"
     assert.deepEqual(r.conflicts, []);
 });
 
-test("money needed within 12 months caps the result at the first profile, however keen", () => {
+test("money needed within 2 years caps the result at the first profile, however keen", () => {
     const r = run(answers({ r01: 0 }));
     assert.equal(r.level, 1);
     assert.equal(r.by, "time");

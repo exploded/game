@@ -64,7 +64,7 @@ worked out but aren't written yet.
   It links to `/admin/stocks`, where they add or dismiss it.
 - **A6** (`risk_profile`) is the summary of the member's Investment Risk
   Profile: the profile they chose (and the suggested one, if different), its
-  mix, what it did in the history, any answers that pulled different ways,
+  mix and minimum timeframe, what it did in the history, any answers that pulled different ways,
   their answers, the important risks and the general-advice statement. It's
   Account email because they asked for it, so it goes even if they've turned
   other email off. The answers exist only in this email: nothing else is

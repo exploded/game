@@ -46,8 +46,10 @@ func TestRiskBank(t *testing.T) {
 			t.Errorf("r01 option %q has no When phrase", o.Text)
 		}
 	}
-	if riskProfiles[0].MinYears != 0 {
-		t.Errorf("the first profile needs no minimum timeframe, so money needed soon has somewhere to go")
+	// Money needed sooner than the first profile's minimum still has
+	// somewhere to go: capForYears in risk.js starts at the first profile.
+	if riskQuestions[0].Opts[0].V >= float64(riskProfiles[0].MinYears) && riskProfiles[0].MinYears != 0 {
+		t.Errorf("r01's first answer (%v years) fits the first profile's minimum; the soonest answer should test the fallback", riskQuestions[0].Opts[0].V)
 	}
 	areas := map[string]bool{}
 	for _, a := range riskAreas {

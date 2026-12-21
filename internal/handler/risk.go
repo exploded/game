@@ -48,7 +48,7 @@ import (
 
 // riskVersion goes with an emailed summary. Change it whenever a question, an
 // option or its level changes.
-const riskVersion = "risk-v4"
+const riskVersion = "risk-v5"
 
 // riskProfile is one of Consortium's investment profiles.
 type riskProfile struct {
@@ -67,28 +67,26 @@ type riskProfile struct {
 // (Defensive 25%, Moderately Defensive 46%, Balanced 65%, Growth 83%, High
 // Growth 100%), each split across the six asset classes, with minimum
 // timeframes of 1, 2, 3, 5 and 7 years. Rob confirmed the six on 15 December
-// 2026 but hasn't yet sent their splits or minimum timeframes, so each is
-// split across the asset classes in the proportions of the PDF's nearest
-// profile (rounded to 0.5%), and the minimum timeframes follow the PDF's,
-// except Balanced's: Rob said money needed in 3 to 5 years should go no
-// further than Moderate, so Balanced needs 5 years. On 17 December 2026 he
-// renamed Aggressive to High Growth and listed "Minimum of seven years"
-// against all six; that isn't applied, because MinYears is the timeframe
-// cap and seven for all would leave anyone needing the money sooner at
-// Defensive (asked of Rob). Everything else reads this table, so swapping it
-// is the whole change.
+// 2026 (renaming Aggressive to High Growth on 17 December) but hasn't yet
+// sent their splits, so each is split across the asset classes in the
+// proportions of the PDF's nearest profile (rounded to 0.5%). The minimum
+// timeframes are Rob's of 22 December 2026: 1, 2, 4, 5, 7 and 10 years.
+// MinYears is also the timeframe cap (capForYears in risk.js); money needed
+// sooner than Defensive's year still comes out Defensive, the steadiest
+// there is, and the page says so. Everything else reads this table, so
+// swapping it is the whole change.
 var riskProfiles = []riskProfile{
-	{Key: "defensive", Name: "Defensive", Growth: 10, Mix: [6]float64{4.5, 3, 2.5, 51.5, 14, 24.5}, MinYears: 0,
+	{Key: "defensive", Name: "Defensive", Growth: 10, Mix: [6]float64{4.5, 3, 2.5, 51.5, 14, 24.5}, MinYears: 1,
 		About: "A Defensive mix puts protecting what you have ahead of growth. It's mostly cash and fixed interest, with a little in shares and property. Its value usually moves only a little, but over long periods it grows slowly, and some years it may not keep up with rising prices."},
-	{Key: "conservative", Name: "Conservative", Growth: 29, Mix: [6]float64{12, 9.5, 7.5, 40.5, 11, 19.5}, MinYears: 1,
+	{Key: "conservative", Name: "Conservative", Growth: 29, Mix: [6]float64{12, 9.5, 7.5, 40.5, 11, 19.5}, MinYears: 2,
 		About: "A Conservative mix aims for some growth while keeping the ups and downs fairly small. Under a third is in shares and property; the rest is in fixed interest and cash. Expect the occasional losing year, usually a small one."},
-	{Key: "moderate", Name: "Moderate", Growth: 40, Mix: [6]float64{18, 14, 8, 41, 8, 11}, MinYears: 2,
+	{Key: "moderate", Name: "Moderate", Growth: 40, Mix: [6]float64{18, 14, 8, 41, 8, 11}, MinYears: 4,
 		About: "A Moderate mix leans towards stability but takes on some growth. Its value goes down in some years. Over longer periods it has grown faster than a Conservative mix, with bigger swings along the way."},
 	{Key: "balanced", Name: "Balanced", Growth: 59, Mix: [6]float64{28, 22, 9, 30.5, 4.5, 6}, MinYears: 5,
 		About: "A Balanced mix seeks a balance between growing your money over time and reducing the impact of market ups and downs. It generally combines shares, property, fixed interest and cash. Markets will move, including periods when it loses value. The important question is whether you're comfortable going through those while you work towards longer-term goals."},
-	{Key: "growth", Name: "Growth", Growth: 75, Mix: [6]float64{38.5, 27.5, 9, 17.5, 2.5, 5}, MinYears: 5,
+	{Key: "growth", Name: "Growth", Growth: 75, Mix: [6]float64{38.5, 27.5, 9, 17.5, 2.5, 5}, MinYears: 7,
 		About: "A Growth mix puts growing your money over the long term ahead of a smooth ride. Most of it is in shares and property. Losing years come more often than with the mixes above, and bad ones are deeper, so it's generally for money you won't need for some years."},
-	{Key: "high-growth", Name: "High Growth", Growth: 92, Mix: [6]float64{46, 37, 9, 5.5, 1, 1.5}, MinYears: 7,
+	{Key: "high-growth", Name: "High Growth", Growth: 92, Mix: [6]float64{46, 37, 9, 5.5, 1, 1.5}, MinYears: 10,
 		About: "A High Growth mix is almost all shares and property, aiming for the most growth over the long term. Its value can fall sharply and take years to recover. It's generally for money you won't need for a long time, held by someone who can sit through large falls without selling."},
 }
 
@@ -153,12 +151,12 @@ var riskQuestions = []riskQuestion{
 		Why:     "Generally, the longer you can leave money invested, the more time it has to recover when markets fall. Recovery is never guaranteed.",
 		Explain: "This is about when you'll want to spend the money: a house deposit, a car, or living costs in retirement, for example. If different parts of it are for different things, answer for the part you'll need soonest.",
 		Opts: []riskOpt{
-			{Text: "Within the next 12 months", V: 0, When: "within the next 12 months"},
-			{Text: "In about 1 to 5 years", V: 1, When: "in about 1 to 5 years"},
+			{Text: "Within the next 2 years", V: 0, When: "within the next 2 years"},
+			{Text: "In about 2 to 5 years", V: 2, When: "in about 2 to 5 years"},
 			{Text: "In about 5 to 10 years", V: 5, When: "in about 5 to 10 years"},
 			{Text: "Not for at least 10 years", V: 10, When: "in 10 years or more"},
 		},
-		Unsure: 1, UnsureNote: "You weren't sure when you'd need the money, so the tool assumed it could be within 5 years. Working that out is a good first step."},
+		Unsure: 2, UnsureNote: "You weren't sure when you'd need the money, so the tool assumed it could be in about 2 to 5 years. Working that out is a good first step."},
 	{ID: "r02", Area: "swings", Kind: "tol", Pic: "fall",
 		Q:       "Imagine you invested $100,000 and, after a difficult year in the markets, it was worth $80,000. What would you most likely do?",
 		Why:     "Falls like this happen to investments that hold shares. What matters is what you'd do next: selling after a fall turns a fall on paper into a real loss.",
