@@ -266,6 +266,12 @@ func TestAdviserPermission(t *testing.T) {
 	if strings.Contains(siteRequest(srv, 2, "GET", "/dashboard", nil, false).Body.String(), `href="/adviser/clients"`) {
 		t.Error("a player's account menu links the advisers' page")
 	}
+	if !strings.Contains(siteRequest(srv, 3, "GET", "/risk-profile", nil, false).Body.String(), "Make a link for a client") {
+		t.Error("the risk profile doesn't show the adviser the way to client links")
+	}
+	if strings.Contains(siteRequest(srv, 2, "GET", "/risk-profile", nil, false).Body.String(), "Make a link for a client") {
+		t.Error("the risk profile shows a player the advisers' link")
+	}
 	if w := siteRequest(srv, 3, "POST", "/adviser/clients", url.Values{"names": {"Kim Citizen"}}, true); w.Code != http.StatusSeeOther {
 		t.Errorf("the adviser makes a link: %d", w.Code)
 	}

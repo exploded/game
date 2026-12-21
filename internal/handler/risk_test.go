@@ -3,6 +3,7 @@ package handler
 import (
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"math"
 	"net/http"
 	"net/url"
@@ -10,6 +11,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/exploded/game"
 )
 
 // The risk profile's data holds together: six profiles whose mixes add up
@@ -182,6 +185,20 @@ func TestProfileStats(t *testing.T) {
 	cash := profileStats(hist, [6]float64{0, 0, 0, 0, 0, 100})
 	if cash.CAGR != 2 || cash.CAGRReal != 0 || cash.Negative != 0 || cash.OneIn != 0 || cash.Drawdown != 0 {
 		t.Errorf("cash: %+v", cash)
+	}
+}
+
+// The card on Learn's Check yourself tab says how many questions there are,
+// so it has to change when riskQuestions does (Rob spotted "10" after three
+// were removed).
+func TestRiskCardCount(t *testing.T) {
+	b, err := fs.ReadFile(game.Templates(), "partials/_tools.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := fmt.Sprintf(">%d everyday questions on what kind of investor", len(riskQuestions))
+	if !strings.Contains(string(b), want) {
+		t.Errorf("_tools.html's risk profile card doesn't say %q", want)
 	}
 }
 

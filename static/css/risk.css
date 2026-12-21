@@ -113,3 +113,6 @@
     .rp-print li { margin: 0 0 2pt; break-inside: avoid; }
     .rp-print .rp-print-small { font-size: 8.5pt; color: #333; }
 }
+
+/* The back link, and for advisers the link to /adviser/clients on the right. */
+.rp .back { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }

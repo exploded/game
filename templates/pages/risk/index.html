@@ -22,7 +22,7 @@
 </div>
 {{else}}
 <div class="mq rp" data-risk>
-    {{if and .User (not (index .Extra "Client"))}}<p class="back"><a href="/learn/check">&larr; Check yourself</a></p>{{end}}
+    {{if and .User (not (index .Extra "Client"))}}<p class="back"><a href="/learn/check">&larr; Check yourself</a>{{if or .User.IsAdmin .User.IsAdviser}} <a href="/adviser/clients">Make a link for a client &rarr;</a>{{end}}</p>{{end}}
     <div class="mq-view" data-risk-view>
         <section class="card hero">
             <div class="eyebrow">Investment risk profile</div>
