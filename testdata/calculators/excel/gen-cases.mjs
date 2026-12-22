@@ -71,7 +71,7 @@ while (sup.length < 40) {
   });
 }
 
-// Rent vs Buy Calculator: the sheet's inputs (dollars, fractions, whole
+// Rent vs Buy – The Wealth Test: the sheet's inputs (dollars, fractions, whole
 // years; costs a year, rent a week). Its loan is always price less deposit.
 const rentBuy = [
   { price: 600000, deposit: 50000, rate: 0.065, term: 30, years: 30, costs: 5000, costRise: 0.025, rent: 450, rentRise: 0.03, ret: 0.09, growth: 0.03 }, // the sheet's example

@@ -2483,7 +2483,7 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
     .dcalc .mcalc-seg span { padding: 10px 2px; font-size: 12.5px; }
 }
 
-/* Rent vs Buy Calculator (/tools/rent-vs-buy, .vcalc), on the shared .mcalc
+/* Rent vs Buy – The Wealth Test (/tools/rent-vs-buy, .vcalc), on the shared .mcalc
    styles and the debt page's tables (.dc-compare, .dc-table, .dc-months);
    sums in rent-vs-buy.js. Buying is gold and renting teal throughout. */
 .vcalc { --vc-own: #E2B04A; --vc-rent: var(--mc-teal); }

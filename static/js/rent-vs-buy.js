@@ -1,5 +1,5 @@
-// Rent vs Buy Calculator (/tools/rent-vs-buy), from Rob's brief and his
-// spreadsheet "Buy_vs_Rent_Calculator_Simplified" (December 2026). Everything
+// Rent vs Buy – The Wealth Test (/tools/rent-vs-buy), from Rob's brief and
+// his spreadsheet "Buy_vs_Rent_Calculator_Simplified" (December 2026). Everything
 // happens here in the browser: nothing typed is sent anywhere or saved, not
 // even on the device.
 //

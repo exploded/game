@@ -1,14 +1,14 @@
 {{template "base" .}}
 
 {{define "content"}}
-{{/* Rent vs Buy Calculator, from Rob's brief and spreadsheet (December 2026).
+{{/* Rent vs Buy – The Wealth Test, from Rob's brief and spreadsheet (December 2026).
      As on the other calculators, the inputs have no form and no names, so
      nothing can be submitted: rent-vs-buy.js does the sums in the browser.
      Keep both sides' wording even: it must not favour either. */}}
 <div class="mcalc vcalc" data-vcalc>
     <header class="mcalc-head">
         <p class="tools-back"><a href="/tools">&larr; Calculators</a></p>
-        <h1>Rent vs Buy Calculator</h1>
+        <h1>Rent vs Buy &ndash; The Wealth Test</h1>
         <p class="mcalc-lead">Is renting really dead money? Compare buying a home with renting a similar one and investing the difference.</p>
     </header>
 
@@ -22,7 +22,7 @@
                 </div>
                 <div class="form-group">
                     <label for="vc-deposit">Deposit</label>
-                    <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="vc-deposit" type="text" inputmode="numeric" autocomplete="off" value="50,000" data-vc="deposit" data-money></div>
+                    <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="vc-deposit" type="text" inputmode="numeric" autocomplete="off" value="120,000" data-vc="deposit" data-money></div>
                 </div>
             </div>
             <div class="form-row">
@@ -32,7 +32,7 @@
                 </div>
                 <div class="form-group">
                     <label for="vc-term">Loan term</label>
-                    <div class="mcalc-field"><input id="vc-term" type="text" inputmode="numeric" autocomplete="off" value="25" data-vc="term"><span class="mcalc-unit mcalc-unit-end">years</span></div>
+                    <div class="mcalc-field"><input id="vc-term" type="text" inputmode="numeric" autocomplete="off" value="30" data-vc="term"><span class="mcalc-unit mcalc-unit-end">years</span></div>
                 </div>
             </div>
             <div class="form-group">
@@ -79,7 +79,7 @@
                 <h3 class="mcalc-kicker">Owning</h3>
                 <div class="form-group">
                     <label for="vc-buying">Stamp duty and buying costs</label>
-                    <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="vc-buying" type="text" inputmode="numeric" autocomplete="off" value="25,000" data-vc="buying" data-money></div>
+                    <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="vc-buying" type="text" inputmode="numeric" autocomplete="off" value="20,000" data-vc="buying" data-money></div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
@@ -295,7 +295,7 @@
     <h3>What it leaves out, and what that means</h3>
     <ul>
         <li><strong>Ups and downs.</strong> Growth, returns, rent and interest rates stay steady every year. Real ones don&rsquo;t: shares and property can fall, sometimes for years. A bad run at the start or end could change the result a lot.</li>
-        <li><strong>Lenders mortgage insurance.</strong> It&rsquo;s usually charged on deposits under 20%, and can cost thousands of dollars. Leaving it out makes buying look better. Add it to the buying costs to count it.</li>
+        <li><strong>Lenders mortgage insurance.</strong> It&rsquo;s usually charged on deposits under 20%, and can cost thousands of dollars. The example&rsquo;s 20% deposit avoids it. With a smaller one, leaving it out makes buying look better, so add it to the buying costs to count it.</li>
         <li><strong>First-home help.</strong> Stamp duty concessions, grants and guarantees could lower the cost of buying. Lower the buying costs if you&rsquo;d get them.</li>
         <li><strong>Your own tax.</strong> One rate is used throughout. Selling a large portfolio in a single year could push part of the gain into a higher tax bracket, which would lower the renting result. Franking credits aren&rsquo;t counted, which would raise it.</li>
         <li><strong>Renovations, bond and moving.</strong> Renovations, the rental bond and the cost of moving aren&rsquo;t included. Add moving to &ldquo;Other renting costs&rdquo; if you expect it.</li>
@@ -304,14 +304,14 @@
     </ul>
     <h3>Assumptions, and why we use them</h3>
     <dl class="calc-assume">
-        <div><dt>Price, deposit and rent <span>$600,000, $50,000 and $450 a week &middot; you can change them</span></dt><dd>Example figures to show how the calculator works. Use a price and a rent for similar homes, or the comparison won&rsquo;t be fair.</dd></div>
-        <div><dt>Loan <span>6.50% over 25 years &middot; you can change it</span></dt><dd>An example rate for a principal-and-interest home loan with monthly repayments. Enter your own rate and term.</dd></div>
-        <div><dt>Compare over <span>30 years &middot; you can change it</span></dt><dd>Long enough to show what happens after a 25-year loan is repaid.</dd></div>
+        <div><dt>Price, deposit and rent <span>$600,000, $120,000 and $450 a week &middot; you can change them</span></dt><dd>Example figures to show how the calculator works. The deposit is 20% of the price. Use a price and a rent for similar homes, or the comparison won&rsquo;t be fair.</dd></div>
+        <div><dt>Loan <span>6.50% over 30 years &middot; you can change it</span></dt><dd>An example rate for a principal-and-interest home loan with monthly repayments, over a common loan term in Australia. Enter your own rate and term.</dd></div>
+        <div><dt>Compare over <span>30 years &middot; you can change it</span></dt><dd>The full length of the example loan. Make it longer than your loan term to see what changes once the loan is repaid.</dd></div>
         <div><dt>Property growth <span>4.00% a year &middot; you can change it</span></dt><dd>An example a little above inflation. Growth differs widely between places and periods, so try other rates.</dd></div>
         <div><dt>Investment return <span>9.00% a year before fees and tax &middot; you can change it</span></dt><dd>Close to what Australian shares returned over the 30 years to June 2026, with dividends reinvested (All Ordinaries Accumulation Index, from the Vanguard Index Chart). Past returns don&rsquo;t tell you future ones.</dd></div>
         <div><dt>Rent increases <span>3.00% a year &middot; you can change it</span></dt><dd>An example a little above inflation. Rent goes up once a year.</dd></div>
         <div><dt>Savings invested <span>100% &middot; you can change it</span></dt><dd>Shows the most the savings could do. Few people invest every dollar, so try a lower figure. It applies to both households, and the rest is treated as spent.</dd></div>
-        <div><dt>Stamp duty and buying costs <span>$25,000 &middot; you can change it</span></dt><dd>An example for a $600,000 home. Stamp duty depends on your state and whether it&rsquo;s your first home. The renter invests the same amount at the start.</dd></div>
+        <div><dt>Stamp duty and buying costs <span>$20,000 &middot; you can change it</span></dt><dd>A round example. Stamp duty depends on the price, your state and whether it&rsquo;s your first home, so yours could be well above or below this. The renter invests the same amount at the start.</dd></div>
         <div><dt>Running costs <span>$5,000 a year &middot; you can change them</span></dt><dd>$2,000 for council and water rates, $1,500 for building insurance and $1,500 for repairs. Example figures: older homes and apartments with strata fees can cost much more.</dd></div>
         <div><dt>Selling costs <span>2.00% &middot; you can change it</span></dt><dd>A round figure for an agent&rsquo;s commission, marketing and legal costs. Set it to 0 if you&rsquo;d never sell.</dd></div>
         <div><dt>Other renting costs <span>$0 &middot; you can change it</span></dt><dd>Contents insurance and power are left out for both households, since both would pay them.</dd></div>

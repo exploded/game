@@ -19,8 +19,8 @@ const cases = JSON.parse(readFileSync(new URL("rent-vs-buy-excel.json", import.m
 const BARE = { buying: 0, selling: 0, fee: 0, income: 0, incomeTax: 0, gainsTax: 0, otherRent: 0, invested: 1, inflation: 0.025 };
 // What the page opens with.
 const PAGE = {
-  price: 600000, deposit: 50000, rate: 0.065, term: 25, years: 30, costs: 5000, costRise: 0.025,
-  rent: 450, rentRise: 0.03, ret: 0.09, growth: 0.04, buying: 25000, selling: 0.02, fee: 0.005,
+  price: 600000, deposit: 120000, rate: 0.065, term: 30, years: 30, costs: 5000, costRise: 0.025,
+  rent: 450, rentRise: 0.03, ret: 0.09, growth: 0.04, buying: 20000, selling: 0.02, fee: 0.005,
   income: 0.04, incomeTax: 0.32, gainsTax: 0.32, otherRent: 0, invested: 1, inflation: 0.025,
 };
 const near = (got, want, what, tolerance = 0.005) =>
@@ -98,12 +98,25 @@ test("a return of exactly nothing after fees and tax still counts the income as 
   // 4% income, 1% tax on it, 3% fee: the value stays put, while the cost
   // base rises by the 3% reinvested. No gain, no tax.
   const r = calc({ ...PAGE, ret: 0.04, income: 0.04, incomeTax: 0.25, fee: 0.03, invested: 0 });
-  near(r.renter, 75000, "renter");
+  near(r.renter, 140000, "renter");
   assert.ok(r.rows.every((y) => Object.values(y).every(Number.isFinite)));
 });
 
 test("the page's example", () => {
   const r = calc(PAGE);
+  assert.equal(r.crossover, 24);
+  assert.equal(r.back, null);
+  assert.equal(r.since, 0);
+  near(r.rows[29].loan, 0, "loan after year 30");
+  // From a separate implementation of the same rules, in Python.
+  near(r.renter, 2065932, "renter", 1);
+  near(r.owner, 1945105, "owner", 1);
+  near(r.growthToMatch, 0.0421, "growth to match", 0.0001);
+});
+
+test("a loan repaid before the end", () => {
+  // What the page opened with until Rob's changes of 23 December 2026.
+  const r = calc({ ...PAGE, deposit: 50000, term: 25, buying: 25000 });
   assert.equal(r.crossover, 26);
   assert.equal(r.back, null);
   assert.equal(r.since, 0);
@@ -144,7 +157,7 @@ test("the share invested applies to both households, and the rest is gone", () =
 
 test("crossover: from the start, never, and there and back", () => {
   assert.equal(calc({ ...PAGE, rent: 2000 }).crossover, 1);
-  assert.equal(calc({ ...PAGE, years: 25 }).crossover, null);
+  assert.equal(calc({ ...PAGE, years: 23 }).crossover, null);
   // No loan: $5,200 of rent rising slowly, $5,000 of costs rising fast.
   const r = calc({ ...PAGE, deposit: 600000, rent: 100, rentRise: 0.01, costRise: 0.03 });
   assert.equal(r.crossover, 1);
