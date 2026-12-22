@@ -3,8 +3,7 @@
 {{define "content"}}
 {{/* The calculators' home page, Learn's Calculators tab (since 18 November
      2026). The cards come from calculators in tools.go, drawn by
-     partials/_tools.html. Moneysmart's links are for the sums we chose not to
-     build, mostly super and tax, whose rules change every year. */}}
+     partials/_tools.html. */}}
 {{template "learntabs" .}}
 {{template "tools-hero" .}}
 
@@ -15,25 +14,5 @@
 </section>
 {{end}}
 
-<section class="learn-section tools-ms">
-    <div class="tools-ms-head">
-        <span class="topic-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6.2c0 5-3.5 8.3-8 9.8-4.5-1.5-8-4.8-8-9.8V5.5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span>
-        <div>
-            <h2 class="learn-h2">More calculators on Moneysmart</h2>
-            <p class="tools-ms-lead">Moneysmart is the Australian Government&rsquo;s free money guidance website, run by ASIC. Its calculators keep up with super, pension and tax rules as they change.</p>
-        </div>
-    </div>
-    <ul class="tools-ms-list">
-        <li><a href="https://moneysmart.gov.au/how-super-works/superannuation-calculator" target="_blank" rel="noopener"><strong>Superannuation calculator</strong><span>What your super might be when you retire</span></a></li>
-        <li><a href="https://moneysmart.gov.au/plan-for-your-retirement/retirement-planner" target="_blank" rel="noopener"><strong>Retirement planner</strong><span>Your retirement income from super and the Age Pension</span></a></li>
-        <li><a href="https://moneysmart.gov.au/grow-your-super/super-contributions-optimiser" target="_blank" rel="noopener"><strong>Super contributions optimiser</strong><span>Whether extra contributions before or after tax suit you</span></a></li>
-        <li><a href="https://moneysmart.gov.au/grow-your-super/employer-contributions-calculator" target="_blank" rel="noopener"><strong>Employer contributions calculator</strong><span>Check you&rsquo;re being paid the right super</span></a></li>
-        <li><a href="https://moneysmart.gov.au/plan-for-your-retirement/super-and-pension-age-calculator" target="_blank" rel="noopener"><strong>Super and pension age calculator</strong><span>When you can get your super and the Age Pension</span></a></li>
-        <li><a href="https://moneysmart.gov.au/retirement-income-sources/account-based-pension-calculator" target="_blank" rel="noopener"><strong>Account-based pension calculator</strong><span>How long your super pension might last</span></a></li>
-        <li><a href="https://moneysmart.gov.au/work-and-tax/income-tax-calculator" target="_blank" rel="noopener"><strong>Income tax calculator</strong><span>Your Australian income tax</span></a></li>
-    </ul>
-    <p class="tools-ms-all"><a href="https://moneysmart.gov.au/" target="_blank" rel="noopener">See everything on Moneysmart &rarr;</a></p>
-</section>
-
-<p class="learn-disclaimer">These calculators are general in nature only and do not constitute personal financial advice. They don&rsquo;t take your objectives, financial situation or needs into account. The Investor Project isn&rsquo;t responsible for Moneysmart&rsquo;s calculators or content.</p>
+<p class="learn-disclaimer">These calculators are general in nature only and do not constitute personal financial advice. They don&rsquo;t take your objectives, financial situation or needs into account.</p>
 {{end}}

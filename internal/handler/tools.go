@@ -147,9 +147,8 @@ func (h *Handler) DebtCalculator(w http.ResponseWriter, r *http.Request) {
 	h.render(w, r, "tools/debt", "", PageData{Title: "Debt-Free Accelerator"})
 }
 
-// Tools is the calculators' home page and Learn's Calculators tab: ours, by
-// heading, then links to Moneysmart's for the sums we leave to it (super,
-// pension and tax, whose rules change every year).
+// Tools is the calculators' home page and Learn's Calculators tab: every
+// calculator, by heading.
 func (h *Handler) Tools(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	h.render(w, r, "tools/index", "", learnPage("tools", PageData{

@@ -296,8 +296,7 @@ Every Learn page ends with the licensee's general advice warning.
 
 The fifth Learn tab (`/tools`, since 18 November 2026) has sixteen
 calculators, grouped under Budgeting, Investing, Retirement and super, Buying a
-home, and Tax and pay, plus links to Moneysmart's calculators for super,
-retirement and tax. Among them:
+home, and Tax and pay. Among them:
 
 - **Budget Planner** (from Rob's brief "Budgeting Without Missing Out", added
   12 December 2026, first in the list): four steps, Income, Expenses, Buckets

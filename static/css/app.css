@@ -2593,21 +2593,7 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
 .tools-calc .digits { stroke: #02C77A; stroke-width: 3; stroke-linecap: round; }
 .tools-calc .keys rect { fill: rgba(91, 155, 240, 0.18); stroke: #5B9BF0; stroke-width: 1.2; }
 .tools-calc .equals { fill: rgba(2, 199, 122, 0.35); stroke: #02C77A; stroke-width: 1.2; }
-/* Moneysmart's calculators: a card of links that open in a new tab. */
-.tools-ms { padding: 18px 20px; border-radius: 16px; background: var(--color-surface); border: 1px solid var(--color-border); }
-.tools-ms-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 8px; --tile: #22D3EE; }
-.tools-ms-head .topic-icon { flex-shrink: 0; margin: 0; }
-.tools-ms-head .learn-h2 { margin-bottom: 4px; }
-.tools-ms-lead { color: var(--color-text-muted); font-size: 13px; line-height: 1.6; max-width: 46em; }
-.tools-ms-list { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 24px; }
-.tools-ms-list a { display: block; padding: 10px 0; border-top: 1px solid var(--color-border); color: var(--color-text); }
-.tools-ms-list a:hover strong { color: var(--color-primary-link); }
-.tools-ms-list strong { display: block; font-size: 14px; font-weight: 600; }
-.tools-ms-list strong::after { content: " \2197"; color: var(--color-text-muted); font-weight: 400; }
-.tools-ms-list span { display: block; margin-top: 2px; color: var(--color-text-muted); font-size: 12.5px; }
-.tools-ms-all { margin-top: 10px; font-size: 14px; font-weight: 600; }
 @media (max-width: 767px) {
-    .tools-ms { padding: 16px; }
     /* On /tools, a phone gets compact rows: the picture small on the left.
        The front of Learn keeps its swipeable row of tall cards. */
     .course-grid .tool-card { flex-direction: row; align-items: stretch; gap: 12px; }
