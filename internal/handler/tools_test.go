@@ -37,7 +37,7 @@ func TestEveryCalculatorOpens(t *testing.T) {
 	}
 }
 
-// Like every calculator, the Debt Payoff Calculator sends nobody's figures
+// Like every calculator, the Debt-Free Accelerator sends nobody's figures
 // anywhere and keeps none. Its debts have names the player types, so this is
 // checked: the page has no form and no input names (bar the radio group,
 // which a browser needs to tie its choices together), and its script makes no

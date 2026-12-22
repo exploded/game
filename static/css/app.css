@@ -2421,7 +2421,7 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
     .mcalc-seg.tc-seg-4 span { font-size: 12px; padding: 9px 2px; }
 }
 
-/* Debt Payoff Calculator (/tools/debt, .dcalc), on the shared .mcalc styles;
+/* Debt-Free Accelerator (/tools/debt, .dcalc), on the shared .mcalc styles;
    sums in debt.js. Each debt is a small card of its own. The arrows that
    reorder them show only for "My order" (.dc-own). */
 .dcalc [hidden] { display: none !important; }

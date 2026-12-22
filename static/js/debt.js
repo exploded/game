@@ -1,4 +1,4 @@
-// Debt Payoff Calculator (/tools/debt): our own page for a common way of
+// Debt-Free Accelerator (/tools/debt): our own page for a common way of
 // clearing several debts. Everything happens here in the browser: nothing
 // typed is sent anywhere or saved, on this device or off it.
 //

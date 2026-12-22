@@ -1,4 +1,4 @@
-// /tools/debt (static/js/debt.js): the Debt Payoff Calculator's sums.
+// /tools/debt (static/js/debt.js): the Debt-Free Accelerator's sums.
 //
 // The figures here are our own: cases worked by hand, and a second
 // implementation of the same rules (in BigInt, laid out differently) run
