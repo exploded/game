@@ -1,10 +1,12 @@
-// Writes the inputs for the mortgage and super spreadsheet checks:
-// mortgage-inputs.json and super-inputs.json, next to this file. Edge cases
-// first, then seeded random plans, so a rerun gives the same cases.
+// Writes the inputs for the mortgage, super and rent-vs-buy spreadsheet
+// checks: mortgage-inputs.json, super-inputs.json and
+// rent-vs-buy-inputs.json, next to this file. Edge cases first, then seeded
+// random plans, so a rerun gives the same cases.
 //
 // Then excel-capture.ps1 runs each through Rob's spreadsheet in Excel and
-// writes ../mortgage-excel.json and ../super-excel.json, which
-// mortgage.test.mjs and super.test.mjs compare against. See excel-capture.ps1.
+// writes ../mortgage-excel.json, ../super-excel.json and
+// ../rent-vs-buy-excel.json, which mortgage.test.mjs, super.test.mjs and
+// rent-vs-buy.test.mjs compare against. See excel-capture.ps1.
 import { writeFileSync } from "node:fs";
 
 let seed = 20261119;
@@ -69,7 +71,39 @@ while (sup.length < 40) {
   });
 }
 
+// Rent vs Buy Calculator: the sheet's inputs (dollars, fractions, whole
+// years; costs a year, rent a week). Its loan is always price less deposit.
+const rentBuy = [
+  { price: 600000, deposit: 50000, rate: 0.065, term: 30, years: 30, costs: 5000, costRise: 0.025, rent: 450, rentRise: 0.03, ret: 0.09, growth: 0.03 }, // the sheet's example
+  { price: 600000, deposit: 50000, rate: 0.065, term: 25, years: 30, costs: 5000, costRise: 0.025, rent: 450, rentRise: 0.03, ret: 0.09, growth: 0.04 }, // the page's
+  { price: 600000, deposit: 50000, rate: 0.065, term: 25, years: 25, costs: 5000, costRise: 0.03, rent: 450, rentRise: 0.03, ret: 0.09, growth: 0.04 }, // the brief's
+  { price: 600000, deposit: 50000, rate: 0, term: 25, years: 30, costs: 5000, costRise: 0.025, rent: 450, rentRise: 0.03, ret: 0.09, growth: 0.04 },
+  { price: 600000, deposit: 50000, rate: 0.065, term: 25, years: 30, costs: 5000, costRise: 0, rent: 450, rentRise: 0, ret: 0, growth: 0 },
+  { price: 600000, deposit: 600000, rate: 0.065, term: 25, years: 30, costs: 5000, costRise: 0.025, rent: 450, rentRise: 0.03, ret: 0.07, growth: 0.04 }, // no loan
+  { price: 600000, deposit: 0, rate: 0.065, term: 40, years: 1, costs: 5000, costRise: 0.025, rent: 450, rentRise: 0.03, ret: 0.09, growth: 0.04 },
+  { price: 600000, deposit: 120000, rate: 0.065, term: 1, years: 40, costs: 5000, costRise: 0.025, rent: 450, rentRise: 0.03, ret: 0.09, growth: 0.04 },
+  { price: 600000, deposit: 120000, rate: 0.06, term: 30, years: 10, costs: 0, costRise: 0, rent: 0, rentRise: 0, ret: 0.08, growth: 0.05 },
+  { price: 500000, deposit: 100000, rate: 0.05, term: 30, years: 40, costs: 4000, costRise: 0.025, rent: 900, rentRise: 0.04, ret: 0.07, growth: 0.03 }, // owning cheaper from the start
+];
+while (rentBuy.length < 40) {
+  const price = pick([350000, 500000, 600000, 850000, 1200000, 2500000]);
+  rentBuy.push({
+    price,
+    deposit: Math.round(price * pick([0.05, 0.1, 0.2, 0.2, 0.35, 0.6])),
+    rate: Math.round(rnd() * 1000) / 10000,
+    term: pick([10, 15, 20, 25, 30, 30, 40]),
+    years: 1 + Math.floor(rnd() * 40),
+    costs: Math.round(rnd() * 15000),
+    costRise: Math.round(rnd() * 60) / 1000,
+    rent: 200 + Math.round(rnd() * 1000),
+    rentRise: Math.round(rnd() * 60) / 1000,
+    ret: Math.round(rnd() * 130) / 1000,
+    growth: Math.round(rnd() * 80) / 1000,
+  });
+}
+
 const here = (name) => new URL(name, import.meta.url);
 writeFileSync(here("mortgage-inputs.json"), JSON.stringify(mortgage, null, 1) + "\n");
 writeFileSync(here("super-inputs.json"), JSON.stringify(sup, null, 1) + "\n");
-console.log(`${mortgage.length} mortgage cases, ${sup.length} super cases`);
+writeFileSync(here("rent-vs-buy-inputs.json"), JSON.stringify(rentBuy, null, 1) + "\n");
+console.log(`${mortgage.length} mortgage cases, ${sup.length} super cases, ${rentBuy.length} rent-vs-buy cases`);

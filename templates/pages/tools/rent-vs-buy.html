@@ -1,0 +1,330 @@
+{{template "base" .}}
+
+{{define "content"}}
+{{/* Rent vs Buy Calculator, from Rob's brief and spreadsheet (December 2026).
+     As on the other calculators, the inputs have no form and no names, so
+     nothing can be submitted: rent-vs-buy.js does the sums in the browser.
+     Keep both sides' wording even: it must not favour either. */}}
+<div class="mcalc vcalc" data-vcalc>
+    <header class="mcalc-head">
+        <p class="tools-back"><a href="/tools">&larr; Calculators</a></p>
+        <h1>Rent vs Buy Calculator</h1>
+        <p class="mcalc-lead">Is renting really dead money? Compare buying a home with renting a similar one and investing the difference.</p>
+    </header>
+
+    <div class="mcalc-grid">
+        <section class="mcalc-card mcalc-inputs" aria-label="Your figures">
+            <h2 class="mcalc-kicker"><span class="mcalc-swatch vc-sw-own"></span>Buying</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="vc-price">Purchase price</label>
+                    <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="vc-price" type="text" inputmode="numeric" autocomplete="off" value="600,000" data-vc="price" data-money></div>
+                </div>
+                <div class="form-group">
+                    <label for="vc-deposit">Deposit</label>
+                    <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="vc-deposit" type="text" inputmode="numeric" autocomplete="off" value="50,000" data-vc="deposit" data-money></div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="vc-rate">Loan interest rate</label>
+                    <div class="mcalc-field"><input id="vc-rate" type="text" inputmode="decimal" autocomplete="off" value="6.50" data-vc="rate"><span class="mcalc-unit mcalc-unit-end">%</span></div>
+                </div>
+                <div class="form-group">
+                    <label for="vc-term">Loan term</label>
+                    <div class="mcalc-field"><input id="vc-term" type="text" inputmode="numeric" autocomplete="off" value="25" data-vc="term"><span class="mcalc-unit mcalc-unit-end">years</span></div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="vc-growth">Property growth a year</label>
+                <div class="mcalc-field"><input id="vc-growth" type="text" inputmode="decimal" autocomplete="off" value="4.00" data-vc="growth"><span class="mcalc-unit mcalc-unit-end">%</span></div>
+            </div>
+            <dl class="mcalc-sums">
+                <div><dt>Home loan</dt><dd data-out="loan">&ndash;</dd></div>
+                <div><dt>Monthly repayment</dt><dd data-out="repayment">&ndash;</dd></div>
+            </dl>
+            <p class="mcalc-note vc-lmi" data-out="lmi" hidden>With a deposit under 20%, lenders usually charge lenders mortgage insurance. It isn&rsquo;t included here. To count it, add it to the buying costs below.</p>
+
+            <h2 class="mcalc-kicker mcalc-kicker-gap"><span class="mcalc-swatch vc-sw-rent"></span>Renting and investing</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="vc-rent">Weekly rent</label>
+                    <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="vc-rent" type="text" inputmode="numeric" autocomplete="off" value="450" data-vc="rent" data-money></div>
+                </div>
+                <div class="form-group">
+                    <label for="vc-rent-rise">Rent increase a year</label>
+                    <div class="mcalc-field"><input id="vc-rent-rise" type="text" inputmode="decimal" autocomplete="off" value="3.00" data-vc="rentRise"><span class="mcalc-unit mcalc-unit-end">%</span></div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="vc-ret">Investment return a year</label>
+                    <div class="mcalc-field"><input id="vc-ret" type="text" inputmode="decimal" autocomplete="off" value="9.00" data-vc="ret"><span class="mcalc-unit mcalc-unit-end">%</span></div>
+                </div>
+                <div class="form-group">
+                    <label for="vc-invested">Savings invested</label>
+                    <div class="mcalc-field"><input id="vc-invested" type="text" inputmode="decimal" autocomplete="off" value="100" data-vc="invested"><span class="mcalc-unit mcalc-unit-end">%</span></div>
+                </div>
+            </div>
+            <p class="mcalc-note vc-under">The return is before fees and tax, which are set below. &ldquo;Savings&rdquo; is the difference each month between what owning and renting cost: whoever pays less invests it.</p>
+
+            <h2 class="mcalc-kicker mcalc-kicker-gap">Compare over</h2>
+            <div class="form-group">
+                <label for="vc-years">Years</label>
+                <div class="mcalc-field"><input id="vc-years" type="text" inputmode="numeric" autocomplete="off" value="30" data-vc="years"><span class="mcalc-unit mcalc-unit-end">years</span></div>
+            </div>
+
+            <details class="vc-more">
+                <summary>Costs, tax and fees</summary>
+                <h3 class="mcalc-kicker">Owning</h3>
+                <div class="form-group">
+                    <label for="vc-buying">Stamp duty and buying costs</label>
+                    <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="vc-buying" type="text" inputmode="numeric" autocomplete="off" value="25,000" data-vc="buying" data-money></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vc-rates">Council, water a year</label>
+                        <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="vc-rates" type="text" inputmode="numeric" autocomplete="off" value="2,000" data-vc="rates" data-money></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="vc-insurance">Insurance a year</label>
+                        <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="vc-insurance" type="text" inputmode="numeric" autocomplete="off" value="1,500" data-vc="insurance" data-money></div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vc-repairs">Repairs a year</label>
+                        <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="vc-repairs" type="text" inputmode="numeric" autocomplete="off" value="1,500" data-vc="repairs" data-money></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="vc-strata">Strata, other a year</label>
+                        <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="vc-strata" type="text" inputmode="numeric" autocomplete="off" value="0" data-vc="strata" data-money></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="vc-selling">Selling costs, of the sale price</label>
+                    <div class="mcalc-field"><input id="vc-selling" type="text" inputmode="decimal" autocomplete="off" value="2.00" data-vc="selling"><span class="mcalc-unit mcalc-unit-end">%</span></div>
+                </div>
+                <h3 class="mcalc-kicker mcalc-kicker-gap">Renting</h3>
+                <div class="form-group">
+                    <label for="vc-other-rent">Other renting costs a year</label>
+                    <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="vc-other-rent" type="text" inputmode="numeric" autocomplete="off" value="0" data-vc="otherRent" data-money></div>
+                </div>
+                <h3 class="mcalc-kicker mcalc-kicker-gap">Investments</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vc-fee">Fees a year</label>
+                        <div class="mcalc-field"><input id="vc-fee" type="text" inputmode="decimal" autocomplete="off" value="0.50" data-vc="fee"><span class="mcalc-unit mcalc-unit-end">%</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="vc-income">Return paid as income</label>
+                        <div class="mcalc-field"><input id="vc-income" type="text" inputmode="decimal" autocomplete="off" value="4.00" data-vc="income"><span class="mcalc-unit mcalc-unit-end">%</span></div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vc-income-tax">Tax on that income</label>
+                        <div class="mcalc-field"><input id="vc-income-tax" type="text" inputmode="decimal" autocomplete="off" value="32" data-vc="incomeTax"><span class="mcalc-unit mcalc-unit-end">%</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="vc-gains-tax">Tax on gains</label>
+                        <div class="mcalc-field"><input id="vc-gains-tax" type="text" inputmode="decimal" autocomplete="off" value="32" data-vc="gainsTax"><span class="mcalc-unit mcalc-unit-end">%</span></div>
+                    </div>
+                </div>
+                <p class="mcalc-note vc-under">Of a 9% return, 4% paid as income leaves 5% as growth. Gains are taxed after inflation, when the investments are sold.</p>
+                <h3 class="mcalc-kicker mcalc-kicker-gap">Rising prices</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="vc-cost-rise">Rise in costs a year</label>
+                        <div class="mcalc-field"><input id="vc-cost-rise" type="text" inputmode="decimal" autocomplete="off" value="2.50" data-vc="costRise"><span class="mcalc-unit mcalc-unit-end">%</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label for="vc-inflation">Inflation a year</label>
+                        <div class="mcalc-field"><input id="vc-inflation" type="text" inputmode="decimal" autocomplete="off" value="2.50" data-vc="inflation"><span class="mcalc-unit mcalc-unit-end">%</span></div>
+                    </div>
+                </div>
+            </details>
+            <p class="mcalc-error" data-out="error" role="alert" hidden></p>
+            <button type="button" class="btn btn-secondary vc-reset" data-act="reset">Reset to the example</button>
+        </section>
+
+        <section class="mcalc-results" aria-label="Results" aria-live="polite">
+            <div class="mcalc-card mcalc-big vc-lead">
+                <h2 class="mcalc-kicker" data-out="lead-title">On these figures</h2>
+                <div class="mcalc-big-value" data-out="lead">&ndash;</div>
+                <p class="mcalc-note" data-out="lead-note"></p>
+                <p class="mcalc-note" data-out="lead-since"></p>
+            </div>
+            <div class="vc-pair">
+                <div class="mcalc-card mcalc-tile vc-own">
+                    <h2 class="mcalc-kicker">Buying</h2>
+                    <div class="mcalc-tile-value" data-out="owner">&ndash;</div>
+                    <p class="mcalc-note" data-out="owner-today"></p>
+                    <p class="mcalc-note">The home, less any loan and selling costs, plus investments</p>
+                </div>
+                <div class="mcalc-card mcalc-tile vc-rent">
+                    <h2 class="mcalc-kicker">Renting</h2>
+                    <div class="mcalc-tile-value" data-out="renter">&ndash;</div>
+                    <p class="mcalc-note" data-out="renter-today"></p>
+                    <p class="mcalc-note">The investments, after fees and tax</p>
+                </div>
+            </div>
+
+            <div class="mcalc-card">
+                <h2 class="mcalc-kicker">Money you don&rsquo;t get back</h2>
+                <p class="vc-text">Rent is gone once it&rsquo;s paid. So are an owner&rsquo;s interest, rates, insurance and repairs. The rest of each repayment pays off the loan, so the owner keeps it.</p>
+                <h3 class="vc-bars-title">In year 1</h3>
+                <div class="vc-bar"><span>Owning</span><span class="vc-track"><i class="vc-fill-own" data-bar="y1-own"></i></span><strong data-out="y1-own">&ndash;</strong></div>
+                <div class="vc-bar"><span>Renting</span><span class="vc-track"><i class="vc-fill-rent" data-bar="y1-rent"></i></span><strong data-out="y1-rent">&ndash;</strong></div>
+                <h3 class="vc-bars-title" data-out="all-title">Over the whole time</h3>
+                <div class="vc-bar"><span>Owning</span><span class="vc-track"><i class="vc-fill-own" data-bar="all-own"></i></span><strong data-out="all-own">&ndash;</strong></div>
+                <div class="vc-bar"><span>Renting</span><span class="vc-track"><i class="vc-fill-rent" data-bar="all-rent"></i></span><strong data-out="all-rent">&ndash;</strong></div>
+                <dl class="mcalc-sums vc-sums">
+                    <div><dt>Owner&rsquo;s loan interest</dt><dd data-out="interest">&ndash;</dd></div>
+                    <div><dt>Owner&rsquo;s running costs</dt><dd data-out="costs">&ndash;</dd></div>
+                    <div><dt>Stamp duty and buying costs</dt><dd data-out="buying">&ndash;</dd></div>
+                    <div><dt>Selling costs at the end</dt><dd data-out="selling">&ndash;</dd></div>
+                </dl>
+                <p class="mcalc-note" data-out="lost-today"></p>
+            </div>
+
+            <div class="mcalc-tiles vc-tiles">
+                <div class="mcalc-card mcalc-tile">
+                    <h2 class="mcalc-kicker">Owning gets cheaper</h2>
+                    <div class="mcalc-tile-value" data-out="cross">&ndash;</div>
+                    <p class="mcalc-note" data-out="cross-note"></p>
+                </div>
+                <div class="mcalc-card mcalc-tile">
+                    <h2 class="mcalc-kicker">Growth to match</h2>
+                    <div class="mcalc-tile-value" data-out="match">&ndash;</div>
+                    <p class="mcalc-note" data-out="match-note"></p>
+                </div>
+                <div class="mcalc-card mcalc-tile">
+                    <h2 class="mcalc-kicker">Savings invested</h2>
+                    <dl class="vc-in">
+                        <div><dt>Renting</dt><dd data-out="renter-in">&ndash;</dd></div>
+                        <div><dt>Buying</dt><dd data-out="owner-in">&ndash;</dd></div>
+                    </dl>
+                    <p class="mcalc-note" data-out="in-today"></p>
+                </div>
+            </div>
+
+            <div class="mcalc-card vc-spent" data-out="spent" hidden>
+                <h2 class="mcalc-kicker">If the savings were spent, not invested</h2>
+                <p class="vc-text" data-out="spent-text"></p>
+            </div>
+        </section>
+    </div>
+
+    <section class="mcalc-card mcalc-chart-card" aria-labelledby="vc-wealth-title">
+        <div class="mcalc-chart-head">
+            <h2 class="mcalc-kicker" id="vc-wealth-title">What each would have</h2>
+            <ul class="mcalc-legend">
+                <li><span class="mcalc-swatch vc-sw-own"></span>Buying</li>
+                <li><span class="mcalc-swatch vc-sw-rent"></span>Renting and investing</li>
+            </ul>
+        </div>
+        <div class="mcalc-chart" data-out="wealth" role="img" aria-label="What buying and renting would each leave you with, year by year. The year-by-year table below has the figures."></div>
+        <p class="mcalc-note">If the home or the investments were sold that year, after selling costs, the loan and tax. In future dollars.</p>
+    </section>
+
+    <section class="mcalc-card mcalc-chart-card" aria-labelledby="vc-spend-title">
+        <div class="mcalc-chart-head">
+            <h2 class="mcalc-kicker" id="vc-spend-title">What each pays for housing a year</h2>
+            <ul class="mcalc-legend">
+                <li><span class="mcalc-swatch vc-sw-own"></span>Buying</li>
+                <li><span class="mcalc-swatch vc-sw-rent"></span>Renting</li>
+            </ul>
+        </div>
+        <div class="mcalc-chart" data-out="spend" role="img" aria-label="Yearly housing costs for buying, including the whole mortgage repayment, and for renting. The year-by-year table below has the figures."></div>
+        <p class="mcalc-note">Buying includes the whole mortgage repayment and running costs. In future dollars.</p>
+    </section>
+
+    <section class="mcalc-card mcalc-chart-card" aria-labelledby="vc-if-title">
+        <h2 class="mcalc-kicker" id="vc-if-title">What if growth or returns are different?</h2>
+        <p class="vc-text">Nobody knows what property or shares will do. Each table changes one figure and keeps the rest as you entered them.</p>
+        <div class="vc-ifs">
+            <table class="dc-compare fit-sm">
+                <thead><tr><th scope="col">Property growth</th><th scope="col">Buying</th><th scope="col">Renting</th><th scope="col">Ahead</th></tr></thead>
+                <tbody data-out="if-growth"></tbody>
+            </table>
+            <table class="dc-compare fit-sm">
+                <thead><tr><th scope="col">Investment return</th><th scope="col">Buying</th><th scope="col">Renting</th><th scope="col">Ahead</th></tr></thead>
+                <tbody data-out="if-ret"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="mcalc-card mcalc-chart-card" aria-labelledby="vc-life-title">
+        <h2 class="mcalc-kicker" id="vc-life-title">Money isn&rsquo;t the only difference</h2>
+        <div class="vc-pair vc-life">
+            <div>
+                <h3>Owning</h3>
+                <ul>
+                    <li>Stability: no landlord can ask you to leave</li>
+                    <li>Control over the home, pets and renovations</li>
+                    <li>Repayments build ownership without having to remember to invest</li>
+                    <li>Much of your money is in one property, and moving is slow and costly</li>
+                </ul>
+            </div>
+            <div>
+                <h3>Renting</h3>
+                <ul>
+                    <li>Flexibility to move for work, family or a different home</li>
+                    <li>The chance to spread your money across many investments</li>
+                    <li>Less security: in Australia, renting generally doesn&rsquo;t offer the same housing security as owning, and rent can go up</li>
+                    <li>It only builds wealth if the savings are invested, month after month, and left there</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <details class="mcalc-card dc-months" data-years>
+        <summary>Year-by-year breakdown</summary>
+        <p class="mcalc-note">In future dollars. Investments are shown before tax on gains. &ldquo;If sold&rdquo; is what each household would have if it sold up that year, after selling costs, the loan and tax.</p>
+        <div class="dc-scroll"><table class="dc-table fit-sm" data-out="years"></table></div>
+    </details>
+
+    <p class="vc-actions vc-no-app"><button type="button" class="btn btn-secondary" data-act="print">Print or save as PDF</button></p>
+</div>
+
+<section class="calc-about" aria-labelledby="about-title">
+    <h2 id="about-title">About this calculator</h2>
+    <h3>What it&rsquo;s for</h3>
+    <p>It compares two households that start with the same money. One buys a home. The other rents a similar home and invests the deposit and buying costs. Each month, whichever pays less for housing invests the difference. It estimates what each would have at the end, and when owning becomes cheaper than renting. It doesn&rsquo;t say which is better for you.</p>
+    <h3>What it leaves out, and what that means</h3>
+    <ul>
+        <li><strong>Ups and downs.</strong> Growth, returns, rent and interest rates stay steady every year. Real ones don&rsquo;t: shares and property can fall, sometimes for years. A bad run at the start or end could change the result a lot.</li>
+        <li><strong>Lenders mortgage insurance.</strong> It&rsquo;s usually charged on deposits under 20%, and can cost thousands of dollars. Leaving it out makes buying look better. Add it to the buying costs to count it.</li>
+        <li><strong>First-home help.</strong> Stamp duty concessions, grants and guarantees could lower the cost of buying. Lower the buying costs if you&rsquo;d get them.</li>
+        <li><strong>Your own tax.</strong> One rate is used throughout. Selling a large portfolio in a single year could push part of the gain into a higher tax bracket, which would lower the renting result. Franking credits aren&rsquo;t counted, which would raise it.</li>
+        <li><strong>Renovations, bond and moving.</strong> Renovations, the rental bond and the cost of moving aren&rsquo;t included. Add moving to &ldquo;Other renting costs&rdquo; if you expect it.</li>
+        <li><strong>The Age Pension.</strong> The family home isn&rsquo;t counted in its assets test but investments are, so the two households could be treated differently in retirement.</li>
+        <li><strong>Life.</strong> Security, control and flexibility don&rsquo;t have a dollar figure here, but may matter more than the result.</li>
+    </ul>
+    <h3>Assumptions, and why we use them</h3>
+    <dl class="calc-assume">
+        <div><dt>Price, deposit and rent <span>$600,000, $50,000 and $450 a week &middot; you can change them</span></dt><dd>Example figures to show how the calculator works. Use a price and a rent for similar homes, or the comparison won&rsquo;t be fair.</dd></div>
+        <div><dt>Loan <span>6.50% over 25 years &middot; you can change it</span></dt><dd>An example rate for a principal-and-interest home loan with monthly repayments. Enter your own rate and term.</dd></div>
+        <div><dt>Compare over <span>30 years &middot; you can change it</span></dt><dd>Long enough to show what happens after a 25-year loan is repaid.</dd></div>
+        <div><dt>Property growth <span>4.00% a year &middot; you can change it</span></dt><dd>An example a little above inflation. Growth differs widely between places and periods, so try other rates.</dd></div>
+        <div><dt>Investment return <span>9.00% a year before fees and tax &middot; you can change it</span></dt><dd>Close to what Australian shares returned over the 30 years to June 2026, with dividends reinvested (All Ordinaries Accumulation Index, from the Vanguard Index Chart). Past returns don&rsquo;t tell you future ones.</dd></div>
+        <div><dt>Rent increases <span>3.00% a year &middot; you can change it</span></dt><dd>An example a little above inflation. Rent goes up once a year.</dd></div>
+        <div><dt>Savings invested <span>100% &middot; you can change it</span></dt><dd>Shows the most the savings could do. Few people invest every dollar, so try a lower figure. It applies to both households, and the rest is treated as spent.</dd></div>
+        <div><dt>Stamp duty and buying costs <span>$25,000 &middot; you can change it</span></dt><dd>An example for a $600,000 home. Stamp duty depends on your state and whether it&rsquo;s your first home. The renter invests the same amount at the start.</dd></div>
+        <div><dt>Running costs <span>$5,000 a year &middot; you can change them</span></dt><dd>$2,000 for council and water rates, $1,500 for building insurance and $1,500 for repairs. Example figures: older homes and apartments with strata fees can cost much more.</dd></div>
+        <div><dt>Selling costs <span>2.00% &middot; you can change it</span></dt><dd>A round figure for an agent&rsquo;s commission, marketing and legal costs. Set it to 0 if you&rsquo;d never sell.</dd></div>
+        <div><dt>Other renting costs <span>$0 &middot; you can change it</span></dt><dd>Contents insurance and power are left out for both households, since both would pay them.</dd></div>
+        <div><dt>Investment fees <span>0.50% a year &middot; you can change it</span></dt><dd>A round figure between low-cost index funds and managed funds that charge more.</dd></div>
+        <div><dt>Return paid as income <span>4.00% &middot; you can change it</span></dt><dd>Close to the dividends Australian shares have usually paid. It&rsquo;s taxed each year and reinvested. The rest of the return is growth.</dd></div>
+        <div><dt>Tax on income and gains <span>32% &middot; you can change them</span></dt><dd>The 30% tax rate on income from $45,001 to $135,000, plus the 2% Medicare levy. From 1 July 2027, gains are taxed after allowing for inflation, at 30% or more, in place of the 50% discount. Those rules are used for the whole period.</dd></div>
+        <div><dt>The home isn&rsquo;t taxed <span>Built in</span></dt><dd>The home you live in is generally free of capital gains tax.</dd></div>
+        <div><dt>Rise in costs <span>2.50% a year &middot; you can change it</span></dt><dd>Running costs and other renting costs go up with inflation.</dd></div>
+        <div><dt>Inflation, for today&rsquo;s dollars <span>2.50% a year &middot; you can change it</span></dt><dd>The middle of the Reserve Bank of Australia&rsquo;s 2&ndash;3% target for inflation, and the rate ASIC sets as the default for calculators like this one. It also sets how much of a gain is taxed.</dd></div>
+        <div><dt>Timing <span>Monthly &middot; built in</span></dt><dd>Repayments, rent and investing happen monthly, and returns are added monthly. At the end, both households sell.</dd></div>
+    </dl>
+    {{template "calc-important" .}}
+</section>
+{{template "calc-device" .}}
+<script src="{{asset "js/rent-vs-buy.js"}}"></script>
+{{end}}

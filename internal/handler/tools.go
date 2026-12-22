@@ -19,6 +19,7 @@ var calculators = []calculator{
 	{"stop-working", "When can I stop working?", "Find out how many years of work your savings rate means, with super’s preservation age.", "Retirement and super"},
 	{"debt", "Debt-Free Accelerator", "List your debts and see when you could be debt-free, and how the order you clear them in changes the interest.", "Budgeting"},
 	{"mortgage", "Mortgage Freedom Calculator", "See how small extra repayments save interest and pay off your loan sooner.", "Buying a home"},
+	{"rent-vs-buy", "Rent vs Buy Calculator", "Is renting really dead money? Compare buying a home with renting a similar one and investing the difference.", "Buying a home"},
 	{"fees", "Managed fund fee calculator", "Compare two funds’ fees and see how much they take from your balance over time.", "Investing"},
 	{"money-lasted", "Would your money have lasted?", "Run a retirement plan through every start month of the US share market since 1871.", "Investing"},
 	{"super", "Start Early: Extra Super Calculator", "See how a small extra weekly contribution could grow by 60 if you start at 20, 30 or 40.", "Retirement and super"},
@@ -63,6 +64,15 @@ func calculatorGroups() []calculatorGroup {
 func (h *Handler) MortgageCalculator(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	h.render(w, r, "tools/mortgage", "", PageData{Title: "Mortgage Freedom Calculator"})
+}
+
+// RentVsBuyCalculator compares buying a home with renting a similar one and
+// investing the difference, from Rob's brief and spreadsheet
+// (.local/calculators/Buy_vs_Rent_Calculator_Simplified.xlsx, December 2026).
+// Hidden and browser-only, like MortgageCalculator (static/js/rent-vs-buy.js).
+func (h *Handler) RentVsBuyCalculator(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+	h.render(w, r, "tools/rent-vs-buy", "", PageData{Title: "Rent vs Buy Calculator"})
 }
 
 // SuperCalculator is Rob's Start Early: Extra Super Calculator, rebuilt from

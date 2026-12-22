@@ -294,7 +294,7 @@ Every Learn page ends with the licensee's general advice warning.
 
 ### Calculators
 
-The fifth Learn tab (`/tools`, since 18 November 2026) has fifteen
+The fifth Learn tab (`/tools`, since 18 November 2026) has sixteen
 calculators, grouped under Budgeting, Investing, Retirement and super, Buying a
 home, and Tax and pay, plus links to Moneysmart's calculators for super,
 retirement and tax. Among them:
@@ -333,6 +333,15 @@ retirement and tax. Among them:
   weekly super contribution started at 20, 30 or 40, compared at 60.
 - **Mortgage Freedom Calculator** (from Rob's spreadsheet): what extra
   repayments save in interest and time.
+- **Rent vs Buy Calculator** (from Rob's brief and spreadsheet, added 22
+  December 2026): "Is renting really dead money?". One household buys; the
+  other rents a similar home and invests the deposit and the savings. It
+  shows what each would have, the money neither gets back, the year owning
+  becomes cheaper than renting, the property growth at which both finish
+  level, two charts, what-if tables and a year-by-year breakdown, and says
+  that renting in Australia is less secure. On the example (a $600,000 home,
+  $450 a week rent, a 25-year loan over 30 years) renting and investing
+  finishes about $150,000 ahead, which small changes can turn around.
 - **First Home Super Saver Calculator** (from Rob's spreadsheet, added 19
   November 2026): the first-home deposit from up to 6 years of extra
   before-tax super contributions under the FHSS scheme, compared with saving
@@ -525,6 +534,12 @@ Rob's answers to the open questions:
   buckets, and the "Set it up" and head-start wording. Then link his course
   from the planner once it exists, and turn the feedback card off after the
   round.
+- **Rent vs Buy Calculator, for Rob to confirm**: the name and wording; the
+  defaults he didn't give ($25,000 buying costs, 2% selling costs, 0.5%
+  investment fees, 4% of the return paid as income, 32% tax, and how his
+  $5,000 of running costs is split); inflation at ASIC's 2.5%, not his 3%;
+  a 25-year loan compared over 30 years; and that his example's 8% deposit
+  would usually mean lenders mortgage insurance, which isn't in the figures.
 - **Rob to check the calculators' wording**: what was added to his two
   spreadsheets ("Without the extra", the $0-extra banner, the "same $20,800"
   line), the "About this calculator" text, and the super calculator now

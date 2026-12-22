@@ -1,8 +1,9 @@
 # Runs the cases from gen-cases.mjs through Rob's spreadsheets in Excel (over
 # COM) and saves what Excel works out, for mortgage.test.mjs and
 # super.test.mjs; -Compare runs every age through Rach's super balance
-# comparison sheet for super-compare.test.mjs, and -Pension every age and a
-# spread of balances through Rach's minimum pension sheet for pension.test.mjs.
+# comparison sheet for super-compare.test.mjs, -Pension every age and a
+# spread of balances through Rach's minimum pension sheet for pension.test.mjs,
+# and -RentBuy the rent-vs-buy cases for rent-vs-buy.test.mjs.
 # The spreadsheets stay out of git (.local/calculators).
 #
 # PowerShell on James's PC, in C:\Projects\go\game\testdata\calculators\excel
@@ -13,10 +14,11 @@
 #                       -Super "..\..\..\.local\calculators\Super Starting Early Calculator Aug 2026.xlsx"
 #   .\excel-capture.ps1 -Compare "..\..\..\.local\calculators\Super_Balance_Comparison_Calculator.xlsx"
 #   .\excel-capture.ps1 -Pension "..\..\..\.local\calculators\CPW_Minimum_Pension_Payment_Calculator.xlsx"
+#   .\excel-capture.ps1 -RentBuy "..\..\..\.local\calculators\Buy_vs_Rent_Calculator_Simplified.xlsx"
 #   cd ..\..\..; node --test "testdata/calculators/*.test.mjs"
 #
 # Each workbook is opened read-only and closed without saving.
-param([string]$Mortgage, [string]$Super, [string]$Compare, [string]$Pension)
+param([string]$Mortgage, [string]$Super, [string]$Compare, [string]$Pension, [string]$RentBuy)
 
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -171,6 +173,49 @@ try {
         $wb.Close($false)
         $res | ConvertTo-Json -Depth 4 -Compress | Set-Content -Encoding utf8NoBOM "$out\pension-excel.json"
         "pension: $($res.Count) cases"
+    }
+    if ($RentBuy) {
+        $cases = Get-Content "$here\rent-vs-buy-inputs.json" -Raw | ConvertFrom-Json
+        $wb = $xl.Workbooks.Open((Resolve-Path $RentBuy).Path, 0, $true)
+        # Just after opening, Excel can answer null for Worksheets once.
+        for ($try = 0; $try -lt 20 -and $null -eq $wb.Worksheets; $try++) { Start-Sleep -Milliseconds 100 }
+        $d = $wb.Worksheets.Item('Dashboard'); $a = $wb.Worksheets.Item('Annual Summary')
+        try { $d.Unprotect() } catch {}
+        $xl.Calculation = -4135 # manual: one recalculation a case
+        $res = @()
+        foreach ($c in $cases) {
+            $d.Range('B5').Value2 = [double]$c.price
+            $d.Range('B6').Value2 = [double]$c.deposit
+            $d.Range('B7').Value2 = [double]($c.price - $c.deposit)
+            $d.Range('B8').Value2 = [double]$c.rate
+            $d.Range('B9').Value2 = [double]$c.term
+            $d.Range('B10').Value2 = [double]$c.years
+            $d.Range('B11').Value2 = [double]$c.costs
+            $d.Range('B12').Value2 = [double]$c.costRise
+            $d.Range('B13').Value2 = [double]$c.rent
+            $d.Range('B14').Value2 = [double]$c.rentRise
+            $d.Range('B15').Value2 = [double]$c.ret
+            $d.Range('B16').Value2 = [double]$c.growth
+            $xl.CalculateFull()
+            # Columns C to L of a few years: rent, repayments, interest,
+            # principal, running costs, owner's total, the difference, the
+            # renter's portfolio, the loan and the home.
+            $rows = @()
+            foreach ($y in (@(1, 2, 5, 10, 20, 26, $c.years) | Where-Object { $_ -le $c.years } | Sort-Object -Unique)) {
+                $v = $a.Range("C$(4 + $y):L$(4 + $y)").Value2
+                $rows += [pscustomobject]@{ year = $y; figures = @(1..10 | ForEach-Object { Get-Num $v[1, $_] }) }
+            }
+            $f = $d.Range('F5:F18').Value2
+            $res += [pscustomobject]@{
+                input = $c; rows = $rows
+                repayment = Get-Num $f[1, 1]; repayments = Get-Num $f[2, 1]; interest = Get-Num $f[3, 1]
+                costs = Get-Num $f[4, 1]; rent = Get-Num $f[5, 1]; difference = Get-Num $f[6, 1]
+                portfolio = Get-Num $f[8, 1]; home = Get-Num $f[9, 1]; growthNeeded = Get-Num $f[11, 1]; loan = Get-Num $f[14, 1]
+            }
+        }
+        $wb.Close($false)
+        $res | ConvertTo-Json -Depth 6 -Compress | Set-Content -Encoding utf8NoBOM "$out\rent-vs-buy-excel.json"
+        "rent-vs-buy: $($res.Count) cases"
     }
 } finally {
     $xl.Quit()

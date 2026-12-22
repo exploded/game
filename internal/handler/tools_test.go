@@ -37,39 +37,51 @@ func TestEveryCalculatorOpens(t *testing.T) {
 	}
 }
 
-// Like every calculator, the Debt-Free Accelerator sends nobody's figures
-// anywhere and keeps none. Its debts have names the player types, so this is
-// checked: the page has no form and no input names (bar the radio group,
-// which a browser needs to tie its choices together), and its script makes no
-// network call, stores nothing and leaves the address alone.
-func TestDebtCalculatorSendsNothing(t *testing.T) {
-	b, err := fs.ReadFile(game.Templates(), "pages/tools/debt.html")
-	if err != nil {
-		t.Fatal(err)
-	}
-	page := string(b)
-	for _, bad := range []string{"<form", "action=", "hx-get", "hx-post"} {
-		if strings.Contains(page, bad) {
-			t.Errorf("debt.html contains %q", bad)
-		}
-	}
-	names, radios := strings.Count(page, " name="), strings.Count(page, `type="radio" name="dc-order"`)
-	if radios != 3 || names != radios {
-		t.Errorf("debt.html has %d name attributes, want only the %d on the order's radio group", names, radios)
-	}
-
-	b, err = fs.ReadFile(game.Static(), "js/debt.js")
-	if err != nil {
-		t.Fatal(err)
-	}
-	js := string(b)
-	for _, bad := range []string{
-		"fetch(", "sendBeacon", "XMLHttpRequest", "WebSocket", "EventSource",
-		"localStorage", "sessionStorage", "indexedDB", "document.cookie",
-		"pushState", "replaceState", "location.search", "location.hash",
+// Like every calculator, these two send nobody's figures anywhere and keep
+// none: the debts have names the player types, and rent-vs-buy covers most of
+// a household's money. So it's checked: the page has no form and no input
+// names (bar a radio group, which a browser needs to tie its choices
+// together), and its script makes no network call, stores nothing and leaves
+// the address alone.
+func TestCalculatorsSendNothing(t *testing.T) {
+	for _, tt := range []struct {
+		slug   string
+		radio  string // the name on its radio group, if it has one
+		radios int
+	}{
+		{"debt", "dc-order", 3},
+		{"rent-vs-buy", "", 0},
 	} {
-		if strings.Contains(js, bad) {
-			t.Errorf("debt.js uses %s", bad)
-		}
+		t.Run(tt.slug, func(t *testing.T) {
+			b, err := fs.ReadFile(game.Templates(), "pages/tools/"+tt.slug+".html")
+			if err != nil {
+				t.Fatal(err)
+			}
+			page := string(b)
+			for _, bad := range []string{"<form", "action=", "hx-get", "hx-post"} {
+				if strings.Contains(page, bad) {
+					t.Errorf("the page contains %q", bad)
+				}
+			}
+			names, radios := strings.Count(page, " name="), strings.Count(page, `type="radio" name="`+tt.radio+`"`)
+			if radios != tt.radios || names != radios {
+				t.Errorf("the page has %d name attributes and %d radios, want only the %d radios named", names, radios, tt.radios)
+			}
+
+			b, err = fs.ReadFile(game.Static(), "js/"+tt.slug+".js")
+			if err != nil {
+				t.Fatal(err)
+			}
+			js := string(b)
+			for _, bad := range []string{
+				"fetch(", "sendBeacon", "XMLHttpRequest", "WebSocket", "EventSource",
+				"localStorage", "sessionStorage", "indexedDB", "document.cookie",
+				"pushState", "replaceState", "location.search", "location.hash",
+			} {
+				if strings.Contains(js, bad) {
+					t.Errorf("the script uses %s", bad)
+				}
+			}
+		})
 	}
 }

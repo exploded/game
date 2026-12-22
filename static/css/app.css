@@ -2483,6 +2483,81 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
     .dcalc .mcalc-seg span { padding: 10px 2px; font-size: 12.5px; }
 }
 
+/* Rent vs Buy Calculator (/tools/rent-vs-buy, .vcalc), on the shared .mcalc
+   styles and the debt page's tables (.dc-compare, .dc-table, .dc-months);
+   sums in rent-vs-buy.js. Buying is gold and renting teal throughout. */
+.vcalc { --vc-own: #E2B04A; --vc-rent: var(--mc-teal); }
+.vcalc [hidden] { display: none !important; }
+.vc-sw-own { background: var(--vc-own); }
+.vc-sw-rent { background: var(--vc-rent); }
+.vc-text { color: #C9CCD6; font-size: 14px; line-height: 1.55; }
+.vc-lmi { padding: 8px 10px; border-radius: 8px; background: rgba(240, 160, 69, 0.12); color: #F2B97A; }
+.vc-under { margin: -4px 0 14px; }
+.vcalc .mcalc-field:has([aria-invalid]) { border-color: var(--color-danger); }
+.vc-more { margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--color-border); }
+.vc-more summary { cursor: pointer; font-size: 15px; font-weight: 600; }
+.vc-more[open] summary { margin-bottom: 14px; }
+.vc-reset { width: 100%; height: 44px; margin-top: 16px; }
+.vc-rent-ahead .vc-lead .mcalc-big-value { color: var(--vc-rent); }
+.vc-buy-ahead .vc-lead .mcalc-big-value { color: var(--vc-own); }
+.vc-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.vc-own { border-top: 3px solid var(--vc-own); }
+.vc-rent { border-top: 3px solid var(--vc-rent); }
+.vc-pair .mcalc-tile-value { font-size: 24px; }
+.vc-bars-title { margin: 14px 0 6px; font-size: 13px; font-weight: 600; }
+.vc-bar { display: grid; grid-template-columns: 58px minmax(0, 1fr) 92px; align-items: center; gap: 10px; padding: 3px 0; font-size: 13.5px; }
+.vc-bar strong { text-align: right; font-variant-numeric: tabular-nums; }
+.vc-track { height: 14px; border-radius: 4px; background: rgba(255, 255, 255, 0.05); }
+.vc-track i { display: block; height: 100%; border-radius: 4px; }
+.vc-fill-own { background: var(--vc-own); }
+.vc-fill-rent { background: var(--vc-rent); }
+.vc-sums { margin-top: 12px; font-size: 13.5px; }
+.vcalc .mcalc-sums > div:last-child dd { color: inherit; }
+.vc-in > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; font-size: 14px; }
+.vc-in dt { color: var(--color-text-muted); }
+.vc-in dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+.vc-line-own { stroke: var(--vc-own); }
+.vc-line-rent { stroke: var(--vc-rent); }
+.vc-dot-own { fill: var(--vc-own); }
+.vc-dot-rent { fill: var(--vc-rent); }
+.vc-mark { stroke: var(--color-text-muted); stroke-dasharray: 2 4; }
+.vc-label { fill: var(--color-text); }
+.vc-ifs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; margin-top: 14px; }
+.vcalc .dc-compare tbody tr:last-child th { color: #C9CCD6; }
+.vcalc .dc-compare tbody tr:last-child td { color: inherit; }
+.vcalc .dc-compare td { font-size: 13.5px; }
+/* The figures as entered: a tint, since teal would read as renting. */
+.vcalc .dc-compare tr.dc-on > * { background: rgba(255, 255, 255, 0.07); color: var(--color-text); font-weight: 700; }
+.vc-life h3 { font-size: 15px; margin-bottom: 6px; }
+.vc-life ul { display: grid; gap: 6px; padding-left: 18px; color: #C9CCD6; font-size: 14px; line-height: 1.5; }
+.vc-actions { margin-top: 16px; text-align: center; }
+.in-app .vcalc .vc-no-app { display: none; }
+@media (max-width: 767px) {
+    .vc-pair .mcalc-tile-value { font-size: 20px; }
+    .vc-ifs, .vc-life { grid-template-columns: 1fr; }
+    .vcalc .dc-compare :is(th, td):not(:first-child) { padding-left: 6px; }
+    .vcalc .dc-compare td { font-size: 13px; }
+}
+/* Its printout: dark on white, without the site's bars and buttons. */
+@media print {
+    :root:has(.vcalc) { --color-bg: #fff; --color-surface: #fff; --color-surface-2: #fff; --color-surface-3: #fff; --color-border: #BBB; --color-text: #000; --color-text-muted: #444; }
+    body:has(.vcalc) { background: #fff; }
+    body:has(.vcalc) > *:not(main) { display: none !important; }
+    .vcalc { --vc-own: #9A6B00; --vc-rent: #007994; }
+    .vcalc .mcalc-big { background: none; }
+    .vcalc .mcalc-grid { grid-template-columns: 1fr; }
+    .vcalc .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    .vcalc .dc-compare tr.dc-on > * { background: #EEE; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .vcalc :is(.mcalc-lead, .vc-text, .vc-lmi, .vc-life ul, .dc-compare th, .dc-compare td, .dc-table th, .dc-table td), .vcalc ~ .calc-about :is(p, li, dd, dt span) { color: #000 !important; }
+    .vcalc :is(.tools-back, .vc-reset, .vc-actions) { display: none; }
+    .vcalc :is(.vc-track i, .mcalc-swatch) { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .vcalc .mcalc-chart svg { max-width: 100%; height: auto; }
+    .vcalc :is(.mcalc-chart-card, .mcalc-tile, .vc-bar, tr) { break-inside: avoid; }
+    .vcalc .dc-scroll { max-height: none; overflow: visible; }
+    .vcalc .dc-table th, .vcalc .dc-table td { position: static; padding: 3px 2px; font-size: 6.5pt; letter-spacing: 0; }
+    .vcalc .dc-table thead th { white-space: normal; text-transform: none; }
+}
+
 /* The calculators' home page (/tools, Learn's Calculators tab) and the cards
    it shares with the front of Learn (partials/_tools.html). The cards are
    course cards (.course-card, .course-art) tinted per calculator. */
@@ -2500,6 +2575,7 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
 .tool-tile-income-tax { --tile: #2DD4BF; }
 .tool-tile-mortgage { --tile: #38BDF8; }
 .tool-tile-debt { --tile: #60A5FA; }
+.tool-tile-rent-vs-buy { --tile: #E2B04A; }
 .tool-tile-fhss { --tile: #F472B6; }
 .tool-tile-co-contribution { --tile: #34D399; }
 .tool-tile-spouse-contribution { --tile: #FB7185; }
