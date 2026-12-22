@@ -294,7 +294,7 @@ Every Learn page ends with the licensee's general advice warning.
 
 ### Calculators
 
-The fifth Learn tab (`/tools`, since 18 November 2026) has fourteen
+The fifth Learn tab (`/tools`, since 18 November 2026) has fifteen
 calculators, grouped under Budgeting, Investing, Retirement and super, Buying a
 home, and Tax and pay, plus links to Moneysmart's calculators for super,
 retirement and tax. Among them:
@@ -314,6 +314,13 @@ retirement and tax. Among them:
   kept with Living money, not Bills: **Rob to confirm**, since his brief had
   every expense in Bills. A "How was it?" card collects ratings for the
   friends-and-family round (`docs/budget-testers.md`).
+- **Debt Payoff Calculator** (added 22 December 2026): several debts cleared
+  one at a time, each cleared debt's repayment moving on to the next, in one
+  of three orders (lowest balance first, highest interest rate first, or the
+  member's own), always beside paying only the repayments. It gives the
+  debt-free month, the interest, the orders side by side, a chart and a
+  month-by-month plan, and points to the National Debt Helpline. It's our own
+  version of a common method, in our own words: **Rob to check the wording**.
 - **Compound interest calculator**: how regular saving grows, and what
   starting later costs.
 - **Managed fund fee calculator**: two funds' fees compared with no fees.
@@ -503,11 +510,11 @@ Rob's answers to the open questions:
 ## Things still to decide or do
 
 - **Compliance check of the calculators**: before the site is launched,
-  Consortium's compliance person should check all six against ASIC's relief:
+  Consortium's compliance person should check every one against ASIC's relief:
   Instrument 2026/41 for general calculators and 2022/603 for super ones (due
   to be repealed on 1 July 2027). Points to settle: whether the mortgage
-  calculator needs the relief at all (home loans are credit, not a financial
-  product); whether "When can I stop working?" should discount at ASIC's 3.7%
+  and debt payoff calculators need the relief at all (home loans and other
+  debts are credit, not a financial product); whether "When can I stop working?" should discount at ASIC's 3.7%
   wage growth, since it works in today's dollars after inflation; the super
   calculator valuing at 60 where ASIC's default retirement age is 67; and the
   wording of each default's "why".

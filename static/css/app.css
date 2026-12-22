@@ -2421,6 +2421,68 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
     .mcalc-seg.tc-seg-4 span { font-size: 12px; padding: 9px 2px; }
 }
 
+/* Debt Payoff Calculator (/tools/debt, .dcalc), on the shared .mcalc styles;
+   sums in debt.js. Each debt is a small card of its own. The arrows that
+   reorder them show only for "My order" (.dc-own). */
+.dcalc [hidden] { display: none !important; }
+.dc-intro { margin: -4px 0 12px; color: #C9CCD6; font-size: 13.5px; line-height: 1.55; }
+/* minmax(0, ...): a row's name box and buttons mustn't set the card's width. */
+.dc-rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.dc-row { padding: 12px; border-radius: 10px; border: 1px solid var(--color-border); background: rgba(255, 255, 255, 0.02); }
+.dc-row-head { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.dcalc .dc-name { flex: 1; min-width: 0; height: 40px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface-3); color: var(--color-text); font-family: inherit; font-size: 16px; font-weight: 600; }
+.dcalc .dc-name:focus { outline: none; border-color: var(--color-primary); }
+.dc-btn { flex: none; width: 40px; height: 40px; border: 1px solid var(--color-border); border-radius: var(--radius); background: transparent; color: var(--color-text-muted); font-family: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.dc-btn:hover { background: var(--color-surface-3); color: var(--color-text); }
+.dc-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.dc-btn:disabled { opacity: 0.35; cursor: default; }
+.dc-move { display: none; }
+.dc-own .dc-move { display: block; }
+.dc-fields { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 8px; }
+.dc-f { display: block; min-width: 0; }
+.dcalc .dc-f input { color: var(--color-text); font-family: inherit; }
+.dcalc .dc-f .mcalc-label { font-size: 12px; letter-spacing: 0; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dc-row-note { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: rgba(240, 160, 69, 0.12); color: #F2B97A; font-size: 12.5px; line-height: 1.45; }
+.dc-add { width: 100%; height: 44px; margin-top: 10px; }
+.dc-notes { padding: 0 4px; }
+.dc-notes .mcalc-note:first-child { margin-top: 0; }
+.dc-compare { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.dc-compare th, .dc-compare td { padding: 9px 0 9px 10px; border-bottom: 1px solid var(--color-border); text-align: right; font-size: 14px; }
+.dc-compare th:first-child { padding-left: 0; text-align: left; }
+.dc-compare thead th { padding-top: 0; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); }
+.dc-compare tbody th { font-weight: 400; text-transform: none; letter-spacing: 0; color: #C9CCD6; }
+.dc-compare td { font-weight: 600; white-space: nowrap; }
+.dc-compare tbody tr:last-child th, .dc-compare tbody tr:last-child td { border-bottom: 0; color: var(--color-text-muted); }
+.dc-compare tr.dc-on th, .dc-compare tr.dc-on td { color: var(--mc-teal); }
+.dc-chosen { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(25, 195, 195, 0.14); font-size: 11px; font-weight: 600; vertical-align: 1px; }
+.dc-compare + .mcalc-note { margin-top: 10px; }
+.dc-order { list-style: none; counter-reset: dc; }
+.dc-order li { counter-increment: dc; position: relative; padding: 10px 0 10px 34px; border-top: 1px solid var(--color-border); }
+.dc-order li:first-child { padding-top: 0; border-top: 0; }
+.dc-order li:last-child { padding-bottom: 0; }
+.dc-order li::before { content: counter(dc); position: absolute; left: 0; top: 10px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #007994; color: #fff; font-size: 11px; font-weight: 700; }
+.dc-order li:first-child::before { top: 0; }
+.dc-order-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; font-size: 14.5px; }
+.dc-order-name { font-weight: 600; overflow-wrap: anywhere; }
+.dc-order-when { color: var(--mc-teal); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dc-order-sub { margin-top: 2px; color: var(--color-text-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.dc-months { margin-top: 16px; }
+.dc-months summary { cursor: pointer; font-size: 15px; font-weight: 600; }
+.dc-scroll { max-height: 460px; margin-top: 12px; overflow: auto; }
+.dc-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.dc-table th, .dc-table td { padding: 7px 10px; border-bottom: 1px solid var(--color-border); text-align: right; font-size: 13.5px; white-space: nowrap; }
+.dc-table thead th { position: sticky; top: 0; max-width: 12em; overflow: hidden; text-overflow: ellipsis; background: var(--color-surface); font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); }
+.dc-table th:first-child { text-align: left; }
+.dc-table tbody th { font-weight: 400; text-transform: none; letter-spacing: 0; color: #C9CCD6; }
+.dc-table td:last-child { font-weight: 600; }
+.dcalc .mcalc-fine { margin-top: 16px; }
+.mcalc-invalid .dc-months { opacity: 0.35; }
+@media (max-width: 767px) {
+    .dc-fields { grid-template-columns: 1fr 1fr; }
+    .dc-f-bal { grid-column: 1 / -1; }
+    .dcalc .mcalc-seg span { padding: 10px 2px; font-size: 12.5px; }
+}
+
 /* The calculators' home page (/tools, Learn's Calculators tab) and the cards
    it shares with the front of Learn (partials/_tools.html). The cards are
    course cards (.course-card, .course-art) tinted per calculator. */
@@ -2437,6 +2499,7 @@ polyline.fc-line-none, polyline.fc-line-a, polyline.fc-line-b { fill: none; }
 .tool-tile-age-pension { --tile: #C084FC; }
 .tool-tile-income-tax { --tile: #2DD4BF; }
 .tool-tile-mortgage { --tile: #38BDF8; }
+.tool-tile-debt { --tile: #60A5FA; }
 .tool-tile-fhss { --tile: #F472B6; }
 .tool-tile-co-contribution { --tile: #34D399; }
 .tool-tile-spouse-contribution { --tile: #FB7185; }

@@ -17,6 +17,7 @@ var calculators = []calculator{
 	{"budget", "Budget Planner", "Work out what your bills cost in a year, then set aside the right amount every payday so the money’s there when each bill arrives.", "Budgeting"},
 	{"compound", "Compound interest calculator", "See how regular saving grows when your interest earns interest, and what starting later costs.", "Investing"},
 	{"stop-working", "When can I stop working?", "Find out how many years of work your savings rate means, with super’s preservation age.", "Retirement and super"},
+	{"debt", "Debt Payoff Calculator", "List your debts and see when you could be debt-free, and how the order you clear them in changes the interest.", "Budgeting"},
 	{"mortgage", "Mortgage Freedom Calculator", "See how small extra repayments save interest and pay off your loan sooner.", "Buying a home"},
 	{"fees", "Managed fund fee calculator", "Compare two funds’ fees and see how much they take from your balance over time.", "Investing"},
 	{"money-lasted", "Would your money have lasted?", "Run a retirement plan through every start month of the US share market since 1871.", "Investing"},
@@ -124,6 +125,16 @@ func (h *Handler) StopWorkingCalculator(w http.ResponseWriter, r *http.Request) 
 func (h *Handler) MoneyLastedCalculator(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	h.render(w, r, "tools/money-lasted", "", PageData{Title: "Would your money have lasted?"})
+}
+
+// DebtCalculator is the Debt Payoff Calculator (December 2026): several debts
+// cleared one at a time, each cleared debt's repayment moving to the next, in
+// one of three orders and against paying only the repayments. Our own page
+// for a common method; docs/project-notes.md says where it came from. Hidden
+// and browser-only, like MortgageCalculator (static/js/debt.js).
+func (h *Handler) DebtCalculator(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+	h.render(w, r, "tools/debt", "", PageData{Title: "Debt Payoff Calculator"})
 }
 
 // Tools is the calculators' home page and Learn's Calculators tab: ours, by

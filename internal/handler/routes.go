@@ -173,6 +173,7 @@ func (h *Handler) Routes(static *Static, csrfSecret []byte, throttle *Throttle) 
 		r.Group(func(r chi.Router) {
 			r.Use(countCalculatorView) // how often each is opened, never by whom
 			r.Get("/tools/budget", h.BudgetPlanner)
+			r.Get("/tools/debt", h.DebtCalculator)
 			r.Get("/tools/mortgage", h.MortgageCalculator)
 			r.Get("/tools/super", h.SuperCalculator)
 			r.Get("/tools/super-compare", h.SuperCompareCalculator)

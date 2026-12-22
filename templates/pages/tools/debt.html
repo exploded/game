@@ -1,0 +1,171 @@
+{{template "base" .}}
+
+{{define "content"}}
+{{/* Debt Payoff Calculator: our own page for a common way of clearing several
+     debts. As on the other calculators, the inputs have no form and no names
+     (bar the radio group), so nothing can be submitted: debt.js does the sums
+     in the browser. The debt rows are cloned from the template at the foot. */}}
+<div class="mcalc dcalc" data-dcalc>
+    <header class="mcalc-head">
+        <p class="tools-back"><a href="/tools">&larr; Calculators</a></p>
+        <h1>Debt Payoff Calculator</h1>
+        <p class="mcalc-lead">See when you could be debt-free, and what the interest could come to, when you clear your debts one at a time.</p>
+    </header>
+
+    <div class="mcalc-grid">
+        <section class="mcalc-card mcalc-inputs" aria-label="Your debts">
+            <h2 class="mcalc-kicker">Your debts</h2>
+            <p class="dc-intro">For each debt, enter what you owe now, its interest rate and what you pay each month. Replace the examples with your own.</p>
+            <div class="dc-rows" data-list></div>
+            <button type="button" class="btn btn-secondary dc-add" data-act="add">+ Add a debt</button>
+
+            <h2 class="mcalc-kicker mcalc-kicker-gap">Extra each month</h2>
+            <div class="form-group">
+                <label for="dc-extra">Extra you can pay, on top of the repayments</label>
+                <div class="mcalc-field"><span class="mcalc-unit">$</span><input id="dc-extra" type="text" inputmode="decimal" autocomplete="off" value="200" data-dc="extra" data-money></div>
+            </div>
+            <dl class="mcalc-sums">
+                <div><dt>Repayments entered</dt><dd data-out="repayments">&ndash;</dd></div>
+                <div><dt>Total each month</dt><dd data-out="total">&ndash;</dd></div>
+            </dl>
+            <p class="mcalc-note">You keep paying this total every month. When a debt is cleared, its repayment moves to the next debt.</p>
+
+            <h2 class="mcalc-kicker mcalc-kicker-gap" id="dc-order-label">Pay off in this order</h2>
+            <div class="form-group">
+                <div class="mcalc-seg" role="radiogroup" aria-labelledby="dc-order-label">
+                    <label><input type="radio" name="dc-order" value="balance" data-dc="order" checked><span>Lowest balance</span></label>
+                    <label><input type="radio" name="dc-order" value="rate" data-dc="order"><span>Highest rate</span></label>
+                    <label><input type="radio" name="dc-order" value="entered" data-dc="order"><span>My order</span></label>
+                </div>
+                <p class="mcalc-note" data-order-note="balance">The extra goes to the debt with the lowest balance first, then the next lowest. This is often called the snowball method.</p>
+                <p class="mcalc-note" data-order-note="rate" hidden>The extra goes to the debt with the highest interest rate first, then the next highest. This is often called the avalanche method.</p>
+                <p class="mcalc-note" data-order-note="entered" hidden>The extra goes to your debts in the order they&rsquo;re listed above. Use the arrows on each debt to move it up or down.</p>
+            </div>
+            <div class="form-group">
+                <label for="dc-inflation">Inflation a year, for today&rsquo;s dollars</label>
+                <div class="mcalc-field"><input id="dc-inflation" type="text" inputmode="decimal" autocomplete="off" value="2.50" data-dc="inflation"><span class="mcalc-unit mcalc-unit-end">%</span></div>
+            </div>
+            <p class="mcalc-error" data-out="error" hidden></p>
+        </section>
+
+        <section class="mcalc-results" aria-label="Results" aria-live="polite">
+            <div class="mcalc-card mcalc-big">
+                <h2 class="mcalc-kicker">Debt-free by</h2>
+                <div class="mcalc-big-value" data-out="free">&ndash;</div>
+                <p class="mcalc-note" data-out="free-note"></p>
+            </div>
+            <div class="mcalc-tiles">
+                <div class="mcalc-card mcalc-tile">
+                    <h2 class="mcalc-kicker">Total interest</h2>
+                    <div class="mcalc-tile-value" data-out="interest">&ndash;</div>
+                </div>
+                <div class="mcalc-card mcalc-tile">
+                    <h2 class="mcalc-kicker">Interest saved</h2>
+                    <div class="mcalc-tile-value mcalc-green" data-out="saved">&ndash;</div>
+                </div>
+                <div class="mcalc-card mcalc-tile">
+                    <h2 class="mcalc-kicker">Time saved</h2>
+                    <div class="mcalc-tile-value mcalc-teal" data-out="time">&ndash;</div>
+                </div>
+            </div>
+            <div class="dc-notes">
+                <p class="mcalc-note" data-out="base-note"></p>
+                <p class="mcalc-note" data-out="today-note"></p>
+            </div>
+
+            <div class="mcalc-card">
+                <h2 class="mcalc-kicker">How the orders compare</h2>
+                <table class="dc-compare fit-sm">
+                    <thead>
+                        <tr><th scope="col">Order</th><th scope="col">Debt-free</th><th scope="col">Interest</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr data-cmp="balance"><th scope="row">Lowest balance first <span class="dc-chosen" data-cmp-chosen hidden>Chosen</span></th><td data-cmp-when>&ndash;</td><td data-cmp-interest>&ndash;</td></tr>
+                        <tr data-cmp="rate"><th scope="row">Highest rate first <span class="dc-chosen" data-cmp-chosen hidden>Chosen</span></th><td data-cmp-when>&ndash;</td><td data-cmp-interest>&ndash;</td></tr>
+                        <tr data-cmp="entered"><th scope="row">My order <span class="dc-chosen" data-cmp-chosen hidden>Chosen</span></th><td data-cmp-when>&ndash;</td><td data-cmp-interest>&ndash;</td></tr>
+                        <tr data-cmp="none"><th scope="row">Repayments only</th><td data-cmp-when>&ndash;</td><td data-cmp-interest>&ndash;</td></tr>
+                    </tbody>
+                </table>
+                <p class="mcalc-note">The first three pay the same total every month. Repayments only pays each debt its own repayment and nothing extra, so the total falls as debts are cleared.</p>
+            </div>
+
+            <div class="mcalc-card">
+                <h2 class="mcalc-kicker">Your debts in pay-off order</h2>
+                <ol class="dc-order" data-out="order"></ol>
+            </div>
+        </section>
+    </div>
+
+    <section class="mcalc-card mcalc-chart-card" aria-labelledby="dc-chart-title">
+        <div class="mcalc-chart-head">
+            <h2 class="mcalc-kicker" id="dc-chart-title">What you owe over time</h2>
+            <ul class="mcalc-legend">
+                <li><span class="mcalc-swatch mcalc-swatch-base"></span>Repayments only</li>
+                <li><span class="mcalc-swatch mcalc-swatch-extra"></span>This plan</li>
+            </ul>
+        </div>
+        <div class="mcalc-chart" data-out="chart" role="img" aria-label="Total owing over time, on this plan and with repayments only"></div>
+        <p class="mcalc-note">Each dot on the teal line is a debt cleared.</p>
+    </section>
+
+    <details class="mcalc-card dc-months" data-months>
+        <summary>Month-by-month plan</summary>
+        <p class="mcalc-note">What goes to each debt each month, and what you&rsquo;d still owe afterwards. The first payment is next month.</p>
+        <p class="mcalc-note" data-out="months-note" hidden>These debts aren&rsquo;t cleared within 50 years, so the plan stops there.</p>
+        <div class="dc-scroll"><table class="dc-table fit-sm" data-out="months"></table></div>
+    </details>
+
+    <div class="mcalc-fine">
+        <p><strong>Finding repayments hard?</strong> Free, confidential help is available from a financial counsellor at the National Debt Helpline: call 1800 007 007 or visit <a href="https://ndh.org.au" target="_blank" rel="noopener">ndh.org.au</a>.</p>
+    </div>
+
+    <template id="dc-row">
+        <div class="dc-row" data-row>
+            <div class="dc-row-head">
+                <input class="dc-name" type="text" maxlength="40" autocomplete="off" placeholder="Debt" aria-label="Name of this debt" data-f="label">
+                <button type="button" class="dc-btn dc-move" data-act="up" aria-label="Move up">&uarr;</button>
+                <button type="button" class="dc-btn dc-move" data-act="down" aria-label="Move down">&darr;</button>
+                <button type="button" class="dc-btn" data-act="del" aria-label="Remove this debt">&times;</button>
+            </div>
+            <div class="dc-fields">
+                <label class="dc-f dc-f-bal"><span class="mcalc-label">Balance owing</span>
+                    <span class="mcalc-field"><span class="mcalc-unit">$</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-f="bal" data-money></span></label>
+                <label class="dc-f"><span class="mcalc-label">Interest rate</span>
+                    <span class="mcalc-field"><input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-f="rate"><span class="mcalc-unit mcalc-unit-end">%</span></span></label>
+                <label class="dc-f"><span class="mcalc-label">Repayment a month</span>
+                    <span class="mcalc-field"><span class="mcalc-unit">$</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-f="pay" data-money></span></label>
+            </div>
+            <p class="dc-row-note" data-o hidden></p>
+        </div>
+    </template>
+</div>
+
+<section class="calc-about" aria-labelledby="about-title">
+    <h2 id="about-title">About this calculator</h2>
+    <h3>What it&rsquo;s for</h3>
+    <p>It estimates how long several debts could take to clear, and the interest along the way, when you pay the same total every month and move each cleared debt&rsquo;s repayment to the next one. It compares three orders of clearing them with paying only each debt&rsquo;s own repayment.</p>
+    <h3>What it leaves out, and what that means</h3>
+    <ul>
+        <li><strong>Rate changes.</strong> Each rate stays the same until its debt is cleared. Real rates change, and an interest-free or introductory rate usually ends, so your actual interest and dates will differ.</li>
+        <li><strong>Fees and charges.</strong> Annual, monthly and late fees aren&rsquo;t counted, and nor is any charge for paying a loan off early. Buy now, pay later accounts often charge fees instead of interest.</li>
+        <li><strong>New spending.</strong> Nothing more is added to any debt. If you keep spending on a card, its balance won&rsquo;t fall as shown.</li>
+        <li><strong>Falling minimum repayments.</strong> A credit card&rsquo;s minimum repayment usually falls as the balance falls. Here each repayment stays at the amount you enter until that debt is cleared.</li>
+        <li><strong>Your lender&rsquo;s timing and rounding.</strong> Most lenders work out interest daily and charge it monthly, and repayments fall on different days. Results can differ a little from your statements.</li>
+        <li><strong>One-off payments.</strong> A tax refund or bonus put towards a debt isn&rsquo;t included. Update the balances afterwards to see the new plan.</li>
+        <li><strong>Limits on extra repayments.</strong> Some fixed-rate loans limit extra repayments or charge for them. Check with your lender.</li>
+        <li><strong>Inflation.</strong> The main results are the dollars you&rsquo;d pay over the years. The today&rsquo;s-dollars figures show what those dollars are worth now.</li>
+    </ul>
+    <h3>Assumptions, and why we use them</h3>
+    <dl class="calc-assume">
+        <div><dt>The debts and the extra <span>Four example debts and $200 a month &middot; you can change them</span></dt><dd>A credit card ($9,500 at 20.99%, $240 a month), a car loan ($14,000 at 8.50%, $350), a personal loan ($6,000 at 13.50%, $180) and a buy now, pay later balance ($900 with no interest, $100). Example figures to show how the calculator works. Replace them with your own.</dd></div>
+        <div><dt>Pay-off order <span>Lowest balance first &middot; you can change it</span></dt><dd>The order is set from the figures you enter and stays the same as balances fall. Debts with the same balance go highest rate first; debts with the same rate go lowest balance first.</dd></div>
+        <div><dt>Inflation, for today&rsquo;s dollars <span>2.50% a year &middot; you can change it</span></dt><dd>The middle of the Reserve Bank of Australia&rsquo;s 2&ndash;3% target for inflation, and the rate ASIC sets as the default for calculators like this one.</dd></div>
+        <div><dt>Interest <span>Charged monthly &middot; built in</span></dt><dd>One-twelfth of the yearly rate on the balance at the start of each month, rounded to the cent. A simple version of how lenders charge interest.</dd></div>
+        <div><dt>Repayments <span>Monthly, starting next month &middot; built in</span></dt><dd>Every debt gets its repayment each month and the extra goes to one debt at a time. In the month a debt is cleared, what&rsquo;s left over goes to the next debt.</dd></div>
+        <div><dt>Longest plan <span>50 years &middot; built in</span></dt><dd>If the debts aren&rsquo;t cleared in 600 months, the calculator says so instead of giving a date.</dd></div>
+    </dl>
+    {{template "calc-important" .}}
+</section>
+{{template "calc-device" .}}
+<script src="{{asset "js/debt.js"}}"></script>
+{{end}}
