@@ -16,7 +16,7 @@ In player-facing text the site is "The Investor Project" ("an Investor Project a
 ### Stack, build, tests
 - Go (`go.mod`: language 1.26, toolchain 1.27.5), Chi, htmx 4, SQLite (modernc.org/sqlite), sqlc, Go html/template.
 - Build for Linux: `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o game ./cmd/server/`
-- `assets.go` embeds `templates/`, `static/` and `sql/schema.sql`, so template, CSS and JS changes need a rebuild.
+- `assets.go` embeds `templates/`, `static/`, `sql/schema.sql` and `sql/triggers.sql`, so template, CSS, JS, schema and trigger changes need a rebuild.
 - CI (`.github/workflows/deploy.yml`) runs gofmt, `go vet`, `sqlc diff`, staticcheck v0.8.2 (`staticcheck.conf` turns off ST1005), `go test -race ./...`, govulncheck and `node --test "testdata/calculators/*.test.mjs"`; deploy waits for all of it. Router tests build the real router (`Handler.Routes`, `siteServer` in `routes_test.go`).
 - sqlc: `sqlc.yaml`, schema `sql/schema.sql`, queries `sql/queries.sql`, generated code in `internal/db/` (never edit it). **No non-ASCII characters (such as ×) in `sql/queries.sql`**: sqlc v1.31 then slices the file wrongly.
 
@@ -27,7 +27,7 @@ In player-facing text the site is "The Investor Project" ("an Investor Project a
 - **No way for software to trade.** AI trading, the API, MCP and API keys were removed on 17 November 2026; Terms forbid bots.
 - **SQLite**: WAL, foreign_keys, busy_timeout=5000, one connection. The DSN uses modernc's `_pragma=name(value)` form (`TestOpenDBAppliesPragmas`). Migrations (`internal/handler/db.go`): new columns in `addedColumns` and `schema.sql`, removed ones in `droppedColumns`, one-off data changes in `onceMigrations`.
 - **Templates**: `layouts/base.html` cloned per page, partials prefixed `_`, htmx fragments via `isHTMX(r)`. Link static files with `{{asset "css/app.css"}}`. Fonts are self-hosted (Inter); no Google Fonts.
-- **htmx 4** spellings (`hx-disable`, `:inherited`, `htmx:after:request`). The CSRF header is on `<body hx-headers:inherited=...>`. Error responses don't swap; `app.js` shows a toast.
+- **htmx 4** spellings (`hx-disable`, `:inherited`, `htmx:after:request`). The CSRF header is on `<body hx-headers:inherited=...>`. Error responses don't swap; `app.js` shows a toast. Where the `go-htmx` skill differs from this file, follow this file.
 - **Content Security Policy** (`internal/handler/security.go`; `TestTemplatesAreCSPSafe`), where a mistake silently breaks pages in production:
   - inline `<script>` needs `nonce="{{.Nonce}}"`;
   - no inline event handlers; use a `data-` attribute handled in `static/js/app.js`;
@@ -70,7 +70,7 @@ In player-facing text the site is "The Investor Project" ("an Investor Project a
 - **Stock news** (`market/tickertick.go`, `moderate/news.go`, `newsthumb.go`): `newsSites` allowlist; Claude Haiku drops anything that reads as a view on the shares.
 - **Invites** (`invite.go`): a member can't be found out through the form, opt-outs are honoured, and the subject never carries the sender's display name.
 - **Auth** (`login.go`, `internal/auth`): email link plus 6-digit code, no passwords, sessions stored hashed, attempt caps. Account deletion is `deleteAccount` (one transaction).
-- **Learn** (`learn.go`, `questions.go`, `admin_learn.go`, `internal/media`): signed in only (Rob's call); the only public pages are those in `sitemapPages`, which include `/quiz`, `/risk-profile` and `/scams`. YouTube only for videos; TikTok only for spotting Rob's live streams (`tiktok_live.go`; keep polling light).
+- **Learn** (`learn.go`, `questions.go`, `admin_learn.go`, `internal/media`): signed in only (Rob's call); the only public pages are those in `sitemapPages`, which include `/quiz`, `/risk-profile` and `/scams`, plus a client's private link (`/risk-profile/client/{token}`), which stays out of the sitemap. YouTube only for videos; TikTok only for spotting Rob's live streams (`tiktok_live.go`; keep polling light).
 - **Lobby moderation** (`internal/moderate`): change the prompt's rules and the chat rule in `terms.html` together.
 - **Courses** (`courses.go`, `courses_vimeo.go`): lessons from Vimeo folders.
 - **Calculators** (`/tools/...`, `tools.go`, `calculators` list; signed in only, `noindex`): **no customer data saved**: maths in the browser, inputs without `name`, nothing sent or stored. The Budget Planner's on-device save is the one exception. Each meets ASIC's calculator relief: no product promotion, purpose, assumptions and limitations shown, the `calc-important` statement word for word, editable defaults, today's dollars for estimates 2+ years away (2.5% inflation by default, 3.7% wage growth for super), printable. Each has tests in `testdata/calculators/`. **Each 1 July** update `LAW` and the year wording in fhss, contrib (co-contribution, spouse), income-tax and age-pension; age-pension's rates also change each 20 March and 20 September. Check rent-vs-buy's two tax defaults then too. A new calculator needs its `calculators` entry, a `tool-art` icon and a `.tool-tile-{slug}` colour.
