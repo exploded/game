@@ -106,7 +106,9 @@ func isHTMX(r *http.Request) bool {
 const maxPage = 100_000
 
 // isHistoryRestore says whether htmx is refetching a page for Back (it
-// sends HX-Request too). Such a request needs the whole page.
+// sends HX-Request too). Such a request needs the whole page. Pages now
+// reload on Back instead (htmx-config in base.html), so only a tab opened
+// before that change still sends it.
 func isHistoryRestore(r *http.Request) bool {
 	return r.Header.Get("HX-History-Restore-Request") == "true"
 }

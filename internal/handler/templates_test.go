@@ -104,3 +104,13 @@ func TestRenderedPage(t *testing.T) {
 		}
 	}
 }
+
+// TestBackReloadsPage: without history "reload", htmx answers Back by
+// swapping in a new body, and what app.js sets up at page load never runs.
+func TestBackReloadsPage(t *testing.T) {
+	srv, _ := siteServer(t)
+	body := siteRequest(srv, 0, "GET", "/login", nil, false).Body.String()
+	if !strings.Contains(body, `"history": "reload"`) {
+		t.Error(`the htmx config doesn't set "history": "reload"`)
+	}
+}
